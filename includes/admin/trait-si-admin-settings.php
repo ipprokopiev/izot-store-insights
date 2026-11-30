@@ -79,6 +79,7 @@ trait SI_Admin_Settings {
 			'emails'    => array( __( 'Emails', 'store-insights' ), 'dashicons-email-alt', __( 'The texts of the recovery emails', 'store-insights' ) ),
 			'sending'   => array( __( 'Sender and design', 'store-insights' ), 'dashicons-art', __( 'Who the emails come from and how they look', 'store-insights' ) ),
 			'tracking'  => array( __( 'Tracking and geolocation', 'store-insights' ), 'dashicons-location', __( 'How the country is determined', 'store-insights' ) ),
+			'shield'    => array( __( 'Bot protection', 'store-insights' ), 'dashicons-shield-alt', __( 'Request limit and Cloudflare', 'store-insights' ) ),
 			'search'    => array( 'Google Search Console', 'dashicons-google', __( 'Keywords from Google', 'store-insights' ) ),
 			'phone'     => array( __( 'Pair with a phone', 'store-insights' ), 'dashicons-smartphone', __( 'Open the app by scanning a QR code', 'store-insights' ) ),
 			'feeds'     => array( __( 'Product feeds', 'store-insights' ), 'dashicons-rss', __( 'Pazaruvaj, Google Shopping, Facebook', 'store-insights' ) ),
@@ -127,6 +128,11 @@ trait SI_Admin_Settings {
 		echo '</ul></nav><div class="si-settings-main">';
 		echo '<h2 class="si-section-title"><span class="dashicons ' . esc_attr( $sections[ $section ][1] ) . '" aria-hidden="true"></span>' . esc_html( $sections[ $section ][0] ) . '</h2>';
 
+		if ( 'shield' === $section ) {
+			self::section_shield();
+			echo '</div></div>';
+			return;
+		}
 		if ( 'phone' === $section ) {
 			self::section_phone();
 			echo '</div></div>';

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.28.0\n"
+"Project-Id-Version: IZOT Insights 2.29.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -6475,3 +6475,407 @@ msgstr "Нов вид на страниците в администрацият�
 #: added in 2.28.0
 msgid "The score bars in Sources → site check were shown empty."
 msgstr "Лентите с оценка в „Източници“ → проверка на сайта се показваха празни."
+
+#: added in 2.29.0
+msgid "too many requests"
+msgstr "твърде много заявки"
+
+#: added in 2.29.0
+msgid "Request limit per IP and Cloudflare: Settings → Bot protection"
+msgstr "Лимит на заявките от един IP и Cloudflare: Настройки → Защита от ботове"
+
+#: added in 2.29.0
+msgid "Request limit and Cloudflare"
+msgstr "Лимит на заявките и Cloudflare"
+
+#: added in 2.29.0
+msgid "The separate plugin “IZOT Insights – Bot protection (Cloudflare)” is still active. Its features are now part of IZOT Insights: deactivate and delete it in Plugins – the settings, the token and the blocked addresses are kept."
+msgstr "Отделната приставка „IZOT Insights – Защита от ботове (Cloudflare)“ още е включена. Възможностите ѝ вече са част от IZOT Insights: изключете я и я изтрийте от „Разширения“ – настройките, токенът и блокираните адреси се запазват."
+
+#: added in 2.29.0
+msgid "IZOT Insights now includes the bot protection with Cloudflare (Settings → Bot protection). Deactivate and delete the separate plugin “IZOT Insights – Bot protection (Cloudflare)” – the settings, the token and the blocked addresses are kept."
+msgstr "IZOT Insights вече включва защитата от ботове с Cloudflare (Настройки → Защита от ботове). Изключете и изтрийте отделната приставка „IZOT Insights – Защита от ботове (Cloudflare)“ – настройките, токенът и блокираните адреси се запазват."
+
+#: added in 2.29.0
+msgid "Only administrators can change the bot protection."
+msgstr "Само администраторите могат да променят защитата от ботове."
+
+#: added in 2.29.0
+msgid "Saved."
+msgstr "Записано."
+
+#: added in 2.29.0
+msgid "Done."
+msgstr "Готово."
+
+#: added in 2.29.0
+msgid "Counts the requests that reach WordPress from every IP address and blocks the ones above a limit – first for a short time, then for longer. The blocked addresses can also be sent to Cloudflare, so the bot is stopped before it reaches the server."
+msgstr "Брои заявките, които стигат до WordPress от всеки IP адрес, и блокира тези над лимита – първо за кратко, после за по-дълго. Блокираните адреси може да се изпращат и към Cloudflare, така че ботът да спира, преди да стигне до сървъра."
+
+#: added in 2.29.0
+msgid "Bad bots and countries: Blocking tab"
+msgstr "Лоши ботове и държави: таб „Блокиране“"
+
+#: added in 2.29.0
+msgid "Monitoring only."
+msgstr "Само наблюдение."
+
+#: added in 2.29.0
+msgid "Requests are counted and offenders are marked, but nobody is blocked automatically. When the limits look right for your traffic, turn off “Monitoring only” below."
+msgstr "Заявките се броят и нарушителите се отбелязват, но никой не се блокира автоматично. Когато лимитите изглеждат правилни за вашия трафик, изключете „Само наблюдение“ по-долу."
+
+#: added in 2.29.0
+msgid "Requests in the last hour"
+msgstr "Заявки за последния час"
+
+#: added in 2.29.0
+msgid "from %s addresses"
+msgstr "от %s адреса"
+
+#: added in 2.29.0
+msgid "Requests in 24 hours"
+msgstr "Заявки за 24 часа"
+
+#: added in 2.29.0
+msgid "Blocked now"
+msgstr "Блокирани сега"
+
+#: added in 2.29.0
+msgid "automatic blocks"
+msgstr "автоматични блокирания"
+
+#: added in 2.29.0
+msgid "monitoring – nobody is blocked"
+msgstr "наблюдение – никой не се блокира"
+
+#: added in 2.29.0
+msgid "On"
+msgstr "Включено"
+
+#: added in 2.29.0
+msgid "last sending failed"
+msgstr "последното изпращане не успя"
+
+#: added in 2.29.0
+msgid "sent %s ago"
+msgstr "изпратено преди %s"
+
+#: added in 2.29.0
+msgid "not sent yet"
+msgstr "още не е изпращано"
+
+#: added in 2.29.0
+msgid "blocking is done by the site (code 429)"
+msgstr "блокира самият сайт (код 429)"
+
+#: added in 2.29.0
+msgid "blocked until %s"
+msgstr "блокиран до %s"
+
+#: added in 2.29.0
+msgid "allowed / verified bot"
+msgstr "разрешен / проверен бот"
+
+#: added in 2.29.0
+msgid "Unblock"
+msgstr "Отблокирай"
+
+#: added in 2.29.0
+msgid "Block"
+msgstr "Блокирай"
+
+#: added in 2.29.0
+msgid "Most active addresses (24 h)"
+msgstr "Най-активни адреси (24 ч)"
+
+#: added in 2.29.0
+msgid "Pages served from the cache (LiteSpeed, Cloudflare) do not reach WordPress and are not counted – they hardly load the server. Everything else is counted: pages without cache, cart, search, AJAX, login."
+msgstr "Страниците от кеша (LiteSpeed, Cloudflare) не стигат до WordPress и не се броят – те почти не натоварват сървъра. Брои се всичко останало: страници без кеш, количка, търсене, AJAX, вход."
+
+#: added in 2.29.0
+msgid "24 h"
+msgstr "24 ч"
+
+#: added in 2.29.0
+msgid "Last hour"
+msgstr "Последен час"
+
+#: added in 2.29.0
+msgid "Last request"
+msgstr "Последна заявка"
+
+#: added in 2.29.0
+msgid "State"
+msgstr "Състояние"
+
+#: added in 2.29.0
+msgid "No data yet – the counting starts with the next visits."
+msgstr "Още няма данни – броенето започва със следващите посещения."
+
+#: added in 2.29.0
+msgid "Forget"
+msgstr "Забрави"
+
+#: added in 2.29.0
+msgid "Offenders and blocks"
+msgstr "Нарушители и блокирания"
+
+#: added in 2.29.0
+msgid "Offences"
+msgstr "Нарушения"
+
+#: added in 2.29.0
+msgid "Level"
+msgstr "Ниво"
+
+#: added in 2.29.0
+msgid "Blocked until"
+msgstr "Блокиран до"
+
+#: added in 2.29.0
+msgid "No offenders."
+msgstr "Няма нарушители."
+
+#: added in 2.29.0
+msgid "Automatic blocking"
+msgstr "Автоматично блокиране"
+
+#: added in 2.29.0
+msgid "Count the requests per IP address"
+msgstr "Брой заявките по IP адрес"
+
+#: added in 2.29.0
+msgid "Monitoring only"
+msgstr "Само наблюдение"
+
+#: added in 2.29.0
+msgid "– mark the offenders, but do not block"
+msgstr "– отбелязвай нарушителите, но не блокирай"
+
+#: added in 2.29.0
+msgid "Short limit"
+msgstr "Кратък лимит"
+
+#: added in 2.29.0
+msgid "over"
+msgstr "над"
+
+#: added in 2.29.0
+msgid "requests in"
+msgstr "заявки за"
+
+#: added in 2.29.0
+msgid "minutes"
+msgstr "минути"
+
+#: added in 2.29.0
+msgid "Catches fast bots. 0 = off."
+msgstr "Хваща бързите ботове. 0 = изключено."
+
+#: added in 2.29.0
+msgid "Long limit"
+msgstr "Дълъг лимит"
+
+#: added in 2.29.0
+msgid "hours"
+msgstr "часа"
+
+#: added in 2.29.0
+msgid "Catches slow bots that stay under the short limit. 0 = off."
+msgstr "Хваща бавните ботове, които остават под краткия лимит. 0 = изключено."
+
+#: added in 2.29.0
+msgid "Block durations"
+msgstr "Срокове на блокиране"
+
+#: added in 2.29.0
+msgid "offence %d"
+msgstr "нарушение %d"
+
+#: added in 2.29.0
+msgid "First offence – the first duration, second – the second, and so on. Example: 1h, 1d, 7d, 30d (m = minutes, h = hours, d = days, w = weeks; ч, д, с also work)."
+msgstr "Първо нарушение – първият срок, второ – вторият и т.н. Пример: 1ч, 1д, 7д, 30д (м/мин = минути, ч = часове, д = дни, с = седмици; работят и h, d, w)."
+
+#: added in 2.29.0
+msgid "If the address has no offence for"
+msgstr "Ако адресът няма нарушение"
+
+#: added in 2.29.0
+msgid "days, the next one starts again from the first duration."
+msgstr "дни, следващото започва отново от първия срок."
+
+#: added in 2.29.0
+msgid "Never block"
+msgstr "Никога не блокирай"
+
+#: added in 2.29.0
+msgid "Verified search engines"
+msgstr "Проверени търсачки"
+
+#: added in 2.29.0
+msgid "(Google, Bing and the other good bots)"
+msgstr "(Google, Bing и другите полезни ботове)"
+
+#: added in 2.29.0
+msgid "One IP or network per line. Also always allowed: “Always allowed” from the Blocking tab, logged-in administrators and managers, and the server itself."
+msgstr "По един IP или мрежа на ред. Винаги се пропускат и: „Винаги разрешени“ от таб „Блокиране“, вписаните администратори и мениджъри и самият сървър."
+
+#: added in 2.29.0
+msgid "The blocked addresses (the automatic ones from here and the manual ones from Blocking) are sent as one Cloudflare WAF rule and the bot is stopped there. Without Cloudflare the blocking still works – from the site, with code 429."
+msgstr "Блокираните адреси (автоматичните оттук и ръчните от „Блокиране“) се изпращат като едно правило в Cloudflare WAF и ботът спира още там. Без Cloudflare блокирането пак работи – от сайта, с код 429."
+
+#: added in 2.29.0
+msgid "Send the blocks to Cloudflare"
+msgstr "Изпращай блокиранията към Cloudflare"
+
+#: added in 2.29.0
+msgid "API token"
+msgstr "API токен"
+
+#: added in 2.29.0
+msgid "•••••••• (saved)"
+msgstr "•••••••• (записан)"
+
+#: added in 2.29.0
+msgid "paste the token here"
+msgstr "поставете токена тук"
+
+#: added in 2.29.0
+msgid "Delete the saved token"
+msgstr "Изтрий записания токен"
+
+#: added in 2.29.0
+msgid "Cloudflare → My Profile → API Tokens → Create Token → Custom token. Permissions: <b>Zone → Zone → Read</b> and <b>Zone → Zone WAF → Edit</b>, only for <b>%s</b>. The token is kept only in the site database and is not shown after saving."
+msgstr "Cloudflare → My Profile → API Tokens → Create Token → Custom token. Права: <b>Zone → Zone → Read</b> и <b>Zone → Zone WAF → Edit</b>, само за <b>%s</b>. Токенът се пази само в базата на сайта и не се показва след запис."
+
+#: added in 2.29.0
+msgid "Zone:"
+msgstr "Зона:"
+
+#: added in 2.29.0
+msgid "The address gets an error page from Cloudflare."
+msgstr "Адресът получава страница с грешка от Cloudflare."
+
+#: added in 2.29.0
+msgid "Check (Managed Challenge)"
+msgstr "Проверка (Managed Challenge)"
+
+#: added in 2.29.0
+msgid "People pass with one click, bots do not. Safer if a real customer gets caught."
+msgstr "Хората минават с едно кликване, ботовете – не. По-безопасно, ако попадне истински клиент."
+
+#: added in 2.29.0
+msgid "Also send the country blocking from the Blocking tab"
+msgstr "Изпращай и блокирането по държави от таб „Блокиране“"
+
+#: added in 2.29.0
+msgid "Cloudflare rule"
+msgstr "Правило в Cloudflare"
+
+#: added in 2.29.0
+msgid "What will be sent"
+msgstr "Какво ще се изпрати"
+
+#: added in 2.29.0
+msgid "%1$s manual IPs/networks · %2$s countries · %3$s automatic IPs"
+msgstr "%1$s ръчни IP/мрежи · %2$s държави · %3$s автоматични IP"
+
+#: added in 2.29.0
+msgid "(%d more do not fit in Cloudflare – the site stops them)"
+msgstr "(още %d не се побират в Cloudflare – спира ги сайтът)"
+
+#: added in 2.29.0
+msgid "Last sending"
+msgstr "Последно изпращане"
+
+#: added in 2.29.0
+msgid "Last error"
+msgstr "Последна грешка"
+
+#: added in 2.29.0
+msgid "Show the rule expression"
+msgstr "Покажи израза на правилото"
+
+#: added in 2.29.0
+msgid "— (no blocked addresses or countries)"
+msgstr "— (няма блокирани адреси или държави)"
+
+#: added in 2.29.0
+msgid "Send now"
+msgstr "Изпрати сега"
+
+#: added in 2.29.0
+msgid "The login (/wp-login.php) and the dashboard (/wp-admin) are never blocked. Emergency switch-off of all blocking:"
+msgstr "Входът (/wp-login.php) и таблото (/wp-admin) никога не се блокират. Аварийно изключване на всички блокирания:"
+
+#: added in 2.29.0
+msgid "manual: %1$d IPs/networks and %2$d countries; automatic: %3$d IPs"
+msgstr "ръчни: %1$d IP/мрежи и %2$d държави; автоматични: %3$d IP"
+
+#: added in 2.29.0
+msgid "skipped (unsupported format):"
+msgstr "пропуснати (неподдържан формат):"
+
+#: added in 2.29.0
+msgid "The zone %s was not found with this token."
+msgstr "Зоната %s не е намерена с този токен."
+
+#: added in 2.29.0
+msgid "Sending to Cloudflare is off or there is no token."
+msgstr "Изпращането към Cloudflare е изключено или няма токен."
+
+#: added in 2.29.0
+msgid "The token was not accepted:"
+msgstr "Токенът не е приет:"
+
+#: added in 2.29.0
+msgid "manually from the dashboard"
+msgstr "ръчно от таблото"
+
+#: added in 2.29.0
+msgid "%1$d requests in %2$d min."
+msgstr "%1$d заявки за %2$d мин."
+
+#: added in 2.29.0
+msgid "%1$d requests in %2$d h"
+msgstr "%1$d заявки за %2$d ч."
+
+#: added in 2.29.0
+msgid "monitoring"
+msgstr "наблюдение"
+
+#: added in 2.29.0
+msgid "%d min."
+msgstr "%d мин."
+
+#: added in 2.29.0
+msgid "Bot protection and Cloudflare in one place"
+msgstr "Защитата от ботове и Cloudflare на едно място"
+
+#: added in 2.29.0
+msgid "The separate plugin “Bot protection (Cloudflare)” is now part of IZOT Insights: Settings → Bot protection. The settings, the token and the blocked addresses are kept – deactivate and delete the old plugin."
+msgstr "Отделната приставка „Защита от ботове (Cloudflare)“ вече е част от IZOT Insights: Настройки → Защита от ботове. Настройките, токенът и блокираните адреси се запазват – изключете и изтрийте старата приставка."
+
+#: added in 2.29.0
+msgid "New look of the page: counters on top, colour labels for blocked and allowed addresses, the block durations as steps, the Cloudflare rule in a separate box."
+msgstr "Нов вид на страницата: броячи най-отгоре, цветни етикети за блокираните и разрешените адреси, сроковете на блокиране като стъпки, правилото в Cloudflare в отделна кутия."
+
+#: added in 2.29.0
+msgid "Addresses stopped for too many requests are also written to “Blocked attempts” in the Blocking tab."
+msgstr "Адресите, спрени заради твърде много заявки, се записват и в „Блокирани опити“ в таб „Блокиране“."
+
+#: added in 2.29.0
+msgid "Settings on a narrow screen no longer push the page sideways, and four counters are shown as 2 × 2 instead of 3 + 1."
+msgstr "Настройките на тесен екран вече не избутват страницата встрани, а четири брояча се показват 2 × 2 вместо 3 + 1."
+
+#: added in 2.29.0
+msgid "%d week"
+msgid_plural "%d weeks"
+msgstr[0] "%d седмица"
+msgstr[1] "%d седмици"
+
+#: added in 2.29.0
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d час"
+msgstr[1] "%d часа"

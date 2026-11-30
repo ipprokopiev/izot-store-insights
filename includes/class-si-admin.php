@@ -18,6 +18,7 @@ require_once __DIR__ . '/admin/trait-si-admin-settings.php';
 require_once __DIR__ . '/admin/trait-si-admin-seo.php';
 require_once __DIR__ . '/admin/trait-si-admin-ai.php';
 require_once __DIR__ . '/admin/trait-si-admin-insights.php';
+require_once __DIR__ . '/admin/trait-si-admin-shield.php';
 
 /**
  * IZOT Insights admin. The tabs and helpers live in includes/admin/trait-si-admin-*.php.
@@ -41,6 +42,7 @@ class SI_Admin {
 	use SI_Admin_Seo;
 	use SI_Admin_Ai;
 	use SI_Admin_Insights;
+	use SI_Admin_Shield;
 
 	const SLUG = 'store-insights';
 

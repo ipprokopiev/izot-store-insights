@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              2.28.0
+ * Version:              2.29.0
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '2.28.0' );
+define( 'SI_VERSION', '2.29.0' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,8 @@ require_once SI_DIR . 'includes/class-si-gsc.php';
 require_once SI_DIR . 'includes/class-si-block.php';
 require_once SI_DIR . 'includes/class-si-bots.php';
 require_once SI_DIR . 'includes/class-si-guard.php';
+require_once SI_DIR . 'includes/class-si-limiter.php';
+require_once SI_DIR . 'includes/class-si-cf.php';
 require_once SI_DIR . 'includes/class-si-seo.php';
 require_once SI_DIR . 'includes/class-si-changelog.php';
 require_once SI_DIR . 'includes/class-si-sales.php';
@@ -115,6 +117,16 @@ add_action( 'plugins_loaded', function () {
 	SI_Bots::init();
 	SI_Block::init();
 	SI_Guard::init();
+	// The request limit and Cloudflare used to be a separate plugin. While it is still active, it keeps working and we do not start a second copy.
+	if ( class_exists( 'IZIC' ) ) {
+		add_action( 'admin_notices', function () {
+			if ( current_user_can( 'activate_plugins' ) ) {
+				echo '<div class="notice notice-warning"><p>' . esc_html__( 'IZOT Insights now includes the bot protection with Cloudflare (Settings → Bot protection). Deactivate and delete the separate plugin “IZOT Insights – Bot protection (Cloudflare)” – the settings, the token and the blocked addresses are kept.', 'store-insights' ) . '</p></div>';
+			}
+		} );
+	} else {
+		SI_CF::init();
+	}
 	SI_Tracker::init();
 	SI_Cart::init();
 	SI_Stock_Alerts::init();

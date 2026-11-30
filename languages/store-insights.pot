@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.28.0\n"
+"Project-Id-Version: IZOT Insights 2.29.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -6473,3 +6473,407 @@ msgstr ""
 #: added in 2.28.0
 msgid "The score bars in Sources → site check were shown empty."
 msgstr ""
+
+#: added in 2.29.0
+msgid "too many requests"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Request limit per IP and Cloudflare: Settings → Bot protection"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Request limit and Cloudflare"
+msgstr ""
+
+#: added in 2.29.0
+msgid "The separate plugin “IZOT Insights – Bot protection (Cloudflare)” is still active. Its features are now part of IZOT Insights: deactivate and delete it in Plugins – the settings, the token and the blocked addresses are kept."
+msgstr ""
+
+#: added in 2.29.0
+msgid "IZOT Insights now includes the bot protection with Cloudflare (Settings → Bot protection). Deactivate and delete the separate plugin “IZOT Insights – Bot protection (Cloudflare)” – the settings, the token and the blocked addresses are kept."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Only administrators can change the bot protection."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Saved."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Done."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Counts the requests that reach WordPress from every IP address and blocks the ones above a limit – first for a short time, then for longer. The blocked addresses can also be sent to Cloudflare, so the bot is stopped before it reaches the server."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Bad bots and countries: Blocking tab"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Monitoring only."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Requests are counted and offenders are marked, but nobody is blocked automatically. When the limits look right for your traffic, turn off “Monitoring only” below."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Requests in the last hour"
+msgstr ""
+
+#: added in 2.29.0
+msgid "from %s addresses"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Requests in 24 hours"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Blocked now"
+msgstr ""
+
+#: added in 2.29.0
+msgid "automatic blocks"
+msgstr ""
+
+#: added in 2.29.0
+msgid "monitoring – nobody is blocked"
+msgstr ""
+
+#: added in 2.29.0
+msgid "On"
+msgstr ""
+
+#: added in 2.29.0
+msgid "last sending failed"
+msgstr ""
+
+#: added in 2.29.0
+msgid "sent %s ago"
+msgstr ""
+
+#: added in 2.29.0
+msgid "not sent yet"
+msgstr ""
+
+#: added in 2.29.0
+msgid "blocking is done by the site (code 429)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "blocked until %s"
+msgstr ""
+
+#: added in 2.29.0
+msgid "allowed / verified bot"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Unblock"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Block"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Most active addresses (24 h)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Pages served from the cache (LiteSpeed, Cloudflare) do not reach WordPress and are not counted – they hardly load the server. Everything else is counted: pages without cache, cart, search, AJAX, login."
+msgstr ""
+
+#: added in 2.29.0
+msgid "24 h"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Last hour"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Last request"
+msgstr ""
+
+#: added in 2.29.0
+msgid "State"
+msgstr ""
+
+#: added in 2.29.0
+msgid "No data yet – the counting starts with the next visits."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Forget"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Offenders and blocks"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Offences"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Level"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Blocked until"
+msgstr ""
+
+#: added in 2.29.0
+msgid "No offenders."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Automatic blocking"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Count the requests per IP address"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Monitoring only"
+msgstr ""
+
+#: added in 2.29.0
+msgid "– mark the offenders, but do not block"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Short limit"
+msgstr ""
+
+#: added in 2.29.0
+msgid "over"
+msgstr ""
+
+#: added in 2.29.0
+msgid "requests in"
+msgstr ""
+
+#: added in 2.29.0
+msgid "minutes"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Catches fast bots. 0 = off."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Long limit"
+msgstr ""
+
+#: added in 2.29.0
+msgid "hours"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Catches slow bots that stay under the short limit. 0 = off."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Block durations"
+msgstr ""
+
+#: added in 2.29.0
+msgid "offence %d"
+msgstr ""
+
+#: added in 2.29.0
+msgid "First offence – the first duration, second – the second, and so on. Example: 1h, 1d, 7d, 30d (m = minutes, h = hours, d = days, w = weeks; ч, д, с also work)."
+msgstr ""
+
+#: added in 2.29.0
+msgid "If the address has no offence for"
+msgstr ""
+
+#: added in 2.29.0
+msgid "days, the next one starts again from the first duration."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Never block"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Verified search engines"
+msgstr ""
+
+#: added in 2.29.0
+msgid "(Google, Bing and the other good bots)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "One IP or network per line. Also always allowed: “Always allowed” from the Blocking tab, logged-in administrators and managers, and the server itself."
+msgstr ""
+
+#: added in 2.29.0
+msgid "The blocked addresses (the automatic ones from here and the manual ones from Blocking) are sent as one Cloudflare WAF rule and the bot is stopped there. Without Cloudflare the blocking still works – from the site, with code 429."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Send the blocks to Cloudflare"
+msgstr ""
+
+#: added in 2.29.0
+msgid "API token"
+msgstr ""
+
+#: added in 2.29.0
+msgid "•••••••• (saved)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "paste the token here"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Delete the saved token"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Cloudflare → My Profile → API Tokens → Create Token → Custom token. Permissions: <b>Zone → Zone → Read</b> and <b>Zone → Zone WAF → Edit</b>, only for <b>%s</b>. The token is kept only in the site database and is not shown after saving."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Zone:"
+msgstr ""
+
+#: added in 2.29.0
+msgid "The address gets an error page from Cloudflare."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Check (Managed Challenge)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "People pass with one click, bots do not. Safer if a real customer gets caught."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Also send the country blocking from the Blocking tab"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Cloudflare rule"
+msgstr ""
+
+#: added in 2.29.0
+msgid "What will be sent"
+msgstr ""
+
+#: added in 2.29.0
+msgid "%1$s manual IPs/networks · %2$s countries · %3$s automatic IPs"
+msgstr ""
+
+#: added in 2.29.0
+msgid "(%d more do not fit in Cloudflare – the site stops them)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Last sending"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Last error"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Show the rule expression"
+msgstr ""
+
+#: added in 2.29.0
+msgid "— (no blocked addresses or countries)"
+msgstr ""
+
+#: added in 2.29.0
+msgid "Send now"
+msgstr ""
+
+#: added in 2.29.0
+msgid "The login (/wp-login.php) and the dashboard (/wp-admin) are never blocked. Emergency switch-off of all blocking:"
+msgstr ""
+
+#: added in 2.29.0
+msgid "manual: %1$d IPs/networks and %2$d countries; automatic: %3$d IPs"
+msgstr ""
+
+#: added in 2.29.0
+msgid "skipped (unsupported format):"
+msgstr ""
+
+#: added in 2.29.0
+msgid "The zone %s was not found with this token."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Sending to Cloudflare is off or there is no token."
+msgstr ""
+
+#: added in 2.29.0
+msgid "The token was not accepted:"
+msgstr ""
+
+#: added in 2.29.0
+msgid "manually from the dashboard"
+msgstr ""
+
+#: added in 2.29.0
+msgid "%1$d requests in %2$d min."
+msgstr ""
+
+#: added in 2.29.0
+msgid "%1$d requests in %2$d h"
+msgstr ""
+
+#: added in 2.29.0
+msgid "monitoring"
+msgstr ""
+
+#: added in 2.29.0
+msgid "%d min."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Bot protection and Cloudflare in one place"
+msgstr ""
+
+#: added in 2.29.0
+msgid "The separate plugin “Bot protection (Cloudflare)” is now part of IZOT Insights: Settings → Bot protection. The settings, the token and the blocked addresses are kept – deactivate and delete the old plugin."
+msgstr ""
+
+#: added in 2.29.0
+msgid "New look of the page: counters on top, colour labels for blocked and allowed addresses, the block durations as steps, the Cloudflare rule in a separate box."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Addresses stopped for too many requests are also written to “Blocked attempts” in the Blocking tab."
+msgstr ""
+
+#: added in 2.29.0
+msgid "Settings on a narrow screen no longer push the page sideways, and four counters are shown as 2 × 2 instead of 3 + 1."
+msgstr ""
+
+#: added in 2.29.0
+msgid "%d week"
+msgid_plural "%d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 2.29.0
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""

@@ -29,6 +29,8 @@ class SI_Install {
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'si_cron' );
+		wp_clear_scheduled_hook( 'izic_cron' );
+		wp_clear_scheduled_hook( 'izic_sync_event' );
 	}
 
 	public static function maybe_upgrade() {

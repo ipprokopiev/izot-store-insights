@@ -31,6 +31,8 @@ trait SI_Admin_Block {
 				return __( 'bot adding to cart', 'store-insights' );
 			case 'rate':
 				return __( 'too many attempts', 'store-insights' );
+			case 'flood':
+				return __( 'too many requests', 'store-insights' );
 		}
 		return $reason;
 	}
@@ -269,7 +271,7 @@ trait SI_Admin_Block {
 				<h3 class="si-panel-title"><?php echo esc_html__( 'Bot protection', 'store-insights' ); ?></h3>
 				<span class="si-guard-total"><?php echo esc_html( self::n( $sum ) ); ?> <?php echo esc_html__( 'bot requests stopped in 7 days', 'store-insights' ); ?></span>
 			</div>
-			<p class="description"><?php echo esc_html__( 'Works on its own – also when blocking by country and IP is off. Applies to the shop pages, the cart and the checkout; the REST API, payment callbacks, feeds and the app are never affected. Logged-in managers and “Always allowed” addresses always pass.', 'store-insights' ); ?></p>
+			<p class="description"><a class="si-guard-link" href="<?php echo esc_url( self::url( array( 'tab' => 'settings', 'section' => 'shield' ) ) ); ?>"><span class="dashicons dashicons-shield-alt" aria-hidden="true"></span> <?php esc_html_e( 'Request limit per IP and Cloudflare: Settings → Bot protection', 'store-insights' ); ?></a><br><?php echo esc_html__( 'Works on its own – also when blocking by country and IP is off. Applies to the shop pages, the cart and the checkout; the REST API, payment callbacks, feeds and the app are never affected. Logged-in managers and “Always allowed” addresses always pass.', 'store-insights' ); ?></p>
 			<label class="si-switch"><input type="checkbox" name="si[guard_enabled]" value="1" <?php checked( $s['guard_enabled'] ); ?>> <strong><?php echo esc_html__( 'Enable bot protection', 'store-insights' ); ?></strong></label>
 			<div class="si-guard-list">
 				<?php foreach ( $opts as $key => $o ) : ?>

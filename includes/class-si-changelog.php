@@ -9,6 +9,15 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.29.0' => array(
+				'title' => __( 'Bot protection and Cloudflare in one place', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'The separate plugin “Bot protection (Cloudflare)” is now part of IZOT Insights: Settings → Bot protection. The settings, the token and the blocked addresses are kept – deactivate and delete the old plugin.', 'store-insights' ) ),
+					array( 'improved', __( 'New look of the page: counters on top, colour labels for blocked and allowed addresses, the block durations as steps, the Cloudflare rule in a separate box.', 'store-insights' ) ),
+					array( 'improved', __( 'Addresses stopped for too many requests are also written to “Blocked attempts” in the Blocking tab.', 'store-insights' ) ),
+					array( 'fixed', __( 'Settings on a narrow screen no longer push the page sideways, and four counters are shown as 2 × 2 instead of 3 + 1.', 'store-insights' ) ),
+				),
+			),
 			'2.28.0' => array(
 				'title' => __( 'Bot protection and a new look', 'store-insights' ),
 				'items' => array(

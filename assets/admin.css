@@ -1095,3 +1095,51 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-guard-limits input { margin-left: 6px; }
 .si-app .si-guard-extra summary { cursor: pointer; font-weight: 600; padding: 4px 0; display: flex; gap: 8px; align-items: center; }
 @media (max-width: 600px) { .si-app .si-guard-item { grid-template-columns: auto minmax(0, 1fr); } .si-app .si-guard-count { grid-column: 2; justify-self: start; } }
+
+/* Settings → Bot protection (2.29) */
+.si-app .si-shield-intro { max-width: 80ch; margin: 0 0 16px; color: var(--iz-ink-2); line-height: 20px; }
+.si-app .si-shield-monitor { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; margin: 0 0 16px; background: var(--iz-warning-bg); border-color: transparent; color: var(--iz-warning-fg); }
+.si-app .si-shield-monitor p { margin: 0; line-height: 20px; }
+.si-app .si-shield-monitor .dashicons { margin-top: 1px; }
+.si-app .si-shield-h { display: flex; align-items: center; gap: 8px; margin: 28px 0 4px; font-size: 15px; line-height: 22px; }
+.si-app .si-shield-h::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--iz-brand); }
+.si-app .si-shield-sub { margin: 0 0 10px; max-width: 90ch; }
+.si-app .si-shield-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: var(--iz-r-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.si-app .si-shield-tag.is-blocked { background: var(--iz-danger-bg); color: var(--iz-danger-fg); }
+.si-app .si-shield-tag.is-safe { background: var(--iz-success-bg); color: var(--iz-success-fg); }
+.si-app .si-inline-form { display: inline-block; margin: 0 4px 0 0; }
+.si-app .button.si-btn-danger { color: var(--iz-danger-fg); border-color: color-mix(in srgb, var(--iz-danger-fg) 45%, transparent); background: var(--iz-surface); }
+.si-app .button.si-btn-danger:hover { background: var(--iz-danger-bg); color: var(--iz-danger-fg); border-color: var(--iz-danger-fg); }
+.si-app .si-shield-form { margin-top: 28px; }
+.si-app .si-shield-form .si-panel { margin: 0 0 16px; }
+.si-app .si-shield-form .si-switch { display: flex; align-items: center; margin: 0 0 10px; }
+.si-app .si-shield-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 16px 0; }
+.si-app .si-shield-limit { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--iz-line); border-radius: var(--iz-r-lg); background: var(--iz-surface-2); }
+.si-app .si-shield-limit-label { font-weight: 600; color: var(--iz-ink); }
+.si-app .si-shield-limit input { margin: 0 2px; }
+.si-app .si-w90 { width: 90px; }
+.si-app .si-shield-ladder { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 4px 0 8px; padding: 0; list-style: none; }
+.si-app .si-shield-ladder li { display: grid; gap: 2px; margin: 0; padding: 8px 14px 8px 22px; background: var(--iz-surface-2); border: 1px solid var(--iz-line); font-variant-numeric: tabular-nums;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); margin-left: -6px; }
+.si-app .si-shield-ladder li:first-child { margin-left: 0; padding-left: 14px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); border-radius: var(--iz-r-md) 0 0 var(--iz-r-md); }
+.si-app .si-shield-ladder li span { font-size: 11px; color: var(--iz-soft); }
+.si-app .si-shield-ladder li b { font-size: 13px; color: var(--iz-ink); }
+.si-app .si-shield-ladder li:last-child { background: var(--iz-danger-bg); }
+.si-app .si-shield-ladder li:last-child b { color: var(--iz-danger-fg); }
+.si-app .si-shield-sub-h { margin: 20px 0 8px; font-size: 13px; }
+.si-app .si-shield-clear { margin-left: 10px; white-space: nowrap; }
+.si-app .si-shield-status { margin: 0 0 12px; }
+.si-app .si-shield-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 10px; }
+.si-app .si-shield-dl dt { color: var(--iz-soft); }
+.si-app .si-shield-dl dd { margin: 0; }
+.si-app .si-shield-expr summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.si-app .si-shield-expr code { display: block; margin-top: 8px; padding: 10px 12px; border-radius: var(--iz-r-md); background: var(--iz-surface-2); white-space: pre-wrap; word-break: break-all; font-size: 12px; line-height: 18px; }
+.si-app .si-shield-sync { margin-top: 12px; }
+.si-app .si-guard-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none; margin-bottom: 4px; }
+.si-app .si-guard-link .dashicons { font-size: 16px; width: 16px; height: 16px; }
+@media (max-width: 600px) { .si-app .si-shield-dl { grid-template-columns: 1fr; } .si-app .si-shield-dl dd { margin-bottom: 6px; } }
+.si-app .si-settings-main { min-width: 0; }   /* grid child: let wide tables scroll instead of pushing the page sideways */
+.si-app .si-settings-main .si-table-wrap { overflow-x: auto; }
+.si-app .si-side-nav { min-width: 0; }
+@media (max-width: 960px) { .si-app .si-settings-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 480px) and (max-width: 1099px) { .si-app .si-cards[style*="--si-n:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* 2×2 instead of 3+1 */
