@@ -1,0 +1,439 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Дневник на промените, показван в Настройки → „Какво ново“.
+ * Най-новата версия е първа. Видове: new (ново), improved (подобрено), fixed (поправено), security (сигурност).
+ */
+class SI_Changelog {
+
+	public static function entries() {
+		return array(
+			'2.27.2' => array(
+				'title' => __( 'Lighter visitor tracking', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Page views in an existing session are now recorded by a lightweight endpoint (track.php) that does not load the whole WordPress. This greatly reduces the server load and the “503 Service Unavailable” errors at busy times. New sessions and logged-in users are processed exactly as before.', 'store-insights' ) ),
+				),
+			),
+			'2.27.1' => array(
+				'title' => __( 'Fix for abandoned-cart notifications', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'When exactly one cart became abandoned, its phone notification was not sent and many warnings were written to the server error log.', 'store-insights' ) ),
+				),
+			),
+			'2.27.0' => array(
+				'title' => __( 'Review the links before saving', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Up-sells and cross-sells: after uploading the AI reply nothing is saved yet – a table shows for every product the current links and the new ones (added, staying, removed, left out), with a checkbox; “Save the selected” or “Cancel”.', 'store-insights' ) ),
+					array( 'new', __( 'The batch can be “All” – every product in one file.', 'store-insights' ) ),
+				),
+			),
+			'2.26.0' => array(
+				'title' => __( 'Up-sells and cross-sells with AI', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Products → Up-sells and cross-sells with AI: download a batch with what customers really buy together and the whole catalog, give it to an AI assistant and upload the reply – the links are saved in all products at once.', 'store-insights' ) ),
+					array( 'new', __( 'Every product id is checked (only existing products, never the product itself); the links can be added to the existing ones or replace them.', 'store-insights' ) ),
+				),
+			),
+			'2.25.0' => array(
+				'title' => __( 'Product funnel, checkout errors, repeat customers', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Products → Product funnel: viewed → added to the cart → ordered, for each product, with notes like “many views, few adds” or “added, but not bought”.', 'store-insights' ) ),
+					array( 'new', __( 'Carts → Errors in the cart and at the checkout: the messages customers saw (postcode, card, coupon, delivery…), how many did not order afterwards, and a tip for each.', 'store-insights' ) ),
+					array( 'new', __( 'Sales → Repeat customers: share of orders from returning customers, the usual time to the next order, the spend per customer, “Time to order again” and the best customers.', 'store-insights' ) ),
+					array( 'fixed', __( 'Sales → Best-selling products: units and orders per product could show 1 when a product had several orders (the totals were right).', 'store-insights' ) ),
+				),
+			),
+			'2.24.0' => array(
+				'title' => __( 'Traffic chart in the app', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'App, card “Performance”: switch between “Sales” and “Traffic” – visitors and page views as lines, orders as bars with their own scale, revenue; touch the chart for the numbers of each day.', 'store-insights' ) ),
+				),
+			),
+			'2.23.0' => array(
+				'title' => __( 'Sections as tabs, sortable tables', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Long pages are split into sections shown as tabs – only the chosen one is visible, and the choice is remembered. The summary at the top stays visible.', 'store-insights' ) ),
+					array( 'new', __( 'Tables: sort by clicking a column, the first 10 rows with “Show all”, and the header row stays visible while scrolling.', 'store-insights' ) ),
+				),
+			),
+			'2.22.0' => array(
+				'title' => __( 'Easier to read', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Pages are shown by their name (product, category, article) with the address in small letters, instead of long addresses.', 'store-insights' ) ),
+					array( 'improved', __( 'Numbers in tables are right-aligned in narrow columns; rows are highlighted under the mouse; long explanations fold into one line with “More”.', 'store-insights' ) ),
+					array( 'improved', __( 'The country filter shows only the flag; a small × next to it shows all countries again.', 'store-insights' ) ),
+					array( 'improved', __( 'All tabs fit on one line on usual screens.', 'store-insights' ) ),
+				),
+			),
+			'2.21.0' => array(
+				'title' => __( 'Improve pages close to the top', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Keywords → Improve pages: pages at positions 4–20, sorted by the clicks they would win at position 3.', 'store-insights' ) ),
+					array( 'new', __( 'For each page: a check of the real page for the chosen keyword (title, description, H1, address, first words, text length, subheadings, images, links, questions, structured data, noindex/canonical) with a score and concrete tasks; all keywords of the page and which are missing from the text.', 'store-insights' ) ),
+					array( 'new', __( 'Internal link ideas: your pages that mention the keyword but do not link to the page. AI brief: the reply sets the SEO title and meta description (Yoast, Rank Math, SEOPress) and adds questions and answers.', 'store-insights' ) ),
+				),
+			),
+			'2.20.0' => array(
+				'title' => __( 'Questions and answers for many products at once', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'AI visibility → Fill in with AI: download one JSON with the next 10, 20 or 50 products (or categories) without questions – best sellers first – give it to an AI assistant and upload the reply; the questions are saved in all of them at once.', 'store-insights' ) ),
+					array( 'new', __( 'Progress per products and categories; the filled ones drop out, so every download gives the next batch.', 'store-insights' ) ),
+				),
+			),
+			'2.19.0' => array(
+				'title' => __( 'Questions and answers with AI', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Questions and answers: “Download example JSON” – a file with the product, the real Google searches about it and clear instructions, to give to ChatGPT, Claude or Gemini.', 'store-insights' ) ),
+					array( 'new', __( '“Upload JSON” fills in the questions from the AI reply (add to the existing ones or replace them); it also accepts a reply with ```json, other key names or schema.org FAQPage. For products and categories.', 'store-insights' ) ),
+				),
+			),
+			'2.18.0' => array(
+				'title' => __( 'Notifications on the phone', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Notifications in the app (bell at the top): new order, abandoned cart over an amount you choose, product running low or out of stock, new “Notify me” request. Tapping opens the order, cart or product.', 'store-insights' ) ),
+					array( 'new', __( 'They work on Android and computers, and on iPhone from the installed app; with a “Send a test” button and on/off per device.', 'store-insights' ) ),
+					array( 'improved', __( 'No shop data passes through Google or Apple: the push is empty and the phone fetches the text directly from your site with its own key.', 'store-insights' ) ),
+				),
+			),
+			'2.17.3' => array(
+				'title' => __( 'Install button always available', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'The “Install the app” button could disappear, because the browser’s signal came before the app had loaded. It is now caught at once.', 'store-insights' ) ),
+					array( 'improved', __( 'The button is shown until the app is installed; where the browser cannot show its install window, it opens short steps for Android, iPhone and computer.', 'store-insights' ) ),
+				),
+			),
+			'2.17.2' => array(
+				'title' => __( 'App opens reliably after an update', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'The app could stay black after an update, because data saved by the previous version did not match the new screens. Saved data now carries the version and old copies are removed.', 'store-insights' ) ),
+					array( 'improved', __( 'If something still goes wrong, the app shows a message with a “Clear and reload” button instead of an empty screen; page-cache and script-optimisation plugins no longer touch the app.', 'store-insights' ) ),
+				),
+			),
+			'2.17.1' => array(
+				'title' => __( 'Cleaner app header', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'App: the chosen country is shown only by the flag at the top, without the extra line; only the refresh button turns while loading.', 'store-insights' ) ),
+				),
+			),
+			'2.17.0' => array(
+				'title' => __( 'Performance chart in the app', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( '“Performance” card in the app: Total / Gross / Net, paid orders, visitors, conversion and a line chart you can touch to see each value.', 'store-insights' ) ),
+					array( 'new', __( 'New periods: this month and this year (by months), next to today, 7 and 30 days.', 'store-insights' ) ),
+				),
+			),
+			'2.16.0' => array(
+				'title' => __( 'List of “Notify me” requests', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Products → “Notify me” requests: every customer with email, product and variation, date and status (waiting, sent, cancelled), and whether they ordered after the email.', 'store-insights' ) ),
+					array( 'new', __( 'Filters by status, search by email or product, and deleting a request. The number of waiting customers in “Viewed but out of stock” opens the list for that product.', 'store-insights' ) ),
+				),
+			),
+			'2.15.0' => array(
+				'title' => __( 'Countries in the app', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Country filter in the mobile app (button with a flag at the top) – for sales, orders, carts, visitors and Live.', 'store-insights' ) ),
+					array( 'improved', __( 'The choice is shared with the admin on the computer: choose Bulgaria on the phone and the admin shows Bulgaria too, and the other way round.', 'store-insights' ) ),
+				),
+			),
+			'2.14.0' => array(
+				'title' => __( 'App with screens', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'The mobile app has a bottom menu: Dashboard, Live, Orders, Carts and Stock – everything opens inside the app.', 'store-insights' ) ),
+					array( 'new', __( 'Order screen: customer with call and email buttons, address, products, totals and a status change with one tap.', 'store-insights' ) ),
+					array( 'new', __( 'Cart screen with the customer’s journey on the site; product screen with stock that can be changed from the phone (also per variation); visitor screen.', 'store-insights' ) ),
+				),
+			),
+			'2.13.0' => array(
+				'title' => __( 'Pair with a phone', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Settings → Pair with a phone: scan a QR code and the mobile app opens already logged in, without a password.', 'store-insights' ) ),
+					array( 'new', __( 'The code works once and for 10 minutes; a paired phone stays logged in for 90 days and can be disconnected from the list of paired phones.', 'store-insights' ) ),
+				),
+			),
+			'2.12.0' => array(
+				'title' => __( 'Mobile app', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Mobile app at /izot-app/ – install it from Chrome on Android: sales and orders, abandoned carts with “Call” and “Email” buttons, what runs out, visitors and sources.', 'store-insights' ) ),
+					array( 'new', __( 'The phone number from the checkout is saved with the abandoned cart (like the email), so you can call the customer.', 'store-insights' ) ),
+				),
+			),
+			'2.11.0' => array(
+				'title' => __( 'AI visibility', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( '“AI visibility” tab: visitors, orders and landing pages from ChatGPT, Perplexity, Gemini, Copilot, Claude and other assistants.', 'store-insights' ) ),
+					array( 'new', __( 'Which AI bots read which pages, and whether robots.txt lets them in.', 'store-insights' ) ),
+					array( 'new', __( 'Questions and answers for products and categories, suggested from real Google searches and marked for search engines and AI.', 'store-insights' ) ),
+					array( 'new', __( 'Product data for Google and AI: brand, barcode, condition, delivery and return policy; /llms.txt for AI.', 'store-insights' ) ),
+					array( 'fixed', __( 'Gemini is counted as an AI assistant (not as Google search); links with utm_source=chatgpt.com count as AI.', 'store-insights' ) ),
+					array( 'fixed', __( 'A product feed regenerated at the moment a comparison site reads it is no longer empty.', 'store-insights' ) ),
+				),
+			),
+			'2.10.0' => array(
+				'title' => __( 'Product feeds', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Product feed for Pazaruvaj.com (the format of the Árukereső / Compari / Pazaruvaj group).', 'store-insights' ) ),
+					array( 'new', __( 'Product feed for Google Shopping and Facebook/Instagram catalogs (Google Merchant Center format).', 'store-insights' ) ),
+					array( 'new', __( 'Every variation is a separate offer; prices with VAT, promotions, stock, brand, barcode and attributes; links with UTM tags, so the visits show up in “Sources”.', 'store-insights' ) ),
+				),
+			),
+			'2.9.0' => array(
+				'title' => __( 'Clean-up of fake carts', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( '“Carts” shows how many carts were probably made by bots (no email, no customer, no order and no page viewed) and deletes them with one click.', 'store-insights' ) ),
+					array( 'new', __( 'Optional automatic clean-up every day.', 'store-insights' ) ),
+				),
+			),
+			'2.8.0' => array(
+				'title' => __( 'New Keywords page', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Content ideas from real searches – questions, comparisons, guides, settings, topics without a page and searches on the site with no result – with a one-click draft article.', 'store-insights' ) ),
+					array( 'new', __( 'Rising, falling and new keywords compared with the previous period.', 'store-insights' ) ),
+					array( 'new', __( 'Summary with clicks, impressions, CTR, position and a daily chart; share of searches with the brand (brand words in Settings → Google Search Console).', 'store-insights' ) ),
+					array( 'improved', __( 'New layout: a section menu that stays on top, a keyword table with search, change per keyword and a filter for brand searches.', 'store-insights' ) ),
+					array( 'fixed', __( 'The admin page no longer shifts sideways when the active tab is brought into view.', 'store-insights' ) ),
+				),
+			),
+			'2.7.3' => array(
+				'title' => __( 'Easier colour editing', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'The colour pickers now open correctly (the fields were showing as plain text).', 'store-insights' ) ),
+					array( 'fixed', __( 'The “Save changes” button in “Back-in-stock alerts” saves reliably again (the preview was breaking the form).', 'store-insights' ) ),
+					array( 'new', __( 'Ready-made styles with one click, colours grouped into “Box” and “Button”, a palette and a readability warning.', 'store-insights' ) ),
+					array( 'improved', __( 'The preview also follows the texts as you type and stays visible while scrolling.', 'store-insights' ) ),
+				),
+			),
+			'2.7.2' => array(
+				'title' => __( 'Colours for “Notify me”', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Colour settings for the “Notify me when available” form: background, border, text, button and rounded corners, with a live preview.', 'store-insights' ) ),
+					array( 'improved', __( 'An empty or invalid email is reported straight away, without sending the form.', 'store-insights' ) ),
+				),
+			),
+			'2.7.1' => array(
+				'title' => __( 'Faster to develop', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'The admin code is split into separate files per tab (includes/admin/). Nothing changes on screen; new features and fixes are quicker and safer.', 'store-insights' ) ),
+				),
+			),
+			'2.7.0' => array(
+				'title' => __( 'Back in stock and English source', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( '“Notify me when available” on the page of out-of-stock products and variations, with an automatic email when the product is back.', 'store-insights' ) ),
+					array( 'new', __( '“Viewed but out of stock” in “Products”: which out-of-stock products people look at or wait for, sales before running out and orders after a notification.', 'store-insights' ) ),
+					array( 'improved', __( 'The plugin is now written in English with a full Bulgarian translation (bg_BG), like IZOT Склад.', 'store-insights' ) ),
+				),
+			),
+			'2.6.3' => array(
+				'title' => __( 'Menu with IZOT Suite', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'IZOT Insights sits under the main button again, now also when it is called “IZOT Suite”; the “IZOT” font is taken from it.', 'store-insights' ) ),
+				),
+			),
+			'2.6.2' => array(
+				'title' => __( 'Update server', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Updates come from webgdesign.net/updates/.', 'store-insights' ) ),
+				),
+			),
+			'2.6.0' => array(
+				'title' => __( 'Updates, stock and English', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Automatic updates: WordPress shows “Update” for IZOT Insights like for any plugin and can update it by itself. Every file is verified with a checksum.', 'store-insights' ) ),
+					array( 'new', __( '“When they will run out” in “Sales”: stock, sales per week, how many days until each product runs out and how much to restock.', 'store-insights' ) ),
+					array( 'new', __( 'Searches without results: what people search for on the site but do not find.', 'store-insights' ) ),
+					array( 'new', __( 'English translation of the whole interface (according to the user’s language in WordPress).', 'store-insights' ) ),
+					array( 'improved', __( 'Functions for IZOT Склад: sales per day and days until stock runs out for each product.', 'store-insights' ) ),
+				),
+			),
+			'2.5.0' => array(
+				'title' => __( 'Deleted orders', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'A deleted, trashed, cancelled, refunded or failed order is no longer counted in the statistics; if restored, it comes back.', 'store-insights' ) ),
+					array( 'fixed', __( '“Sales” checks the current state of each order without waiting for WooCommerce Analytics to update.', 'store-insights' ) ),
+					array( 'fixed', __( 'Orders deleted before the update are removed from the statistics automatically.', 'store-insights' ) ),
+				),
+			),
+			'2.4.4' => array(
+				'title' => __( 'Place in the menu', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'IZOT Insights sits in the menu right after the “IZOT” button, with the other IZOT apps.', 'store-insights' ) ),
+					array( 'fixed', __( 'The menu label is now on one line, and “IZOT” uses the same font as the “IZOT” button.', 'store-insights' ) ),
+				),
+			),
+			'2.4.2' => array(
+				'title' => __( 'IZOT-style menu', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'The menu button: the old icon and the red label stay, while “IZOT” uses the brand font and style (bold, letter-spaced) with a red bar.', 'store-insights' ) ),
+				),
+			),
+			'2.4.0' => array(
+				'title' => __( 'Best-selling products', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( '“Sales” section: the best-selling products from real orders – units, orders, net revenue, share and change vs. the previous period.', 'store-insights' ) ),
+					array( 'new', __( 'A custom “from – to” period with a calendar, besides the preset periods.', 'store-insights' ) ),
+					array( 'new', __( 'Excluding products from the statistics (with an icon in the table or by search) and restoring them with one click.', 'store-insights' ) ),
+					array( 'new', __( 'Sorting by units or revenue and showing variations separately.', 'store-insights' ) ),
+				),
+			),
+			'2.3.0' => array(
+				'title' => __( 'IP addresses', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'The IP address is shown in the visitor profile, on each visit and in “Live”, with “Check” and “Block” buttons.', 'store-insights' ) ),
+					array( 'new', __( '“IP addresses” setting: full, masked (without the last part) or off, and how many days to keep it (90 by default).', 'store-insights' ) ),
+				),
+			),
+			'2.2.0' => array(
+				'title' => __( '“Today” period', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'A new “Today” period (from midnight) for all reports; the chart is hourly from 00:00 and the comparison is with yesterday up to the same hour.', 'store-insights' ) ),
+					array( 'new', __( 'A “Today” column in “Visited pages” – how many times each page was opened today, for any selected period.', 'store-insights' ) ),
+				),
+			),
+			'2.1.1' => array(
+				'title' => __( 'Filter everywhere', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'The “online” counter in the top bar and the section counters respect the selected countries.', 'store-insights' ) ),
+					array( 'fixed', __( 'The section bar no longer shows an unnecessary vertical scrollbar on Windows.', 'store-insights' ) ),
+					array( 'fixed', __( 'Bots that open “Add to cart” links no longer create fake abandoned carts.', 'store-insights' ) ),
+				),
+			),
+			'2.1.0' => array(
+				'title' => __( 'Dashboard widget', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'A WordPress dashboard widget: online now, visitors, pages, abandoned and recovered carts, sources, countries and the latest abandoned carts.', 'store-insights' ) ),
+					array( 'new', __( 'Switching “Today / 7 days / 30 days” without reloading and comparison with the previous period.', 'store-insights' ) ),
+				),
+			),
+			'2.0.0' => array(
+				'title' => __( 'New interface', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'A new top bar with the brand, the version and an “online now” counter.', 'store-insights' ) ),
+					array( 'new', __( 'Sections with icons that are not cut off on narrow screens, and a counter of new abandoned carts.', 'store-insights' ) ),
+					array( 'new', __( 'A “First steps” card in the overview that guides you through setup step by step.', 'store-insights' ) ),
+					array( 'new', __( 'This changelog and a notice after every update.', 'store-insights' ) ),
+					array( 'improved', __( 'Explanations (ⓘ) for the main metrics.', 'store-insights' ) ),
+					array( 'improved', __( 'Settings have a side menu, an always-visible “Save” button and a warning about unsaved changes.', 'store-insights' ) ),
+					array( 'improved', __( 'Clearer empty states and tables that do not overflow on phones.', 'store-insights' ) ),
+				),
+			),
+			'1.9.4' => array(
+				'title' => 'ipinfo.io',
+				'items' => array(
+					array( 'fixed', __( 'The token field also accepts the whole address from the ipinfo dashboard; an already saved wrong token fixes itself.', 'store-insights' ) ),
+					array( 'improved', __( 'Automatic detection of the plan (Lite, legacy free, Core) and showing what the token provides.', 'store-insights' ) ),
+				),
+			),
+			'1.9.3' => array(
+				'title' => __( 'Remembered filter', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'The country choice in the filter is remembered for each administrator.', 'store-insights' ) ),
+				),
+			),
+			'1.9.2' => array(
+				'title' => __( '24-hour chart', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'With the “24 hours” period the chart shows 24 hourly points instead of a week.', 'store-insights' ) ),
+				),
+			),
+			'1.9.1' => array(
+				'title' => __( 'Visitor profile', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'The profile shows the cart and the real reason when no viewed pages were recorded.', 'store-insights' ) ),
+				),
+			),
+			'1.9.0' => array(
+				'title' => __( 'Customer journey and Google tips', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Customer journey for every cart: source, pages, time, adding to cart and where they left.', 'store-insights' ) ),
+					array( 'new', __( '“Where they leave” – analysis of abandoned carts with specific advice.', 'store-insights' ) ),
+					array( 'new', __( '“Keywords” tab with tips: words close to the top, low CTR, competing pages, products without impressions, product check.', 'store-insights' ) ),
+				),
+			),
+			'1.8.0' => array(
+				'title' => __( 'Good bots', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'The official IP lists of Google, Bing, Apple, DuckDuckGo, OpenAI and Perplexity are downloaded every day.', 'store-insights' ) ),
+					array( 'new', __( 'These bots are not blocked and not counted in the statistics; the number of crawled pages is shown separately.', 'store-insights' ) ),
+				),
+			),
+			'1.7.0' => array(
+				'title' => __( 'Combined chart', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Visitors, pages and orders on one chart, with a separate axis for orders and toggles.', 'store-insights' ) ),
+				),
+			),
+			'1.6.3' => array(
+				'title' => __( 'Key upload', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'A clear message if a ZIP or another large file is chosen instead of the JSON key.', 'store-insights' ) ),
+				),
+			),
+			'1.6.2' => array(
+				'title' => __( 'Menu', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Bold label and a red bar in the menu, in the style of IZOT Склад.', 'store-insights' ) ),
+				),
+			),
+			'1.6.1' => array(
+				'title' => 'Search Console',
+				'items' => array(
+					array( 'new', __( 'Uploading the JSON key by choosing or dragging the file, with a check before saving.', 'store-insights' ) ),
+				),
+			),
+			'1.6.0' => array(
+				'title' => __( 'Country filter', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Country filter for all reports.', 'store-insights' ) ),
+					array( 'new', __( 'Abandoned carts by country with one click.', 'store-insights' ) ),
+					array( 'improved', __( 'New pagination with page numbers and a choice of rows per page.', 'store-insights' ) ),
+				),
+			),
+			'1.5.0' => array(
+				'title' => __( 'Blocking', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Blocking by countries and IP addresses (CIDR, ranges, IPv6), for the whole site or purchases only.', 'store-insights' ) ),
+					array( 'security', __( 'Cloudflare headers are accepted only from the Cloudflare network – the country cannot be faked.', 'store-insights' ) ),
+				),
+			),
+			'1.4.0' => array(
+				'title' => __( 'Keywords and charts', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Connection to Google Search Console – keywords, clicks, positions.', 'store-insights' ) ),
+					array( 'new', __( 'Interactive charts, donut charts, mini trends and comparison with the previous period.', 'store-insights' ) ),
+				),
+			),
+			'1.3.0' => array(
+				'title' => __( 'Audience', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Geolocation, browser, OS and language; “Live”, “Audience”, “Products”, visitor profile.', 'store-insights' ) ),
+					array( 'new', __( 'Path to purchase, activity map by hour and a list of broken links (404).', 'store-insights' ) ),
+				),
+			),
+			'1.2.0' => array(
+				'title' => __( 'Customer recovery', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Up to 5 emails in the series, coupons per step, quiet hours, frequency, minimum value, excluded roles.', 'store-insights' ) ),
+					array( 'new', __( 'Visual email editor with preview and a shop notification for big carts.', 'store-insights' ) ),
+				),
+			),
+			'1.0.0' => array(
+				'title' => __( 'First version', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Visitors, pages, traffic sources, carts and abandoned carts.', 'store-insights' ) ),
+					array( 'new', __( 'Automatic customer recovery emails with a personal coupon.', 'store-insights' ) ),
+				),
+			),
+		);
+	}
+
+	public static function labels() {
+		return array(
+			'new'      => __( 'New', 'store-insights' ),
+			'improved' => __( 'Improved', 'store-insights' ),
+			'fixed'    => __( 'Fixed', 'store-insights' ),
+			'security' => __( 'Security', 'store-insights' ),
+		);
+	}
+}
