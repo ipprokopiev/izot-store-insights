@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.27.2\n"
+"Project-Id-Version: IZOT Insights 2.28.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1377,7 +1377,9 @@ msgid "Direct connection only (REMOTE_ADDR)"
 msgstr ""
 
 #: includes/admin/trait-si-admin-block.php:151
-msgid "“Automatic” trusts Cloudflare only if the request really comes from the Cloudflare network – otherwise anyone could fake their country.\n\t\t\t\tNow: REMOTE_ADDR"
+msgid ""
+"“Automatic” trusts Cloudflare only if the request really comes from the Cloudflare network – otherwise anyone could fake their country.\n"
+"\t\t\t\tNow: REMOTE_ADDR"
 msgstr ""
 
 #: includes/admin/trait-si-admin-block.php:152
@@ -6318,4 +6320,156 @@ msgstr ""
 
 #: includes/class-si-changelog.php
 msgid "Page views in an existing session are now recorded by a lightweight endpoint (track.php) that does not load the whole WordPress. This greatly reduces the server load and the “503 Service Unavailable” errors at busy times. New sessions and logged-in users are processed exactly as before."
+msgstr ""
+
+#: added in 2.28.0
+msgid "fake crawler"
+msgstr ""
+
+#: added in 2.28.0
+msgid "script / tool"
+msgstr ""
+
+#: added in 2.28.0
+msgid "SEO crawler"
+msgstr ""
+
+#: added in 2.28.0
+msgid "own User-Agent rule"
+msgstr ""
+
+#: added in 2.28.0
+msgid "bot adding to cart"
+msgstr ""
+
+#: added in 2.28.0
+msgid "too many attempts"
+msgstr ""
+
+#: added in 2.28.0
+msgid "stopped in 7 days"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Fake crawlers"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Calls itself Googlebot, Bingbot, GPTBot…, but the IP is not in the official list and fails the DNS check. Scrapers use this to get past protection."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Scripts and attack tools"
+msgstr ""
+
+#: added in 2.28.0
+msgid "python-requests, curl, Go-http-client, headless browsers, vulnerability scanners and requests without a User-Agent. Real browsers are never affected."
+msgstr ""
+
+#: added in 2.28.0
+msgid "SEO and data crawlers"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Ahrefs, Semrush, MJ12, Bytespider, ClaudeBot, CCBot… They do not bring customers, but load the server. Turn off if you use one of these services for your own site."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Bots cannot add to cart"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Including Google and the other good bots – they follow “add to cart” links and leave fake carts in the statistics. Nothing changes for them otherwise."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Limit attempts per IP"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Stops card testing and cart flooding: after the limit, the address cannot add to cart or order for 1 hour. Browsing stays open."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Bot protection"
+msgstr ""
+
+#: added in 2.28.0
+msgid "bot requests stopped in 7 days"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Works on its own – also when blocking by country and IP is off. Applies to the shop pages, the cart and the checkout; the REST API, payment callbacks, feeds and the app are never affected. Logged-in managers and “Always allowed” addresses always pass."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Enable bot protection"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Add to cart, max per IP in 10 minutes"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Checkout attempts, max per IP in 1 hour"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Own User-Agent rules"
+msgstr ""
+
+#: added in 2.28.0
+msgid "One per line, at least 3 characters: every User-Agent that contains the text is refused (case does not matter). After # you can write a note. Crawlers from the official lists below are never refused this way."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Official crawler: %s"
+msgstr ""
+
+#: added in 2.28.0
+msgid "Not a Google crawler – if this IP calls itself Googlebot, bot protection refuses it."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Not in the official crawler lists."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Temporarily banned for too many attempts (up to 1 hour)."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Too many attempts from your connection. Please try again in an hour or contact us by phone."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Bot protection and a new look"
+msgstr ""
+
+#: added in 2.28.0
+msgid "New “Bot protection” in Blocking – it works even when country/IP blocking is off: fake Googlebot/Bingbot/GPTBot (not in the official IP list and failing the DNS check), scripts and attack tools, and optionally SEO and data crawlers get code 403."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Limit attempts per IP: too many add-to-cart or checkout attempts (card testing, cart flooding) close the cart and the checkout for that address for 1 hour. Browsing stays open."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Bots can no longer add to cart – also the good ones that follow “add to cart” links. This stops new fake carts at the source."
+msgstr ""
+
+#: added in 2.28.0
+msgid "Own User-Agent rules, a counter of stopped requests for every kind of protection, and “Check an IP” now also shows whether the address is an official crawler."
+msgstr ""
+
+#: added in 2.28.0
+msgid "New look of the app: larger buttons for the thumb, clear status colours, a real dark mode, icons instead of emoji, loading placeholders instead of a spinner and keyboard support."
+msgstr ""
+
+#: added in 2.28.0
+msgid "New look of the admin pages: header and menu in one bar, sections grouped by task, calmer selection colours, one style of labels, cleaner tables and better contrast."
+msgstr ""
+
+#: added in 2.28.0
+msgid "The score bars in Sources → site check were shown empty."
 msgstr ""

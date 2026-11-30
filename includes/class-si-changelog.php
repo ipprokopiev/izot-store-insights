@@ -9,6 +9,18 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.28.0' => array(
+				'title' => __( 'Bot protection and a new look', 'store-insights' ),
+				'items' => array(
+					array( 'security', __( 'New “Bot protection” in Blocking – it works even when country/IP blocking is off: fake Googlebot/Bingbot/GPTBot (not in the official IP list and failing the DNS check), scripts and attack tools, and optionally SEO and data crawlers get code 403.', 'store-insights' ) ),
+					array( 'security', __( 'Limit attempts per IP: too many add-to-cart or checkout attempts (card testing, cart flooding) close the cart and the checkout for that address for 1 hour. Browsing stays open.', 'store-insights' ) ),
+					array( 'new', __( 'Bots can no longer add to cart – also the good ones that follow “add to cart” links. This stops new fake carts at the source.', 'store-insights' ) ),
+					array( 'new', __( 'Own User-Agent rules, a counter of stopped requests for every kind of protection, and “Check an IP” now also shows whether the address is an official crawler.', 'store-insights' ) ),
+					array( 'improved', __( 'New look of the app: larger buttons for the thumb, clear status colours, a real dark mode, icons instead of emoji, loading placeholders instead of a spinner and keyboard support.', 'store-insights' ) ),
+					array( 'improved', __( 'New look of the admin pages: header and menu in one bar, sections grouped by task, calmer selection colours, one style of labels, cleaner tables and better contrast.', 'store-insights' ) ),
+					array( 'fixed', __( 'The score bars in Sources → site check were shown empty.', 'store-insights' ) ),
+				),
+			),
 			'2.27.2' => array(
 				'title' => __( 'Lighter visitor tracking', 'store-insights' ),
 				'items' => array(

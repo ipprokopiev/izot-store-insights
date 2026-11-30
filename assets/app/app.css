@@ -535,3 +535,10 @@ p.empty.card::before { width: 56px; height: 56px; margin-bottom: var(--iz-3); }
   #app.busy .top .icon.refresh { opacity: .55; }   /* busy is still visible without the spin */
   .btn:active { transform: none; }
 }
+
+/* fixes after the visual check (2.28) */
+.list .btn, .acts .btn { display: inline-flex; align-items: center; justify-content: center; }
+.list li > .acts > a.btn { padding: 0 var(--iz-4); margin: 0; min-height: 44px; }
+.perf-row > div { display: flex; flex-direction: column; align-items: center; }
+.perf-row > div > .d { margin: 2px 0; }
+.row3 span.d, .tstats span.d { display: inline-flex; width: auto; margin-top: 2px; }

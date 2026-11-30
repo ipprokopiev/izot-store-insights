@@ -1087,7 +1087,7 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-guard-item:hover { background: var(--iz-surface-hover); }
 .si-app .si-guard-item input { margin-top: 2px; }
 .si-app .si-guard-text strong { display: block; color: var(--iz-ink); }
-.si-app .si-guard-text span { display: block; margin-top: 2px; color: var(--iz-soft); line-height: 18px; max-width: 72ch; }
+.si-app .si-guard-text span { display: block; margin-top: 2px; color: var(--iz-soft); line-height: 18px; max-width: 100ch; }
 .si-app .si-guard-count { white-space: nowrap; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: var(--iz-r-pill); background: var(--iz-success-bg); color: var(--iz-success-fg); font-variant-numeric: tabular-nums; }
 .si-app .si-guard-count.si-muted { background: none; color: var(--iz-soft); }
 .si-app .si-guard:has(input[name="si[guard_enabled]"]:not(:checked)) :is(.si-guard-list, .si-guard-limits, .si-guard-extra) { opacity: .5; }

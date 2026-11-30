@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.27.2\n"
+"Project-Id-Version: IZOT Insights 2.28.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1377,8 +1377,12 @@ msgid "Direct connection only (REMOTE_ADDR)"
 msgstr "Само директната връзка (REMOTE_ADDR)"
 
 #: includes/admin/trait-si-admin-block.php:151
-msgid "“Automatic” trusts Cloudflare only if the request really comes from the Cloudflare network – otherwise anyone could fake their country.\n\t\t\t\tNow: REMOTE_ADDR"
-msgstr "„Автоматично“ вярва на Cloudflare само ако заявката наистина идва от мрежата на Cloudflare – иначе всеки би могъл да подправи държавата си.\n\t\t\t\tСега: REMOTE_ADDR"
+msgid ""
+"“Automatic” trusts Cloudflare only if the request really comes from the Cloudflare network – otherwise anyone could fake their country.\n"
+"\t\t\t\tNow: REMOTE_ADDR"
+msgstr ""
+"„Автоматично“ вярва на Cloudflare само ако заявката наистина идва от мрежата на Cloudflare – иначе всеки би могъл да подправи държавата си.\n"
+"\t\t\t\tСега: REMOTE_ADDR"
 
 #: includes/admin/trait-si-admin-block.php:152
 msgid ", there is a Cloudflare header"
@@ -6319,3 +6323,155 @@ msgstr "По-леко проследяване на посетителите"
 #: includes/class-si-changelog.php
 msgid "Page views in an existing session are now recorded by a lightweight endpoint (track.php) that does not load the whole WordPress. This greatly reduces the server load and the “503 Service Unavailable” errors at busy times. New sessions and logged-in users are processed exactly as before."
 msgstr "Прегледаните страници в съществуваща сесия вече се записват от лек endpoint (track.php), който не зарежда целия WordPress. Това намалява значително натоварването на сървъра и грешките „503 Service Unavailable“ при много посетители. Новите сесии и влезлите потребители се обработват точно както преди."
+
+#: added in 2.28.0
+msgid "fake crawler"
+msgstr "фалшив робот"
+
+#: added in 2.28.0
+msgid "script / tool"
+msgstr "скрипт / инструмент"
+
+#: added in 2.28.0
+msgid "SEO crawler"
+msgstr "SEO робот"
+
+#: added in 2.28.0
+msgid "own User-Agent rule"
+msgstr "собствено правило за User-Agent"
+
+#: added in 2.28.0
+msgid "bot adding to cart"
+msgstr "бот добавя в количката"
+
+#: added in 2.28.0
+msgid "too many attempts"
+msgstr "твърде много опити"
+
+#: added in 2.28.0
+msgid "stopped in 7 days"
+msgstr "спрени за 7 дни"
+
+#: added in 2.28.0
+msgid "Fake crawlers"
+msgstr "Фалшиви роботи"
+
+#: added in 2.28.0
+msgid "Calls itself Googlebot, Bingbot, GPTBot…, but the IP is not in the official list and fails the DNS check. Scrapers use this to get past protection."
+msgstr "Представя се за Googlebot, Bingbot, GPTBot…, но IP адресът не е в официалния списък и не минава DNS проверката. Така ботовете за копиране на съдържание се опитват да заобиколят защитата."
+
+#: added in 2.28.0
+msgid "Scripts and attack tools"
+msgstr "Скриптове и инструменти за атаки"
+
+#: added in 2.28.0
+msgid "python-requests, curl, Go-http-client, headless browsers, vulnerability scanners and requests without a User-Agent. Real browsers are never affected."
+msgstr "python-requests, curl, Go-http-client, браузъри без интерфейс, скенери за уязвимости и заявки без User-Agent. Истинските браузъри никога не се засягат."
+
+#: added in 2.28.0
+msgid "SEO and data crawlers"
+msgstr "SEO роботи и събирачи на данни"
+
+#: added in 2.28.0
+msgid "Ahrefs, Semrush, MJ12, Bytespider, ClaudeBot, CCBot… They do not bring customers, but load the server. Turn off if you use one of these services for your own site."
+msgstr "Ahrefs, Semrush, MJ12, Bytespider, ClaudeBot, CCBot… Не носят клиенти, но натоварват сървъра. Изключете, ако ползвате някоя от тези услуги за собствения си сайт."
+
+#: added in 2.28.0
+msgid "Bots cannot add to cart"
+msgstr "Ботовете не могат да добавят в количката"
+
+#: added in 2.28.0
+msgid "Including Google and the other good bots – they follow “add to cart” links and leave fake carts in the statistics. Nothing changes for them otherwise."
+msgstr "Включително Google и другите полезни ботове – те отварят линковете „Добави в количката“ и оставят фалшиви колички в статистиката. Иначе за тях нищо не се променя."
+
+#: added in 2.28.0
+msgid "Limit attempts per IP"
+msgstr "Ограничение на опитите от един IP"
+
+#: added in 2.28.0
+msgid "Stops card testing and cart flooding: after the limit, the address cannot add to cart or order for 1 hour. Browsing stays open."
+msgstr "Спира проверката на крадени карти и пълненето на колички: след лимита адресът не може да добавя в количката и да поръчва 1 час. Разглеждането остава отворено."
+
+#: added in 2.28.0
+msgid "Bot protection"
+msgstr "Защита от ботове"
+
+#: added in 2.28.0
+msgid "bot requests stopped in 7 days"
+msgstr "спрени заявки от ботове за 7 дни"
+
+#: added in 2.28.0
+msgid "Works on its own – also when blocking by country and IP is off. Applies to the shop pages, the cart and the checkout; the REST API, payment callbacks, feeds and the app are never affected. Logged-in managers and “Always allowed” addresses always pass."
+msgstr "Работи самостоятелно – и когато блокирането по държава и IP е изключено. Важи за страниците на магазина, количката и касата; REST API, известията от платежните системи, фийдовете и приложението никога не се засягат. Вписаните мениджъри и адресите от „Винаги разрешени“ винаги минават."
+
+#: added in 2.28.0
+msgid "Enable bot protection"
+msgstr "Включи защитата от ботове"
+
+#: added in 2.28.0
+msgid "Add to cart, max per IP in 10 minutes"
+msgstr "Добавяния в количката, най-много от един IP за 10 минути"
+
+#: added in 2.28.0
+msgid "Checkout attempts, max per IP in 1 hour"
+msgstr "Опити за поръчка, най-много от един IP за 1 час"
+
+#: added in 2.28.0
+msgid "Own User-Agent rules"
+msgstr "Собствени правила за User-Agent"
+
+#: added in 2.28.0
+msgid "One per line, at least 3 characters: every User-Agent that contains the text is refused (case does not matter). After # you can write a note. Crawlers from the official lists below are never refused this way."
+msgstr "По едно на ред, поне 3 знака: всеки User-Agent, който съдържа текста, се отказва (малки и главни букви са без значение). След # може да напишете бележка. Роботите от официалните списъци по-долу никога не се отказват по този начин."
+
+#: added in 2.28.0
+msgid "Official crawler: %s"
+msgstr "Официален робот: %s"
+
+#: added in 2.28.0
+msgid "Not a Google crawler – if this IP calls itself Googlebot, bot protection refuses it."
+msgstr "Не е робот на Google – ако този IP се представи за Googlebot, защитата го отказва."
+
+#: added in 2.28.0
+msgid "Not in the official crawler lists."
+msgstr "Не е в официалните списъци с роботи."
+
+#: added in 2.28.0
+msgid "Temporarily banned for too many attempts (up to 1 hour)."
+msgstr "Временно спрян заради твърде много опити (до 1 час)."
+
+#: added in 2.28.0
+msgid "Too many attempts from your connection. Please try again in an hour or contact us by phone."
+msgstr "Твърде много опити от вашата връзка. Опитайте отново след час или се свържете с нас по телефона."
+
+#: added in 2.28.0
+msgid "Bot protection and a new look"
+msgstr "Защита от ботове и нов вид"
+
+#: added in 2.28.0
+msgid "New “Bot protection” in Blocking – it works even when country/IP blocking is off: fake Googlebot/Bingbot/GPTBot (not in the official IP list and failing the DNS check), scripts and attack tools, and optionally SEO and data crawlers get code 403."
+msgstr "Нова „Защита от ботове“ в „Блокиране“ – работи и когато блокирането по държава и IP е изключено: фалшивите Googlebot/Bingbot/GPTBot (извън официалния списък с IP адреси и без DNS проверка), скриптовете и инструментите за атаки, а по избор и SEO роботите и събирачите на данни получават код 403."
+
+#: added in 2.28.0
+msgid "Limit attempts per IP: too many add-to-cart or checkout attempts (card testing, cart flooding) close the cart and the checkout for that address for 1 hour. Browsing stays open."
+msgstr "Ограничение на опитите от един IP: твърде много добавяния в количката или опити за поръчка (проверка на крадени карти, пълнене на колички) затварят количката и касата за този адрес за 1 час. Разглеждането остава отворено."
+
+#: added in 2.28.0
+msgid "Bots can no longer add to cart – also the good ones that follow “add to cart” links. This stops new fake carts at the source."
+msgstr "Ботовете вече не могат да добавят в количката – и полезните, които отварят линковете „Добави в количката“. Така новите фалшиви колички спират още в началото."
+
+#: added in 2.28.0
+msgid "Own User-Agent rules, a counter of stopped requests for every kind of protection, and “Check an IP” now also shows whether the address is an official crawler."
+msgstr "Собствени правила за User-Agent, брояч на спрените заявки за всеки вид защита, а „Проверка на IP“ вече показва и дали адресът е на официален робот."
+
+#: added in 2.28.0
+msgid "New look of the app: larger buttons for the thumb, clear status colours, a real dark mode, icons instead of emoji, loading placeholders instead of a spinner and keyboard support."
+msgstr "Нов вид на приложението: по-големи бутони за пръста, ясни цветове на статусите, истински тъмен режим, иконки вместо емоджита, контури на съдържанието вместо въртящо се колелце при зареждане и поддръжка на клавиатура."
+
+#: added in 2.28.0
+msgid "New look of the admin pages: header and menu in one bar, sections grouped by task, calmer selection colours, one style of labels, cleaner tables and better contrast."
+msgstr "Нов вид на страниците в администрацията: заглавие и меню в една лента, раздели, подредени по задачи, по-спокойни цветове за избраното, еднакви етикети, по-чисти таблици и по-добър контраст."
+
+#: added in 2.28.0
+msgid "The score bars in Sources → site check were shown empty."
+msgstr "Лентите с оценка в „Източници“ → проверка на сайта се показваха празни."
