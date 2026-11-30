@@ -19,6 +19,18 @@ trait SI_Admin_Block {
 				return __( 'country', 'store-insights' );
 			case 'unknown':
 				return __( 'unknown country', 'store-insights' );
+			case 'fake_bot':
+				return __( 'fake crawler', 'store-insights' );
+			case 'tool':
+				return __( 'script / tool', 'store-insights' );
+			case 'seo':
+				return __( 'SEO crawler', 'store-insights' );
+			case 'custom':
+				return __( 'own User-Agent rule', 'store-insights' );
+			case 'cart_bot':
+				return __( 'bot adding to cart', 'store-insights' );
+			case 'rate':
+				return __( 'too many attempts', 'store-insights' );
 		}
 		return $reason;
 	}
@@ -131,6 +143,8 @@ trait SI_Admin_Block {
 				</div>
 			</div>
 
+			<?php self::guard_panel( $s ); ?>
+
 			<?php self::bots_panel( $s ); ?>
 
 			<div class="si-panel">
@@ -171,6 +185,16 @@ trait SI_Admin_Block {
 					$tg = SI_Geo::locate( true, $tip );
 					$tv = SI_Block::verdict( $tip );
 					echo '<p>' . SI_Geo::place_html( $tg['country'], $tg['city'] ) . ' → ' . ( $tv ? __( '<strong class="si-error">blocked</strong> (', 'store-insights' ) . esc_html( self::reason_label( $tv[0] ) ) . ')' : __( '<strong class="si-ok">allowed</strong>', 'store-insights' ) ) . ( $s['block_enabled'] ? '' : __( ' <span class="si-muted">– blocking is off, this only checks the rules</span>', 'store-insights' ) ) . '</p>'; // phpcs:ignore
+					$good = SI_Bots::match( $tip );
+					$all  = SI_Bots::sources();
+					echo '<p>' . ( $good
+						? '✅ ' . esc_html( sprintf( /* translators: %s: bot name */ __( 'Official crawler: %s', 'store-insights' ), isset( $all[ $good ] ) ? $all[ $good ]['name'] : $good ) )
+						: ( SI_Guard::is_fake_crawler( 'Googlebot/2.1', $tip )
+							? '⚠️ ' . esc_html__( 'Not a Google crawler – if this IP calls itself Googlebot, bot protection refuses it.', 'store-insights' )
+							: '<span class="si-muted">' . esc_html__( 'Not in the official crawler lists.', 'store-insights' ) . '</span>' ) ) . '</p>';
+					if ( SI_Guard::banned( $tip ) ) {
+						echo '<p class="si-error">' . esc_html__( 'Temporarily banned for too many attempts (up to 1 hour).', 'store-insights' ) . '</p>';
+					}
 				}
 			}
 			?>
@@ -214,6 +238,59 @@ trait SI_Admin_Block {
 		echo __( '<h2>Blocked attempts (last 7 days)</h2><p class="si-muted">IP addresses are kept here for 30 days only – to protect the site.</p>', 'store-insights' );
 		self::table( array( __( 'Last', 'store-insights' ), 'IP', __( 'Country', 'store-insights' ), __( 'Reason', 'store-insights' ), __( 'Page', 'store-insights' ), __( 'Attempts', 'store-insights' ), '' ), $out, __( 'No blocked attempts.', 'store-insights' ) );
 		self::pager( $total, $paged, $per );
+	}
+
+	/** Panel “Bot protection” (SI_Guard): works even when country/IP blocking is off. */
+	private static function guard_panel( $s ) {
+		global $wpdb;
+		$t    = SI_Install::tables();
+		$keys = array( 'fake_bot', 'tool', 'seo', 'custom', 'cart_bot', 'rate' );
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT reason, SUM(hits) h, COUNT(DISTINCT ip) ips FROM {$t['blocklog']} WHERE last_at >= %s AND reason IN ('fake_bot','tool','seo','custom','cart_bot','rate') GROUP BY reason",
+			gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS )
+		), OBJECT_K );
+		$sum = 0;
+		foreach ( $keys as $k ) {
+			$sum += isset( $rows[ $k ] ) ? (int) $rows[ $k ]->h : 0;
+		}
+		$count = function ( $k ) use ( $rows ) {
+			return isset( $rows[ $k ] ) ? '<span class="si-guard-count">' . esc_html( self::n( $rows[ $k ]->h ) ) . ' ' . esc_html__( 'stopped in 7 days', 'store-insights' ) . '</span>' : '<span class="si-guard-count si-muted">—</span>';
+		};
+		$opts = array(
+			'guard_fake_bots' => array( __( 'Fake crawlers', 'store-insights' ), __( 'Calls itself Googlebot, Bingbot, GPTBot…, but the IP is not in the official list and fails the DNS check. Scrapers use this to get past protection.', 'store-insights' ), 'fake_bot' ),
+			'guard_tools'     => array( __( 'Scripts and attack tools', 'store-insights' ), __( 'python-requests, curl, Go-http-client, headless browsers, vulnerability scanners and requests without a User-Agent. Real browsers are never affected.', 'store-insights' ), 'tool' ),
+			'guard_seo'       => array( __( 'SEO and data crawlers', 'store-insights' ), __( 'Ahrefs, Semrush, MJ12, Bytespider, ClaudeBot, CCBot… They do not bring customers, but load the server. Turn off if you use one of these services for your own site.', 'store-insights' ), 'seo' ),
+			'guard_cart_bots' => array( __( 'Bots cannot add to cart', 'store-insights' ), __( 'Including Google and the other good bots – they follow “add to cart” links and leave fake carts in the statistics. Nothing changes for them otherwise.', 'store-insights' ), 'cart_bot' ),
+			'guard_rate'      => array( __( 'Limit attempts per IP', 'store-insights' ), __( 'Stops card testing and cart flooding: after the limit, the address cannot add to cart or order for 1 hour. Browsing stays open.', 'store-insights' ), 'rate' ),
+		);
+		?>
+		<div class="si-panel si-guard">
+			<div class="si-guard-head">
+				<h3 class="si-panel-title"><?php echo esc_html__( 'Bot protection', 'store-insights' ); ?></h3>
+				<span class="si-guard-total"><?php echo esc_html( self::n( $sum ) ); ?> <?php echo esc_html__( 'bot requests stopped in 7 days', 'store-insights' ); ?></span>
+			</div>
+			<p class="description"><?php echo esc_html__( 'Works on its own – also when blocking by country and IP is off. Applies to the shop pages, the cart and the checkout; the REST API, payment callbacks, feeds and the app are never affected. Logged-in managers and “Always allowed” addresses always pass.', 'store-insights' ); ?></p>
+			<label class="si-switch"><input type="checkbox" name="si[guard_enabled]" value="1" <?php checked( $s['guard_enabled'] ); ?>> <strong><?php echo esc_html__( 'Enable bot protection', 'store-insights' ); ?></strong></label>
+			<div class="si-guard-list">
+				<?php foreach ( $opts as $key => $o ) : ?>
+					<label class="si-guard-item">
+						<input type="checkbox" name="si[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( ! empty( $s[ $key ] ) ); ?>>
+						<span class="si-guard-text"><strong><?php echo esc_html( $o[0] ); ?></strong><span><?php echo esc_html( $o[1] ); ?></span></span>
+						<?php echo $count( $o[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?>
+					</label>
+				<?php endforeach; ?>
+			</div>
+			<div class="si-guard-limits">
+				<label><?php echo esc_html__( 'Add to cart, max per IP in 10 minutes', 'store-insights' ); ?> <input type="number" min="5" max="1000" name="si[guard_cart_limit]" value="<?php echo esc_attr( (int) $s['guard_cart_limit'] ); ?>" class="small-text"></label>
+				<label><?php echo esc_html__( 'Checkout attempts, max per IP in 1 hour', 'store-insights' ); ?> <input type="number" min="3" max="200" name="si[guard_checkout_limit]" value="<?php echo esc_attr( (int) $s['guard_checkout_limit'] ); ?>" class="small-text"></label>
+			</div>
+			<details class="si-guard-extra" <?php echo '' !== trim( (string) $s['guard_ua_extra'] ) ? 'open' : ''; ?>>
+				<summary><?php echo esc_html__( 'Own User-Agent rules', 'store-insights' ); ?> <?php echo $count( 'custom' ); // phpcs:ignore ?></summary>
+				<textarea name="si[guard_ua_extra]" rows="4" class="large-text code" placeholder="BadScraper&#10;SomeSpider/2.0 # note"><?php echo esc_textarea( $s['guard_ua_extra'] ); ?></textarea>
+				<p class="description"><?php echo esc_html__( 'One per line, at least 3 characters: every User-Agent that contains the text is refused (case does not matter). After # you can write a note. Crawlers from the official lists below are never refused this way.', 'store-insights' ); ?></p>
+			</details>
+		</div>
+		<?php
 	}
 
 	/** Панел „Полезни ботове“: източници, състояние на списъците и колко обхождат сайта. */
@@ -326,6 +403,12 @@ trait SI_Admin_Block {
 		$out['block_redirect']   = $redirect;
 		$out['ip_source']        = in_array( $in['ip_source'] ?? '', array( 'auto', 'cloudflare', 'xff', 'remote' ), true ) ? $in['ip_source'] : 'auto';
 		$out['bots_exclude_stats'] = empty( $in['bots_exclude_stats'] ) ? 0 : 1;
+		foreach ( array( 'guard_enabled', 'guard_fake_bots', 'guard_tools', 'guard_seo', 'guard_cart_bots', 'guard_rate' ) as $flag ) {
+			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
+		}
+		$out['guard_cart_limit']     = min( 1000, max( 5, absint( $in['guard_cart_limit'] ?? 60 ) ) );
+		$out['guard_checkout_limit'] = min( 200, max( 3, absint( $in['guard_checkout_limit'] ?? 10 ) ) );
+		$out['guard_ua_extra']       = sanitize_textarea_field( $in['guard_ua_extra'] ?? '' );
 		$before                    = (array) $out['bot_sources'];
 		$out['bot_sources']        = array_values( array_intersect( (array) ( $in['bot_sources'] ?? array() ), array_keys( SI_Bots::sources() ) ) );
 

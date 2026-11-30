@@ -75,6 +75,16 @@ class SI_Settings {
 			'allow_ips'           => '',
 			'block_message'       => "Достъпът до този сайт от вашето местоположение е ограничен.\nAccess to this website from your location is restricted.",
 			'block_redirect'      => '',
+			// Bot protection (SI_Guard) – independent of country/IP blocking
+			'guard_enabled'       => 1,
+			'guard_fake_bots'     => 1,  // fake Googlebot/Bingbot… (not in the official IP list, fails DNS)
+			'guard_tools'         => 1,  // scripts, HTTP libraries, headless browsers, scanners
+			'guard_seo'           => 0,  // SEO and data crawlers (Ahrefs, Semrush, Bytespider…)
+			'guard_cart_bots'     => 1,  // bots cannot add to cart
+			'guard_rate'          => 1,  // rate limit for add to cart and checkout
+			'guard_cart_limit'    => 60, // add to cart per IP in 10 minutes
+			'guard_checkout_limit' => 10, // checkout attempts per IP in an hour
+			'guard_ua_extra'      => '', // own User-Agent rules, one per line
 
 			// На кого и кога пишем
 			'min_cart_total'      => 0,

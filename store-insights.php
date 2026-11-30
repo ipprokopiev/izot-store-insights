@@ -29,6 +29,7 @@ require_once SI_DIR . 'includes/class-si-recovery.php';
 require_once SI_DIR . 'includes/class-si-gsc.php';
 require_once SI_DIR . 'includes/class-si-block.php';
 require_once SI_DIR . 'includes/class-si-bots.php';
+require_once SI_DIR . 'includes/class-si-guard.php';
 require_once SI_DIR . 'includes/class-si-seo.php';
 require_once SI_DIR . 'includes/class-si-changelog.php';
 require_once SI_DIR . 'includes/class-si-sales.php';
@@ -113,6 +114,7 @@ add_action( 'plugins_loaded', function () {
 	}
 	SI_Bots::init();
 	SI_Block::init();
+	SI_Guard::init();
 	SI_Tracker::init();
 	SI_Cart::init();
 	SI_Stock_Alerts::init();
