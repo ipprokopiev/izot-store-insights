@@ -362,7 +362,7 @@ trait SI_Admin_Seo {
 		}
 		echo '</select></label></form></div>';
 		$cls = $audit['score'] >= 80 ? 'is-good' : ( $audit['score'] >= 55 ? 'is-mid' : 'is-low' );
-		echo '<div class="si-score ' . esc_attr( $cls ) . '" style="--p:' . (int) $audit['score'] . '"><b>' . (int) $audit['score'] . '</b><span>/100</span></div></div>';
+		echo '<div class="si-score-ring ' . esc_attr( $cls ) . '" style="--p:' . (int) $audit['score'] . '"><b>' . (int) $audit['score'] . '</b><span>/100</span></div></div>';
 		if ( $cur ) {
 			self::cards( array(
 				array( __( 'Position', 'store-insights' ), number_format_i18n( $pos, 1 ), $pos <= 3 ? __( 'top 3', 'store-insights' ) : ( $pos <= 10 ? __( 'first page', 'store-insights' ) : __( 'second page', 'store-insights' ) ) ),

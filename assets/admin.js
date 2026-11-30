@@ -629,3 +629,12 @@ function siT(s) { return (window.SI_I18N && window.SI_I18N[s]) || s; }
 		});
 	});
 })();
+
+/* v2.28: keep the current section visible when the top menu scrolls sideways. */
+(function () {
+	var c = document.querySelector('.si-nav a.is-current');
+	if (c && c.scrollIntoView) {
+		var nav = c.closest('.si-nav');
+		if (nav && nav.scrollWidth > nav.clientWidth) { c.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+	}
+})();

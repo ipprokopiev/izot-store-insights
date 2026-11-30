@@ -74,27 +74,31 @@
 		live: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14m0-2a9 9 0 1 0 0 18 9 9 0 0 0 0-18" opacity=".45"/></svg>',
 		orders: '<svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-5 14H7v-2h7zm3-4H7v-2h10zm0-4H7V7h10z"/></svg>',
 		carts: '<svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4M1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.4 4H5.2l-.9-2zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>',
-		stock: '<svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v3a2 2 0 0 0 1 1.7V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.7A2 2 0 0 0 22 7V4a2 2 0 0 0-2-2m-5 12H9v-2h6zm5-7H4V4h16z"/></svg>'
+		stock: '<svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v3a2 2 0 0 0 1 1.7V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.7A2 2 0 0 0 22 7V4a2 2 0 0 0-2-2m-5 12H9v-2h6zm5-7H4V4h16z"/></svg>',
+		back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>',
+		refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 19.75 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>',
+		phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg>',
+		mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>'
 	};
 	var NAV = [['home', T.navHome], ['live', T.navLive], ['orders', T.navOrders], ['carts', T.navCarts], ['stock', T.navStock]];
 	function frame(section, title, body, opts) {
 		opts = opts || {};
 		var h = '<header class="top">';
-		if (opts.back) h += '<button class="icon back" data-act="back" aria-label="' + esc(T.back) + '">‹</button>';
+		if (opts.back) h += '<button class="icon back" data-act="back" aria-label="' + esc(T.back) + '">' + ICON.back + '</button>';
 		h += '<div class="brand">' + (opts.back ? '<span class="ttl">' + esc(title) + '</span>' : '<b>IZOT</b> Insights<small>' + esc(C.shop) + '</small>') + '</div>';
 		var ccOn = ccInfo && ccInfo.codes && ccInfo.codes.length;
-		var bell = section === 'home' && !opts.back ? '<button class="icon bell' + (store('pushOn') ? ' on' : '') + '" data-act="notify" aria-label="' + esc(T.notif) + '" title="' + esc(T.notif) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg></button>' : '';
+		var bell = section === 'home' && !opts.back ? '<button class="icon bell' + (store('pushOn') ? ' on' : '') + '" data-act="notify" aria-pressed="' + (store('pushOn') ? 'true' : 'false') + '" aria-label="' + esc(T.notif) + '" title="' + esc(T.notif) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg></button>' : '';
 		var ccBtn = !opts.back && FILTERED.indexOf(section) > -1 ? '<button class="icon ccbtn' + (ccOn ? ' on' : '') + '" data-act="cc" aria-label="' + esc(T.countries + ': ' + (ccOn ? ccInfo.label : T.allCountries)) + '" title="' + esc(ccOn ? ccInfo.label : T.allCountries) + '">' + (ccOn ? esc(ccInfo.flags) : '🌍') + '</button>' : '';
-		h += '<div class="top-r">' + (opts.right || '') + bell + ccBtn + '<button class="icon refresh" data-act="refresh" aria-label="' + esc(T.refresh) + '">↻</button></div></header>';
+		h += '<div class="top-r">' + (opts.right || '') + bell + ccBtn + '<button class="icon refresh" data-act="refresh" aria-label="' + esc(T.refresh) + '">' + ICON.refresh + '</button></div></header>';
 		var bar = '';
 		if (ccOn && section === 'stock' && !opts.back) bar = '<p class="muted small">' + esc(T.stockAll) + '</p>';
-		h += '<main class="screen">' + bar + (opts.note ? '<p class="note">' + opts.note + '</p>' : '') + body + '</main>';
+		h += '<main class="screen' + (opts.back ? ' is-detail' : '') + '">' + bar + (opts.note ? '<p class="note' + (/^✓/.test(opts.note) ? ' is-ok' : '') + '" role="status">' + opts.note + '</p>' : '') + body + '</main>';
 		h += '<nav class="tabs">' + NAV.map(function (n) {
 			return '<a href="#/' + n[0] + '" class="' + (n[0] === section ? 'on' : '') + '"' + (n[0] === section ? ' aria-current="page"' : '') + '>' + ICON[n[0]] + '<span>' + esc(n[1]) + '</span></a>';
 		}).join('') + '</nav>';
 		root.innerHTML = h;
 	}
-	function loading(section, title, back) { frame(section, title, '<div class="loading"><i></i></div>', { back: back }); }
+	function loading(section, title, back) { frame(section, title, '<div aria-busy="true"><div class="card sk' + (back ? '' : ' sk-hero') + '"></div><div class="card sk"></div><div class="card sk"></div></div>', { back: back }); }
 	function failed(section, title, back, msg) { frame(section, title, '<div class="err"><p>' + esc(msg || T.error) + '</p><button data-act="refresh">' + esc(T.retry) + '</button></div>', { back: back }); }
 	function offlineNote(c) { return '⚠ ' + esc(T.offline) + ' ' + new Date(c.at).toLocaleTimeString(C.locale, { hour: '2-digit', minute: '2-digit' }); }
 
@@ -122,7 +126,7 @@
 		return '<li><a href="#/order/' + o.id + '"><div class="l1"><b>#' + esc(o.number) + ' ' + esc(o.name || T.guest) + '</b><b>' + esc(o.total) + '</b></div><div class="l2">' + stTag(o.status, o.label) + '<span>' + esc(ago(o.ago)) + ' · ' + num(o.items) + ' ' + esc(T.pcs) + (o.pay ? ' · ' + esc(o.pay) : '') + '</span></div></a></li>';
 	}
 	function contactBtns(x) {
-		return (x.phone ? '<a class="btn call" href="tel:' + esc(String(x.phone).replace(/\s/g, '')) + '">📞 ' + esc(T.call) + '</a>' : '') + (x.email ? '<a class="btn" href="mailto:' + esc(x.email) + '">✉ ' + esc(T.write) + '</a>' : '');
+		return (x.phone ? '<a class="btn call" href="tel:' + esc(String(x.phone).replace(/\s/g, '')) + '">' + ICON.phone + ' ' + esc(T.call) + '</a>' : '') + (x.email ? '<a class="btn" href="mailto:' + esc(x.email) + '">' + ICON.mail + ' ' + esc(T.write) + '</a>' : '');
 	}
 	function cartLi(x) {
 		return '<li><a href="#/cart/' + x.id + '"><div class="l1"><b>' + (x.flag ? esc(x.flag) + ' ' : '') + esc(x.name || x.email || T.guest) + '</b><b>' + esc(x.value) + '</b></div><div class="l2"><span>' + esc(x.items) + '</span></div><div class="l2"><span>' + esc(ago(x.ago)) + (x.emails ? ' · ' + num(x.emails) + ' ' + esc(T.emailsSent) : '') + '</span></div></a>' + (x.phone || x.email ? '<div class="acts">' + contactBtns(x) + '</div>' : '') + '</li>';
@@ -249,7 +253,7 @@
 		wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T.period) + '"><div class="grab"></div><h2>' + esc(T.period) + '</h2><div class="periods">' + opts.map(function (o) {
 			return '<button data-period="' + o[0] + '" class="' + (o[0] === period ? 'on' : '') + '">' + esc(o[1]) + (o[0] === period ? ' <span>✓</span>' : '') + '</button>';
 		}).join('') + '</div></div>';
-		document.body.appendChild(wrap);
+		document.body.appendChild(wrap); focusSheet();
 		wrap.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-period]');
 			if (e.target === wrap) closeSheet();
@@ -417,13 +421,16 @@
 			ccInfo = d.cc; store('cc', JSON.stringify(d.cc)); clearFiltered(); closeSheet(); go();
 		}).catch(function (e) { alert(e.message); });
 	}
-	function closeSheet() { var s = document.querySelector('.sheet-wrap'); if (s) s.remove(); }
+	var lastFocus = null;
+	function focusSheet() { lastFocus = document.activeElement; var f = document.querySelector('.sheet button, .sheet input, .sheet [href]'); if (f) f.focus({ preventScroll: true }); }
+	function closeSheet() { var s = document.querySelector('.sheet-wrap'); if (s) { s.remove(); if (lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus = null; } }
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 	function openCC() {
 		closeSheet();
 		var wrap = document.createElement('div');
 		wrap.className = 'sheet-wrap';
 		wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T.countries) + '"><div class="grab"></div><h2>' + esc(T.countries) + '</h2><p class="muted small">' + esc(T.ccSynced) + '</p><input type="search" class="search" placeholder="' + esc(T.searchCountry) + '"><div class="cclist"><div class="loading"><i></i></div></div><div class="sheet-acts"><button class="btn ghost" data-cc="all">' + esc(T.allCountries) + '</button><button class="btn" data-cc="apply">' + esc(T.apply) + '</button></div></div>';
-		document.body.appendChild(wrap);
+		document.body.appendChild(wrap); focusSheet();
 		wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
 		api('/countries').then(function (d) {
 			wrap.querySelector('.cclist').innerHTML = d.list.map(function (c) {
@@ -481,7 +488,7 @@
 		var wrap = document.createElement('div');
 		wrap.className = 'sheet-wrap';
 		wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T.notif) + '"><div class="grab"></div><h2>' + esc(T.notif) + '</h2><div class="nbody"><div class="loading"><i></i></div></div></div>';
-		document.body.appendChild(wrap);
+		document.body.appendChild(wrap); focusSheet();
 		wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
 		var body = wrap.querySelector('.nbody');
 		Promise.all([api('/push'), currentSub()]).then(function (res) {
@@ -576,7 +583,7 @@
 		wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T.installHow) + '"><div class="grab"></div><h2>' + esc(T.installHow) + '</h2><div class="howto">' + blocks.map(function (bl, i) {
 			return '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(T[bl[0]]) + '</summary><ol>' + bl[1].map(function (k) { return '<li>' + esc(T[k]) + '</li>'; }).join('') + '</ol></details>';
 		}).join('') + '<p class="muted small">' + esc(T.iNote) + '</p></div><div class="sheet-acts"><button class="btn ghost" data-help="hide">' + esc(T.hideInstall) + '</button><button class="btn" data-help="close">' + esc(T.close) + '</button></div></div>';
-		document.body.appendChild(wrap);
+		document.body.appendChild(wrap); focusSheet();
 		wrap.addEventListener('click', function (e) {
 			var h = e.target.closest('[data-help]');
 			if (e.target === wrap || (h && h.dataset.help === 'close')) closeSheet();

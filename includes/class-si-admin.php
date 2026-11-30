@@ -103,14 +103,14 @@ class SI_Admin {
 		return array(
 			'overview' => array( __( 'Overview', 'store-insights' ), 'dashicons-chart-area' ),
 			'live'     => array( __( 'Live', 'store-insights' ), 'dashicons-visibility' ),
+			'sales'    => array( __( 'Sales', 'store-insights' ), 'dashicons-chart-bar' ),
+			'carts'    => array( __( 'Carts', 'store-insights' ), 'dashicons-cart' ),
+			'products' => array( __( 'Products', 'store-insights' ), 'dashicons-products' ),
 			'audience' => array( __( 'Audience', 'store-insights' ), 'dashicons-groups' ),
 			'pages'    => array( __( 'Pages', 'store-insights' ), 'dashicons-media-document' ),
-			'products' => array( __( 'Products', 'store-insights' ), 'dashicons-products' ),
-			'sales'    => array( __( 'Sales', 'store-insights' ), 'dashicons-chart-bar' ),
 			'sources'  => array( __( 'Sources', 'store-insights' ), 'dashicons-share' ),
 			'seo'      => array( __( 'Keywords', 'store-insights' ), 'dashicons-search' ),
 			'ai'       => array( __( 'AI visibility', 'store-insights' ), 'dashicons-lightbulb' ),
-			'carts'    => array( __( 'Carts', 'store-insights' ), 'dashicons-cart' ),
 			'block'    => array( __( 'Blocking', 'store-insights' ), 'dashicons-shield' ),
 			'settings' => array( __( 'Settings', 'store-insights' ), 'dashicons-admin-generic' ),
 		);
@@ -159,12 +159,12 @@ class SI_Admin {
 			$news ? __( '<span class="si-news-dot" aria-label="new"></span>', 'store-insights' ) : ''
 		);
 		printf(
-			'<a class="si-pill-link" href="%s" target="_blank" rel="noopener" title="%s">📱 %s</a>',
+			'<a class="si-pill-link" href="%s" target="_blank" rel="noopener" title="%s"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span> %s</a>',
 			esc_url( SI_App::url() ),
 			esc_attr__( 'Open on your phone and choose “Install app” in Chrome', 'store-insights' ),
 			esc_html__( 'App', 'store-insights' )
 		);
-		echo '</div></header><hr class="wp-header-end">';
+		echo '</div></header>';
 
 		echo __( '<nav class="si-nav" aria-label="IZOT Insights sections"><ul>', 'store-insights' );
 		foreach ( $tabs as $key => $tb ) {
@@ -184,7 +184,7 @@ class SI_Admin {
 				$badge // phpcs:ignore
 			);
 		}
-		echo '</ul></nav>';
+		echo '</ul></nav><hr class="wp-header-end">';
 
 		if ( $news && ! ( 'settings' === $tab && isset( $_GET['section'] ) && 'changelog' === $_GET['section'] ) ) {
 			$entry = SI_Changelog::entries()[ SI_VERSION ] ?? null;

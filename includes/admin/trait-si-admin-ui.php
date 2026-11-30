@@ -91,7 +91,7 @@ trait SI_Admin_UI {
 	}
 
 	private static function cards( $cards ) {
-		echo '<div class="si-cards">';
+		echo '<div class="si-cards" style="--si-n:' . (int) count( $cards ) . '">';
 		foreach ( $cards as $c ) {
 			$delta = isset( $c[3] ) ? $c[3] : null;
 			$badge = '';

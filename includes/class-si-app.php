@@ -160,7 +160,8 @@ self.addEventListener('fetch', e => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d92b21">
+<meta name="theme-color" content="#d92b21" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d20" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <title>IZOT Insights</title>
 <link rel="manifest" href="<?php echo esc_url( self::url( 'manifest.webmanifest' ) ); ?>">
