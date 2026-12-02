@@ -36,6 +36,7 @@ class SI_App_API {
 		register_rest_route( self::NS, '/app/stock/(?P<id>\d+)', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'set_stock' ), 'permission_callback' => function () {
 			return current_user_can( 'edit_products' );
 		} ) );
+		SI_App_Reports::routes();
 	}
 
 	private static function money( $v, $currency = '' ) {

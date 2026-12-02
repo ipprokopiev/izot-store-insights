@@ -9,6 +9,14 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.31.0' => array(
+				'title' => __( 'Everything from the computer in the app', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'New “More” tab in the app with the reports from the computer version: sales, products, audience, pages, sources, keywords and AI visibility, for the chosen period and countries.', 'store-insights' ) ),
+					array( 'new', __( 'Bot protection in the app: blocked requests, switches for the protection, blocking and allowing IP addresses and the request limit.', 'store-insights' ) ),
+					array( 'improved', __( 'The app looks and feels like an iPhone app: large titles, translucent bars, grouped lists, iOS switches, sheets that are dragged down to close, and a light and dark mode.', 'store-insights' ) ),
+				),
+			),
 			'2.30.0' => array(
 				'title' => __( 'Updates from GitHub', 'store-insights' ),
 				'items' => array(

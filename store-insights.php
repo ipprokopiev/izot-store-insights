@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              2.30.0
+ * Version:              2.31.0
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '2.30.0' );
+define( 'SI_VERSION', '2.31.0' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -42,6 +42,7 @@ require_once SI_DIR . 'includes/class-si-faq.php';
 require_once SI_DIR . 'includes/class-si-seo-page.php';
 require_once SI_DIR . 'includes/class-si-app.php';
 require_once SI_DIR . 'includes/class-si-app-api.php';
+require_once SI_DIR . 'includes/class-si-app-reports.php';
 require_once SI_DIR . 'includes/class-si-push.php';
 require_once SI_DIR . 'includes/class-si-events.php';
 require_once SI_DIR . 'includes/class-si-customers.php';

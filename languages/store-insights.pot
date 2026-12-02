@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.30.0\n"
+"Project-Id-Version: IZOT Insights 2.31.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -6968,4 +6968,341 @@ msgstr ""
 
 #: added in 2.30.0
 msgid "Within a few hours every site sees “Update” (or updates itself if enabled). “Check now” checks immediately."
+msgstr ""
+
+#: added in 2.31.0
+msgid "orders: %s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Stock: %1$s · %2$s per week · restock %3$s pcs"
+msgstr ""
+
+#: added in 2.31.0
+msgid "losing sales"
+msgstr ""
+
+#: added in 2.31.0
+msgid "When they will run out"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Based on average sales over the last %1$d days and %2$d days for delivery."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$s viewed · %2$s added · %3$s orders"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Most viewed products"
+msgstr ""
+
+#: added in 2.31.0
+msgid "The percentage is View → cart: what share of the viewers added the product to the cart."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$s views · %2$s visitors"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s waiting"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s visitors"
+msgstr ""
+
+#: added in 2.31.0
+msgid "results: %s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "no results"
+msgstr ""
+
+#: added in 2.31.0
+msgid "What people search for on the site"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Searches without results"
+msgstr ""
+
+#: added in 2.31.0
+msgid "People searched for this on the site and found nothing. Add the product, put the word (or a synonym) in the title or description of a related product, or redirect to a suitable category."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Pages per visit"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Average time on the site"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$d min %2$02d s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%d s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Left after one page"
+msgstr ""
+
+#: added in 2.31.0
+msgid "visits with a single page view"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Engagement"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Busiest hour: %s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "When they visit"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Different pages"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Missing pages (404)"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Visited pages"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Landing pages"
+msgstr ""
+
+#: added in 2.31.0
+msgid "The first page the visitor opened."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Exit pages"
+msgstr ""
+
+#: added in 2.31.0
+msgid "The last page people saw before they left the site."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Addresses people land on where the page does not exist. Redirect them to the right pages."
+msgstr ""
+
+#: added in 2.31.0
+msgid "with a known source"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Top sources"
+msgstr ""
+
+#: added in 2.31.0
+msgid "carts: %1$s · orders: %2$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Which source brings orders"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Campaigns (UTM)"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Referring addresses"
+msgstr ""
+
+#: added in 2.31.0
+msgid "visits: %1$s · orders: %2$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Exact keywords from ads"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Connect it from the computer: IZOT Insights → Settings → Google Search Console."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$s impr. · CTR %2$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "pos. %s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "The value is the clicks. Positions up to 3 are green, up to 10 (first page) blue."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Almost at the top – the quickest win"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Keywords for which you are in positions 4–20. A small improvement to the page puts them in the top results, where most clicks go."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Pages people enter from search engines"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$s visitors · orders: %2$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Pages read in the last %d days and whether robots.txt lets the bot in."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Blocking is switched off as an emergency in wp-config.php (IZOT_DISABLE_BLOCKING)."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s different IP addresses"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s requests"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Blocking by country and IP"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Works on its own – also when blocking by country and IP is off."
+msgstr ""
+
+#: added in 2.31.0
+msgid "By country and IP address – the rules are set in the admin, tab Blocking."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Blocked by reason (7 days)"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Remove from blocked"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Block IP"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Allow"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Always allowed"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Blocked attempts (last 7 days)"
+msgstr ""
+
+#: added in 2.31.0
+msgid "IP addresses are kept here for 30 days only – to protect the site."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Request limit per IP"
+msgstr ""
+
+#: added in 2.31.0
+msgid "last hour: %1$s · last request %2$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "%1$s · offences: %2$s · level %3$s"
+msgstr ""
+
+#: added in 2.31.0
+msgid "This is not a valid IP address."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s is blocked."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Blocking is off – turn it on so that the list applies."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s is always allowed now."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s was removed from the blocked addresses."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s was forgotten – its offences start again from zero."
+msgstr ""
+
+#: added in 2.31.0
+msgid "%s is unblocked."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Turned on."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Turned off."
+msgstr ""
+
+#: added in 2.31.0
+msgid "This setting cannot be changed from the app."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Unknown action."
+msgstr ""
+
+#: added in 2.31.0
+msgctxt "app menu: all other sections"
+msgid "More"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Reports"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Shop right now"
+msgstr ""
+
+#: added in 2.31.0
+msgid "Everything from the computer in the app"
+msgstr ""
+
+#: added in 2.31.0
+msgid "New “More” tab in the app with the reports from the computer version: sales, products, audience, pages, sources, keywords and AI visibility, for the chosen period and countries."
+msgstr ""
+
+#: added in 2.31.0
+msgid "Bot protection in the app: blocked requests, switches for the protection, blocking and allowing IP addresses and the request limit."
+msgstr ""
+
+#: added in 2.31.0
+msgid "The app looks and feels like an iPhone app: large titles, translucent bars, grouped lists, iOS switches, sheets that are dragged down to close, and a light and dark mode."
 msgstr ""
