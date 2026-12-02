@@ -690,18 +690,18 @@ trait SI_Admin_Settings {
 		<h2><?php esc_html_e( 'Look', 'store-insights' ); ?></h2>
 		<?php
 		$presets = array(
-			'theme' => array( __( 'Like the theme', 'store-insights' ), array( 'bis_bg' => '', 'bis_border' => '', 'bis_text' => '', 'bis_btn_bg' => '', 'bis_btn_text' => '' ) ),
+			'theme' => array( __( 'Like the shipping banner', 'store-insights' ), array( 'bis_bg' => '', 'bis_border' => '', 'bis_text' => '', 'bis_btn_bg' => '', 'bis_btn_text' => '' ) ),
 			'light' => array( __( 'Light', 'store-insights' ), array( 'bis_bg' => '#f8f9fa', 'bis_border' => '#e4e6ea', 'bis_text' => '#1d2327', 'bis_btn_bg' => '#1d2327', 'bis_btn_text' => '#ffffff' ) ),
 			'izot'  => array( __( 'IZOT red', 'store-insights' ), array( 'bis_bg' => '#fff4f3', 'bis_border' => '#f3c1bc', 'bis_text' => '#3a1214', 'bis_btn_bg' => '#d92b21', 'bis_btn_text' => '#ffffff' ) ),
 			'dark'  => array( __( 'Dark', 'store-insights' ), array( 'bis_bg' => '#1d2327', 'bis_border' => '#1d2327', 'bis_text' => '#ffffff', 'bis_btn_bg' => '#ffffff', 'bis_btn_text' => '#1d2327' ) ),
 		);
 		$box_fields = array(
-			'bis_bg'     => array( __( 'Background', 'store-insights' ), '#fafafa' ),
+			'bis_bg'     => array( __( 'Background', 'store-insights' ), '#eef4fb' ),
 			'bis_border' => array( __( 'Border', 'store-insights' ), '#e4e6ea' ),
-			'bis_text'   => array( __( 'Text', 'store-insights' ), '#222222' ),
+			'bis_text'   => array( __( 'Text', 'store-insights' ), '#1d1d1f' ),
 		);
 		$btn_fields = array(
-			'bis_btn_bg'   => array( __( 'Background', 'store-insights' ), '#d92b21' ),
+			'bis_btn_bg'   => array( __( 'Background', 'store-insights' ), '#275ba7' ),
 			'bis_btn_text' => array( __( 'Text', 'store-insights' ), '#ffffff' ),
 		);
 		$field = function ( $key, $c ) use ( $s ) {
@@ -712,7 +712,7 @@ trait SI_Admin_Settings {
 				esc_attr( $s[ $key ] ),
 				esc_attr( '--si-' . str_replace( array( 'bis_', '_' ), array( 'bis-', '-' ), $key ) ),
 				esc_attr( $c[1] ),
-				esc_attr__( 'theme', 'store-insights' )
+				esc_attr__( 'default', 'store-insights' )
 			);
 		};
 		?>
@@ -722,7 +722,7 @@ trait SI_Admin_Settings {
 					<span class="si-presets-label"><?php esc_html_e( 'Ready-made styles', 'store-insights' ); ?></span>
 					<?php foreach ( $presets as $key => $pr ) : ?>
 						<button type="button" class="si-preset" data-preset="<?php echo esc_attr( wp_json_encode( $pr[1] ) ); ?>">
-							<span class="si-preset-swatch" style="<?php echo esc_attr( 'background:' . ( $pr[1]['bis_bg'] ? $pr[1]['bis_bg'] : '#fafafa' ) . ';border-color:' . ( $pr[1]['bis_border'] ? $pr[1]['bis_border'] : '#dcdcde' ) ); ?>"><i style="<?php echo esc_attr( 'background:' . ( $pr[1]['bis_btn_bg'] ? $pr[1]['bis_btn_bg'] : '#c3c4c7' ) ); ?>"></i></span>
+							<span class="si-preset-swatch" style="<?php echo esc_attr( 'background:' . ( $pr[1]['bis_bg'] ? $pr[1]['bis_bg'] : '#eef4fb' ) . ';border-color:' . ( $pr[1]['bis_border'] ? $pr[1]['bis_border'] : '#dbe5f3' ) ); ?>"><i style="<?php echo esc_attr( 'background:' . ( $pr[1]['bis_btn_bg'] ? $pr[1]['bis_btn_bg'] : '#c3c4c7' ) ); ?>"></i></span>
 							<?php echo esc_html( $pr[0] ); ?>
 						</button>
 					<?php endforeach; ?>
@@ -746,16 +746,17 @@ trait SI_Admin_Settings {
 						<output class="si-bis-radius-val" for="si-bis-radius"><?php echo (int) $s['bis_radius']; ?> px</output>
 					</label>
 				</fieldset>
-				<p class="description"><?php esc_html_e( 'An empty colour follows the theme. The button keeps the theme font; only its colours change.', 'store-insights' ); ?></p>
+				<p class="description"><?php esc_html_e( 'An empty colour uses the look of the shipping banner (soft blue). The button keeps the theme font; only its colours change.', 'store-insights' ); ?></p>
 			</div>
 
 			<div class="si-bis-preview">
 				<p class="si-bis-preview-label"><?php esc_html_e( 'Preview', 'store-insights' ); ?> <span class="si-muted"><?php esc_html_e( '– changes as you edit', 'store-insights' ); ?></span></p>
 				<div class="<?php echo esc_attr( SI_Stock_Alerts::box_class( $s ) ); ?>" style="<?php echo esc_attr( SI_Stock_Alerts::style_vars( $s ) ); ?>" id="si-bis-preview">
+					<span class="si-bis-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span>
 					<div class="si-bis-form">
 						<p class="si-bis-title" data-live="bis_heading"><?php echo esc_html( $s['bis_heading'] ); ?></p>
-						<div class="si-bis-row"><input type="email" placeholder="<?php esc_attr_e( 'Your email', 'store-insights' ); ?>" tabindex="-1" readonly><button type="button" class="button alt si-bis-btn" data-live="bis_button" tabindex="-1"><?php echo esc_html( $s['bis_button'] ); ?></button></div>
 						<p class="si-bis-note" data-live="bis_note"<?php echo '' === trim( (string) $s['bis_note'] ) ? ' hidden' : ''; ?>><?php echo esc_html( $s['bis_note'] ); ?></p>
+						<div class="si-bis-row"><input type="email" placeholder="<?php esc_attr_e( 'Your email', 'store-insights' ); ?>" tabindex="-1" readonly><button type="button" class="button alt si-bis-btn" data-live="bis_button" tabindex="-1"><?php echo esc_html( $s['bis_button'] ); ?></button></div>
 					</div>
 				</div>
 			</div>

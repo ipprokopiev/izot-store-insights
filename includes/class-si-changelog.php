@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.32.0' => array(
+				'title' => __( '“Notify me” like the shipping banner', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'The “Notify me when available” box on the product page now looks like the shipping banner: soft blue panel, bell icon, bold title with the note below it, a blue button.', 'store-insights' ) ),
+				),
+			),
 			'2.31.0' => array(
 				'title' => __( 'Everything from the computer in the app', 'store-insights' ),
 				'items' => array(

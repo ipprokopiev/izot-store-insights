@@ -52,7 +52,7 @@ class SI_Settings {
 			'bis_text'            => '',
 			'bis_btn_bg'          => '',
 			'bis_btn_text'        => '',
-			'bis_radius'          => 8,
+			'bis_radius'          => 14,
 			'update_url'          => 'https://github.com/ipprokopiev/izot-store-insights',
 			'update_token'        => '', // GitHub token for a private repository (Contents: Read)
 			'stock_days'          => 30, // средни продажби за последните X дни

@@ -47,8 +47,12 @@ class SI_Stock_Alerts {
 		?>
 		<?php // Variable product: shown when the chosen variation is out of stock (or straight away if all variations are). ?>
 		<div class="<?php echo esc_attr( self::box_class() ); ?>" style="<?php echo esc_attr( self::style_vars() ); ?>" data-product="<?php echo (int) $product->get_id(); ?>"<?php echo ( $variable && $product->is_in_stock() ) ? ' hidden' : ''; ?>>
+			<span class="si-bis-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span>
 			<form class="si-bis-form" novalidate>
 				<p class="si-bis-title"><?php echo esc_html( $s['bis_heading'] ); ?></p>
+				<?php if ( '' !== trim( (string) $s['bis_note'] ) ) : ?>
+					<p class="si-bis-note"><?php echo esc_html( $s['bis_note'] ); ?></p>
+				<?php endif; ?>
 				<div class="si-bis-row">
 					<label class="screen-reader-text" for="si-bis-email-<?php echo (int) $product->get_id(); ?>"><?php esc_html_e( 'Email', 'store-insights' ); ?></label>
 					<input type="email" id="si-bis-email-<?php echo (int) $product->get_id(); ?>" name="email" value="<?php echo esc_attr( $email ); ?>" placeholder="<?php esc_attr_e( 'Your email', 'store-insights' ); ?>" autocomplete="email" required>
@@ -57,9 +61,6 @@ class SI_Stock_Alerts {
 				<input type="hidden" name="product_id" value="<?php echo (int) $product->get_id(); ?>">
 				<input type="hidden" name="variation_id" value="0">
 				<p class="si-bis-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>
-				<?php if ( '' !== trim( (string) $s['bis_note'] ) ) : ?>
-					<p class="si-bis-note"><?php echo esc_html( $s['bis_note'] ); ?></p>
-				<?php endif; ?>
 				<p class="si-bis-msg" role="status" aria-live="polite"></p>
 			</form>
 		</div>
@@ -77,7 +78,8 @@ class SI_Stock_Alerts {
 				$vars[] = $var . ':' . $c;
 			}
 		}
-		$vars[] = '--si-bis-radius:' . min( 30, absint( $s['bis_radius'] ?? 8 ) ) . 'px';
+		$radius = absint( $s['bis_radius'] ?? 14 );
+		$vars[] = '--si-bis-radius:' . min( 30, 8 === $radius ? 14 : $radius ) . 'px'; // 8 was the old default – now like the shipping banner
 		return implode( ';', $vars );
 	}
 

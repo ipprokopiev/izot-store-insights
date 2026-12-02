@@ -1,15 +1,54 @@
-/* IZOT Insights – “Notify me when available”. Colours come from Settings → Back-in-stock alerts (CSS variables). */
-.si-bis { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--si-bis-border, #e4e6ea); border-radius: var(--si-bis-radius, 8px); background: var(--si-bis-bg, #fafafa); color: var(--si-bis-text, inherit); }
+/*
+ * IZOT Insights – “Notify me when available”.
+ * Looks like the shipping banner on the product page (“Order now – we ship tomorrow”):
+ * soft blue panel, icon in a rounded square, bold title, grey line below.
+ * Colours from Settings → Back-in-stock alerts override the defaults (CSS variables).
+ */
+.si-bis {
+  --si-bis-accent: var(--si-bis-btn-bg, #275ba7);
+  display: flex; align-items: flex-start; gap: 14px;
+  margin: 16px 0; padding: 14px 18px;
+  border: 1px solid var(--si-bis-border, transparent);
+  border-radius: var(--si-bis-radius, 14px);
+  background: var(--si-bis-bg, #eef4fb);
+  color: var(--si-bis-text, #1d1d1f);
+  font-size: 14px; line-height: 1.4;
+}
 .si-bis[hidden] { display: none; }
-.si-bis-title { margin: 0 0 10px; font-weight: 600; color: var(--si-bis-text, inherit); }
-.si-bis-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.si-bis-row input[type="email"] { flex: 1 1 220px; min-width: 0; border-radius: var(--si-bis-radius, 8px); }
-.si-bis-note { margin: 8px 0 0; font-size: .85em; opacity: .75; color: var(--si-bis-text, inherit); }
-.si-bis-msg { margin: 8px 0 0; font-weight: 600; }
+.si-bis-icon {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; color: var(--si-bis-accent);
+  background: color-mix(in srgb, var(--si-bis-accent) 10%, #ffffff);
+}
+.si-bis-icon svg { width: 22px; height: 22px; display: block; }
+.si-bis-form { flex: 1 1 auto; min-width: 0; margin: 0; }
+.si-bis-title { margin: 0; font-size: 1.02em; font-weight: 700; line-height: 1.4; color: var(--si-bis-text, #1d1d1f); }
+.si-bis-note { margin: 2px 0 0; font-size: .88em; line-height: 1.4; color: var(--si-bis-text, #6e6e73); opacity: 1; }
+.si-bis-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.si-bis-row input[type="email"] {
+  flex: 1 1 200px; min-width: 0; height: 42px; margin: 0; padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--si-bis-accent) 22%, #ffffff); border-radius: 10px;
+  background: #ffffff; color: #1d1d1f; font-size: 14px; box-shadow: none;
+}
+.si-bis-row input[type="email"]:focus { outline: none; border-color: var(--si-bis-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--si-bis-accent) 20%, transparent); }
+.si-bis .si-bis-btn,
+.si-bis .si-bis-btn:focus {
+  height: 42px; min-height: 42px; margin: 0; padding: 0 18px; line-height: 42px;
+  border: 0 !important; border-radius: 10px !important; background: var(--si-bis-accent) !important; background-image: none !important;
+  color: var(--si-bis-btn-text, #ffffff) !important; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; box-shadow: none;
+  transition: filter .15s ease, transform .1s ease;
+}
+.si-bis .si-bis-btn:hover { filter: brightness(.92); }
+.si-bis .si-bis-btn:active { transform: scale(.98); }
+.si-bis .si-bis-btn:focus-visible { outline: 2px solid var(--si-bis-accent); outline-offset: 2px; }
+.si-bis .si-bis-btn:disabled { opacity: .6; }
+.si-bis-msg { margin: 8px 0 0; font-weight: 700; font-size: .92em; }
 .si-bis-msg:empty { display: none; }
-.si-bis-msg.is-ok { color: #0f6b3d; }
-.si-bis-msg.is-error { color: #a12a1f; }
+.si-bis-msg.is-ok { color: #1f7a45; }
+.si-bis-msg.is-error { color: #b42318; }
 .si-bis-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
-.si-bis.has-btn .si-bis-btn,
-.si-bis.has-btn .si-bis-btn:focus { background: var(--si-bis-btn-bg, #d92b21) !important; border-color: var(--si-bis-btn-bg, #d92b21) !important; color: var(--si-bis-btn-text, #ffffff) !important; border-radius: var(--si-bis-radius, 8px) !important; background-image: none !important; }
-.si-bis.has-btn .si-bis-btn:hover { filter: brightness(.92); }
+@media (max-width: 420px) {
+  .si-bis { gap: 12px; padding: 14px; }
+  .si-bis-row .si-bis-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .si-bis .si-bis-btn { transition: none; } }
