@@ -80,24 +80,46 @@
 		phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg>',
 		mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 4-8 5-8-5V6l8 5 8-5z"/></svg>'
 	};
-	var NAV = [['home', T.navHome], ['live', T.navLive], ['orders', T.navOrders], ['carts', T.navCarts], ['stock', T.navStock]];
+	ICON.more = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M7 13.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></svg>';
+	ICON.chev = '<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	ICON.bell = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg>';
+	ICON.globe = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8M12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.4 1.1-2.8 1.9-4M4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16M8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8m4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4m2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4m.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6m1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg>';
+	var NAV = [['home', T.navHome], ['orders', T.navOrders], ['carts', T.navCarts], ['stock', T.navStock], ['more', T.navMore || 'More']];
+	/**
+	 * iOS-style frame: translucent navigation bar (back · inline title · actions), a large title that collapses into
+	 * the bar on scroll, the content, and a translucent tab bar. Detail screens (opts.back) use the inline title only.
+	 */
 	function frame(section, title, body, opts) {
 		opts = opts || {};
-		var h = '<header class="top">';
-		if (opts.back) h += '<button class="icon back" data-act="back" aria-label="' + esc(T.back) + '">' + ICON.back + '</button>';
-		h += '<div class="brand">' + (opts.back ? '<span class="ttl">' + esc(title) + '</span>' : '<b>IZOT</b> Insights<small>' + esc(C.shop) + '</small>') + '</div>';
+		var tab = NAV.filter(function (n) { return n[0] === section; })[0];
+		var big = opts.back ? '' : (title || (tab ? tab[1] : ''));
+		var h = '<header class="top' + (opts.back ? ' has-back' : '') + '">';
+		// Screens opened from “More” keep their large title and get “‹ More” like a pushed iOS screen.
+		var sub = !opts.back && section !== 'more' && MORE_SECTIONS.indexOf(section) > -1;
+		h += '<div class="top-l">' + (opts.back ? '<button class="navback" data-act="back">' + ICON.back + '<span>' + esc(T.back) + '</span></button>' : sub ? '<a class="navback" href="#/more">' + ICON.back + '<span>' + esc(T.navMore || T.back) + '</span></a>' : '') + '</div>';
+		h += '<div class="top-t" aria-hidden="' + (opts.back ? 'false' : 'true') + '">' + esc(opts.back ? title : big) + '</div>';
 		var ccOn = ccInfo && ccInfo.codes && ccInfo.codes.length;
-		var bell = section === 'home' && !opts.back ? '<button class="icon bell' + (store('pushOn') ? ' on' : '') + '" data-act="notify" aria-pressed="' + (store('pushOn') ? 'true' : 'false') + '" aria-label="' + esc(T.notif) + '" title="' + esc(T.notif) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg></button>' : '';
-		var ccBtn = !opts.back && FILTERED.indexOf(section) > -1 ? '<button class="icon ccbtn' + (ccOn ? ' on' : '') + '" data-act="cc" aria-label="' + esc(T.countries + ': ' + (ccOn ? ccInfo.label : T.allCountries)) + '" title="' + esc(ccOn ? ccInfo.label : T.allCountries) + '">' + (ccOn ? esc(ccInfo.flags) : '🌍') + '</button>' : '';
+		var bell = section === 'home' && !opts.back ? '<button class="icon bell' + (store('pushOn') ? ' on' : '') + '" data-act="notify" aria-pressed="' + (store('pushOn') ? 'true' : 'false') + '" aria-label="' + esc(T.notif) + '" title="' + esc(T.notif) + '">' + ICON.bell + '</button>' : '';
+		var ccBtn = !opts.back && FILTERED.indexOf(section) > -1 ? '<button class="icon ccbtn' + (ccOn ? ' on' : '') + '" data-act="cc" aria-label="' + esc(T.countries + ': ' + (ccOn ? ccInfo.label : T.allCountries)) + '" title="' + esc(ccOn ? ccInfo.label : T.allCountries) + '">' + (ccOn ? '<span class="ccflags">' + esc(ccInfo.flags) + '</span>' : ICON.globe) + '</button>' : '';
 		h += '<div class="top-r">' + (opts.right || '') + bell + ccBtn + '<button class="icon refresh" data-act="refresh" aria-label="' + esc(T.refresh) + '">' + ICON.refresh + '</button></div></header>';
 		var bar = '';
 		if (ccOn && section === 'stock' && !opts.back) bar = '<p class="muted small">' + esc(T.stockAll) + '</p>';
-		h += '<main class="screen' + (opts.back ? ' is-detail' : '') + '">' + bar + (opts.note ? '<p class="note' + (/^✓/.test(opts.note) ? ' is-ok' : '') + '" role="status">' + opts.note + '</p>' : '') + body + '</main>';
+		h += '<main class="screen' + (opts.back ? ' is-detail' : '') + '">';
+		if (big) h += '<div class="lt">' + (section === 'home' ? '<p class="lt-kicker">' + esc(C.shop) + '</p>' : '') + '<h1 class="large-title">' + esc(big) + '</h1></div>';
+		h += bar + (opts.note ? '<p class="note' + (/^✓/.test(opts.note) ? ' is-ok' : '') + '" role="status">' + opts.note + '</p>' : '') + body + '</main>';
 		h += '<nav class="tabs">' + NAV.map(function (n) {
-			return '<a href="#/' + n[0] + '" class="' + (n[0] === section ? 'on' : '') + '"' + (n[0] === section ? ' aria-current="page"' : '') + '>' + ICON[n[0]] + '<span>' + esc(n[1]) + '</span></a>';
+			var on = n[0] === section || (n[0] === 'more' && MORE_SECTIONS.indexOf(section) > -1);
+			return '<a href="#/' + n[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ICON[n[0]] + '<span>' + esc(n[1]) + '</span></a>';
 		}).join('') + '</nav>';
 		root.innerHTML = h;
+		root.classList.toggle('is-scrolled', !!opts.back || window.scrollY > 24);
+		root.classList.toggle('is-detail', !!opts.back);
 	}
+	var MORE_SECTIONS = ['more', 'live', 'report', 'security'];
+	// The large title folds into the bar as soon as it scrolls under it (like UINavigationBar).
+	window.addEventListener('scroll', function () {
+		if (!root.classList.contains('is-detail')) root.classList.toggle('is-scrolled', window.scrollY > 24);
+	}, { passive: true });
 	function loading(section, title, back) { frame(section, title, '<div aria-busy="true"><div class="card sk' + (back ? '' : ' sk-hero') + '"></div><div class="card sk"></div><div class="card sk"></div></div>', { back: back }); }
 	function failed(section, title, back, msg) { frame(section, title, '<div class="err"><p>' + esc(msg || T.error) + '</p><button data-act="refresh">' + esc(T.retry) + '</button></div>', { back: back }); }
 	function offlineNote(c) { return '⚠ ' + esc(T.offline) + ' ' + new Date(c.at).toLocaleTimeString(C.locale, { hour: '2-digit', minute: '2-digit' }); }
@@ -257,7 +279,7 @@
 		wrap.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-period]');
 			if (e.target === wrap) closeSheet();
-			if (b) { period = b.dataset.period; store('period', period); closeSheet(); home(); }
+			if (b) { haptic(); period = b.dataset.period; store('period', period); closeSheet(); go(); }
 		});
 	}
 
@@ -291,7 +313,7 @@
 					'<div class="l2"><span>' + esc(T.onSite) + ' ' + esc(x.for) + ' · ' + num(x.pages) + ' ' + esc(T.pagesN) + ' · ' + esc(x.returning ? T.returning : T.newV) + '</span></div>' +
 					(x.cart ? '<div class="l2"><span class="st st-on-hold">🛒 ' + num(x.cart.items) + ' ' + esc(T.pcs) + ' · ' + esc(x.cart.value) + ' ' + esc(T.inCart) + '</span></div>' : '') + '</a></li>';
 			}).join('') + '</ul>' : '<p class="empty card">' + esc(T.nobody) + '</p>';
-			frame('live', '', h, { note: note });
+			frame('live', T.navLive, h, { note: note });
 		};
 		load('live', '/live', {}, draw, 'live', '');
 		liveTimer = setInterval(function () {
@@ -412,6 +434,131 @@
 		}, 'live', T.visitor, true);
 	}
 
+	/* ---------- “More”: every section of the computer version ---------- */
+	// [route, label key, icon colour, svg path] – coloured rounded squares like iOS Settings.
+	var REPORTS = [
+		['sales', 'rSales', '#34c759', 'M5 20h3V10H5zm5.5 0h3V4h-3zM16 20h3v-7h-3z'],
+		['products', 'rProducts', '#ff9500', 'M12 2 3 6.5v11L12 22l9-4.5v-11zm0 2.2 6.4 3.2L12 10.6 5.6 7.4zM5 9.1l6 3v7.4l-6-3zm8 10.4v-7.4l6-3v7.4z'],
+		['audience', 'rAudience', '#007aff', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7.5 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M9 13c-3.3 0-7 1.7-7 4v3h14v-3c0-2.3-3.7-4-7-4m7.5 0c-.5 0-1 0-1.6.1 1.3.9 2.1 2.1 2.1 3.9v3h5v-3c0-2.2-3-4-5.5-4'],
+		['pages', 'rPages', '#5856d6', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z'],
+		['sources', 'rSources', '#5ac8fa', 'M18 16a3 3 0 0 0-2 .8L8.9 12.7a3.2 3.2 0 0 0 0-1.4l7-4.1A3 3 0 1 0 15 5a3 3 0 0 0 .1.7l-7 4.1a3 3 0 1 0 0 4.4l7.1 4.1-.1.7a3 3 0 1 0 3-3'],
+		['seo', 'rSeo', '#af52de', 'M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9'],
+		['ai', 'rAi', '#ff2d55', 'M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2']
+	];
+	function iconSq(color, path) { return '<span class="sq" style="--sq:' + color + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></span>'; }
+	function navRow(href, icon, label, value, attrs) {
+		return '<li><' + (href ? 'a href="' + href + '"' : 'button type="button" ' + (attrs || '')) + ' class="row">' + icon + '<span class="row-t">' + esc(label) + '</span>' + (value ? '<span class="row-v">' + value + '</span>' : '') + ICON.chev + '</' + (href ? 'a' : 'button') + '></li>';
+	}
+	function more() {
+		var h = '<section class="group"><h2 class="group-h">' + esc(T.reports || 'Reports') + '</h2><ul class="ilist">';
+		h += REPORTS.map(function (r) { return navRow('#/report/' + r[0], iconSq(r[2], r[3]), T[r[1]] || r[0]); }).join('');
+		h += '</ul></section>';
+		h += '<section class="group"><h2 class="group-h">' + esc(T.shopNow || 'Shop') + '</h2><ul class="ilist">';
+		h += navRow('#/live', iconSq('#34c759', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0-6a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16'), T.navLive);
+		h += navRow('#/security', iconSq('#ff3b30', 'M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5z'), T.rSecurity || 'Bot protection');
+		h += '</ul></section>';
+		h += '<section class="group"><h2 class="group-h">' + esc(T.appSettings || 'App') + '</h2><ul class="ilist">';
+		h += navRow('', iconSq('#ff3b30', 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z'), T.notif, esc(store('pushOn') ? T.on || '' : ''), 'data-act="notify"');
+		h += navRow('', iconSq('#007aff', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1 17.9A8 8 0 0 1 4 12l1-.1L9 16v1a2 2 0 0 0 2 2zm6.9-2.5A2 2 0 0 0 16 16h-1v-3a1 1 0 0 0-1-1H8v-2h2a1 1 0 0 0 1-1V7h2a2 2 0 0 0 2-2v-.4a8 8 0 0 1 2.9 12.8'), T.countries, esc(ccInfo && ccInfo.codes && ccInfo.codes.length ? ccInfo.flags : T.allCountries), 'data-act="cc"');
+		if (!standalone()) h += navRow('', iconSq('#8e8e93', 'M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z'), T.install, '', 'data-act="install"');
+		h += navRow(C.admin, iconSq('#8e8e93', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'), T.full);
+		h += '</ul></section><p class="foot-ver">IZOT Insights ' + esc(C.ver) + '</p>';
+		frame('more', '', h);
+	}
+
+	/* ---------- reports: the server describes the sections, the app draws them ---------- */
+	function tone(t) { return { ok: 'st-completed', warn: 'st-on-hold', bad: 'st-failed', info: 'st-processing' }[t] || ''; }
+	function section(s) {
+		var head = s.title ? '<h2 class="group-h">' + esc(s.title) + '</h2>' : '', foot = s.note ? '<p class="group-f">' + esc(s.note) + '</p>' : '';
+		if (s.type === 'kpis') {
+			return '<section class="group">' + head + '<div class="tiles">' + (s.items || []).map(function (k) {
+				return '<div class="tile"><span class="tile-l">' + esc(k.label) + '</span><b class="tile-v">' + esc(k.value) + '</b>' + (k.delta !== undefined && k.delta !== null ? delta(k.delta) : '') + (k.note ? '<span class="tile-n">' + esc(k.note) + '</span>' : '') + '</div>';
+			}).join('') + '</div>' + foot + '</section>';
+		}
+		if (s.type === 'bars') {
+			var max = Math.max.apply(null, (s.items || []).map(function (x) { return +x.n || 0; }).concat([1]));
+			return '<section class="group">' + head + (s.items && s.items.length ? '<ul class="ilist barlist">' + s.items.map(function (x) {
+				var inner = '<span class="bl-top"><span class="bl-l">' + (x.flag ? esc(x.flag) + ' ' : '') + esc(x.label) + '</span><b class="bl-v">' + esc(x.value) + '</b></span><span class="bl-bar"><i style="width:' + Math.max(1.5, (+x.n || 0) / max * 100).toFixed(1) + '%"></i></span>' + (x.sub ? '<span class="bl-s">' + esc(x.sub) + '</span>' : '');
+				return '<li>' + (x.href ? '<a class="row barrow" href="' + esc(x.href) + '"><span class="bl">' + inner + '</span>' + ICON.chev + '</a>' : '<div class="row barrow"><span class="bl">' + inner + '</span></div>') + '</li>';
+			}).join('') + '</ul>' : '<p class="empty card">' + esc(s.empty || T.noData || '—') + '</p>') + foot + '</section>';
+		}
+		if (s.type === 'list') {
+			return '<section class="group">' + head + (s.items && s.items.length ? '<ul class="ilist">' + s.items.map(function (x) {
+				var inner = '<span class="row-main"><span class="row-t">' + esc(x.title) + '</span>' + (x.sub ? '<span class="row-s">' + esc(x.sub) + '</span>' : '') + '</span>' + (x.tag ? '<span class="st ' + tone(x.tag.tone) + '">' + esc(x.tag.text) + '</span>' : '') + (x.value ? '<span class="row-v">' + esc(x.value) + '</span>' : '');
+				var acts = (x.actions || []).map(function (a) { return '<button type="button" class="pill' + (a.tone === 'danger' ? ' is-danger' : '') + '" data-sec="' + esc(a.op) + '" data-val="' + esc(a.value) + '" data-label="' + esc(a.label) + '">' + esc(a.label) + '</button>'; }).join('');
+				return '<li>' + (x.href ? '<a class="row" href="' + esc(x.href) + '">' + inner + ICON.chev + '</a>' : '<div class="row">' + inner + '</div>') + (acts ? '<div class="row-acts">' + acts + '</div>' : '') + '</li>';
+			}).join('') + '</ul>' : '<p class="empty card">' + esc(s.empty || T.noData || '—') + '</p>') + foot + '</section>';
+		}
+		if (s.type === 'toggles') {
+			return '<section class="group">' + head + '<ul class="ilist">' + (s.items || []).map(function (x) {
+				return '<li><label class="row toggle"><span class="row-main"><span class="row-t">' + esc(x.label) + '</span>' + (x.sub ? '<span class="row-s">' + esc(x.sub) + '</span>' : '') + '</span><input type="checkbox" class="switch" role="switch" data-toggle="' + esc(x.key) + '"' + (x.on ? ' checked' : '') + (x.disabled ? ' disabled' : '') + '></label></li>';
+			}).join('') + '</ul>' + foot + '</section>';
+		}
+		if (s.type === 'note') return '<p class="note' + (s.tone === 'ok' ? ' is-ok' : s.tone === 'bad' ? ' is-bad' : s.tone === 'info' ? ' is-info' : '') + '">' + esc(s.text) + '</p>';
+		return '';
+	}
+	function periodLabel() { return ({ today: T.today, '7': T.p7, '30': T.p30, month: T.pMonth, year: T.pYear })[period] || T.today; }
+	function report(name) {
+		var meta = REPORTS.filter(function (r) { return r[0] === name; })[0];
+		var title = name === 'security' ? (T.rSecurity || 'Bot protection') : (meta ? T[meta[1]] : name);
+		var key = 'rep_' + name + '_' + (name === 'security' ? 'x' : period);
+		var draw = function (d, note) {
+			var h = name === 'security' ? '' : '<button class="periodbtn" data-act="period"><span>' + esc(d.title || periodLabel()) + '</span>' + ICON.chev + '</button>';
+			h += (d.sections || []).map(section).join('');
+			h += '<p class="foot-ver">' + esc(T.updated) + ' ' + esc(d.generated || '') + '</p>';
+			frame(name === 'security' ? 'security' : 'report', title, h, { note: note });
+			bindReport(name, key, draw);
+		};
+		load(key, '/report/' + name, { period: period }, draw, name === 'security' ? 'security' : 'report', title);
+	}
+	function bindReport(name, key, draw) {
+		root.querySelectorAll('[data-toggle]').forEach(function (i) {
+			i.onchange = function () {
+				haptic();
+				i.disabled = true;
+				api('/security', null, { op: 'toggle', key: i.dataset.toggle, on: i.checked }).then(function () { cache(key, null); report(name); })
+					.catch(function (e) { i.checked = !i.checked; i.disabled = false; toast(e.message, true); });
+			};
+		});
+		root.querySelectorAll('[data-sec]').forEach(function (b) {
+			b.onclick = function () {
+				var run = function () {
+					b.disabled = true;
+					api('/security', null, { op: b.dataset.sec, value: b.dataset.val }).then(function (r) { haptic(); cache(key, null); toast((r && r.message) || T.saved); report(name); })
+						.catch(function (e) { b.disabled = false; toast(e.message, true); });
+				};
+				if (b.classList.contains('is-danger')) actionSheet(b.dataset.label + ' ' + b.dataset.val + '?', b.dataset.label, true).then(function (ok) { if (ok) run(); });
+				else run();
+			};
+		});
+	}
+
+	/* ---------- feedback: toast, action sheet, haptics ---------- */
+	function haptic() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+	function toast(msg, bad) {
+		var t = document.createElement('div');
+		t.className = 'toast' + (bad ? ' is-bad' : '');
+		t.setAttribute('role', 'status');
+		t.textContent = msg;
+		document.body.appendChild(t);
+		requestAnimationFrame(function () { t.classList.add('in'); });
+		setTimeout(function () { t.classList.remove('in'); setTimeout(function () { t.remove(); }, 300); }, 2600);
+	}
+	/** iOS action sheet: a message, the action (red when destructive) and Cancel. Resolves true/false. */
+	function actionSheet(message, label, destructive) {
+		return new Promise(function (resolve) {
+			closeSheet();
+			var wrap = document.createElement('div');
+			wrap.className = 'sheet-wrap as-wrap';
+			wrap.innerHTML = '<div class="actionsheet" role="alertdialog" aria-modal="true"><div class="as-group"><p class="as-msg">' + esc(message) + '</p><button class="as-btn' + (destructive ? ' is-danger' : '') + '" data-as="1">' + esc(label) + '</button></div><button class="as-btn as-cancel" data-as="0">' + esc(T.cancel || 'Cancel') + '</button></div>';
+			document.body.appendChild(wrap); focusSheet();
+			wrap.addEventListener('click', function (e) {
+				var b = e.target.closest('[data-as]');
+				if (b || e.target === wrap) { closeSheet(); resolve(!!(b && b.dataset.as === '1')); }
+			});
+		});
+	}
+
 	/* ---------- country picker (shared with the admin) ---------- */
 	function clearFiltered() {
 		try { Object.keys(localStorage).forEach(function (k) { if (/^izot_c_(home_|live|orders_|carts_)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
@@ -422,8 +569,55 @@
 		}).catch(function (e) { alert(e.message); });
 	}
 	var lastFocus = null;
-	function focusSheet() { lastFocus = document.activeElement; var f = document.querySelector('.sheet button, .sheet input, .sheet [href]'); if (f) f.focus({ preventScroll: true }); }
-	function closeSheet() { var s = document.querySelector('.sheet-wrap'); if (s) { s.remove(); if (lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus = null; } }
+	function focusSheet() {
+		lastFocus = document.activeElement;
+		var f = document.querySelector('.sheet button, .sheet input, .sheet [href], .actionsheet button');
+		if (f) f.focus({ preventScroll: true });
+		var sh = document.querySelector('.sheet-wrap .sheet');
+		if (sh) dragToDismiss(sh);
+	}
+	/** Closes along the same path it came in (down), then removes it. */
+	function closeSheet() {
+		var s = document.querySelector('.sheet-wrap:not(.is-closing)');
+		if (!s) return;
+		s.classList.add('is-closing');
+		var done = function () { s.remove(); };
+		if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 260);
+		if (lastFocus && lastFocus.focus) lastFocus.focus();
+		lastFocus = null;
+	}
+	/**
+	 * The sheet follows the finger 1:1 from the grab point (pointer capture), resists upward pulls (rubber band)
+	 * and on release projects the flick: past a third of its height or a fast flick → it closes, otherwise it springs back.
+	 */
+	function dragToDismiss(sh) {
+		var startY = 0, y = 0, last = [], dragging = false;
+		sh.addEventListener('pointerdown', function (e) {
+			if (e.button > 0 || e.target.closest('input, textarea, select, .cclist, .periods button') && !e.target.closest('.grab, h2')) return;
+			if (sh.scrollTop > 0 && !e.target.closest('.grab, h2')) return;
+			dragging = true; startY = e.clientY; y = 0; last = [[e.clientY, e.timeStamp]];
+			sh.style.transition = 'none';
+		});
+		sh.addEventListener('pointermove', function (e) {
+			if (!dragging) return;
+			var dy = e.clientY - startY;
+			if (Math.abs(dy) > 8 && sh.setPointerCapture && !sh.hasPointerCapture(e.pointerId)) sh.setPointerCapture(e.pointerId);
+			y = dy > 0 ? dy : -(-dy * 60) / (60 + -dy * 0.55); // rubber band when pulled up
+			sh.style.transform = 'translateY(' + y + 'px)';
+			last.push([e.clientY, e.timeStamp]); if (last.length > 5) last.shift();
+		});
+		var end = function () {
+			if (!dragging) return;
+			dragging = false;
+			var a = last[0], b = last[last.length - 1], v = b && a && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0; // px/s
+			var projected = y + (v / 1000) * 0.998 / (1 - 0.998);
+			sh.style.transition = '';
+			if (y > 4 && (projected > sh.offsetHeight / 3 || v > 900)) { sh.style.transform = 'translateY(100%)'; closeSheet(); }
+			else sh.style.transform = '';
+		};
+		sh.addEventListener('pointerup', end);
+		sh.addEventListener('pointercancel', end);
+	}
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 	function openCC() {
 		closeSheet();
@@ -536,7 +730,8 @@
 		clearInterval(liveTimer);
 		window.scrollTo(0, 0);
 		var screens = {
-			home: home, live: live, stock: stock,
+			home: home, live: live, stock: stock, more: more,
+			report: function () { report(r.id); }, security: function () { report('security'); },
 			orders: function () { listScreen('orders', '/orders', [['', T.all], ['processing', T.st_processing], ['on-hold', T.st_onhold], ['completed', T.st_completed]], r.q.s || '', orderLi, T.noOrders, 'any'); },
 			carts: function () { listScreen('carts', '/carts', [['', T.abandoned], ['recovered', T.recoveredL], ['lost', T.lost], ['all', T.all]], r.q.s || '', cartLi, T.noCarts, 'abandoned'); },
 			order: function () { order(r.id); }, cart: function () { cart(r.id); }, product: function () { product(r.id); }, visitor: function () { visitor(r.id); }

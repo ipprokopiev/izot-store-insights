@@ -57,8 +57,8 @@ class SI_App {
 			'scope'            => self::url(),
 			'display'          => 'standalone',
 			'orientation'      => 'portrait',
-			'background_color' => '#f4f5f7',
-			'theme_color'      => '#d92b21',
+			'background_color' => '#f2f2f7',
+			'theme_color'      => '#f2f2f7',
 			'lang'             => substr( get_user_locale(), 0, 2 ),
 			'icons'            => array(
 				array( 'src' => SI_URL . 'assets/app/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
@@ -160,8 +160,10 @@ self.addEventListener('fetch', e => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d92b21" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1d20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex, nofollow">
 <title>IZOT Insights</title>
 <link rel="manifest" href="<?php echo esc_url( self::url( 'manifest.webmanifest' ) ); ?>">
@@ -196,6 +198,9 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 			'visitors' => __( 'Visitors', 'store-insights' ), 'online' => __( 'online now', 'store-insights' ), 'visits' => __( 'Visits', 'store-insights' ), 'fromAi' => __( 'from AI', 'store-insights' ), 'sources' => __( 'Where they come from', 'store-insights' ),
 			'vsPrev' => __( 'vs. the previous period', 'store-insights' ), 'updated' => __( 'Updated', 'store-insights' ), 'offline' => __( 'Offline – data from', 'store-insights' ), 'error' => __( 'Could not load the data.', 'store-insights' ), 'retry' => __( 'Try again', 'store-insights' ),
 			'navHome' => __( 'Dashboard', 'store-insights' ), 'navLive' => __( 'Live', 'store-insights' ), 'navOrders' => __( 'Orders', 'store-insights' ), 'navCarts' => __( 'Carts', 'store-insights' ), 'navStock' => _x( 'Stock', 'app menu: the warehouse', 'store-insights' ),
+			'navMore' => _x( 'More', 'app menu: all other sections', 'store-insights' ), 'reports' => __( 'Reports', 'store-insights' ), 'shopNow' => __( 'Shop right now', 'store-insights' ), 'appSettings' => __( 'App', 'store-insights' ),
+			'rSales' => __( 'Sales', 'store-insights' ), 'rProducts' => __( 'Products', 'store-insights' ), 'rAudience' => __( 'Audience', 'store-insights' ), 'rPages' => __( 'Pages', 'store-insights' ), 'rSources' => __( 'Sources', 'store-insights' ), 'rSeo' => __( 'Keywords', 'store-insights' ), 'rAi' => __( 'AI visibility', 'store-insights' ), 'rSecurity' => __( 'Bot protection', 'store-insights' ),
+			'on' => __( 'On', 'store-insights' ), 'noData' => __( 'No data for the selected period.', 'store-insights' ), 'cancel' => __( 'Cancel', 'store-insights' ),
 			'back' => __( 'Back', 'store-insights' ), 'more' => __( 'Show more', 'store-insights' ), 'all' => __( 'All', 'store-insights' ), 'nobody' => __( 'Nobody is on the site right now.', 'store-insights' ),
 			'onSite' => __( 'on the site for', 'store-insights' ), 'pagesN' => __( 'pages', 'store-insights' ), 'inCart' => __( 'in the cart', 'store-insights' ), 'returning' => __( 'returning', 'store-insights' ), 'newV' => __( 'new', 'store-insights' ),
 			'order' => __( 'Order', 'store-insights' ), 'customer' => __( 'Customer', 'store-insights' ), 'shipTo' => __( 'Delivery address', 'store-insights' ), 'products' => __( 'Products', 'store-insights' ), 'subtotal' => __( 'Subtotal', 'store-insights' ), 'shippingL' => __( 'Shipping', 'store-insights' ), 'discount' => __( 'Discount', 'store-insights' ), 'total' => __( 'Total', 'store-insights' ), 'payment' => __( 'Payment', 'store-insights' ), 'note' => __( 'Customer note', 'store-insights' ), 'source' => __( 'Source', 'store-insights' ),
