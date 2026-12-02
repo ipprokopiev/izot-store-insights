@@ -56,7 +56,14 @@ function si_update_url() {
 	$url = (string) SI_Settings::get( 'update_url' );
 	return 0 === strpos( $url, 'https://' ) ? $url : '';
 }
-$GLOBALS['si_updater'] = new IZOT_Plugin_Updater_V1( __FILE__, SI_VERSION, si_update_url(), 'IZOT Insights' );
+/** Token for a private GitHub repository: the constant IZOT_INSIGHTS_GITHUB_TOKEN in wp-config.php or the setting. */
+function si_update_token() {
+	if ( defined( 'IZOT_INSIGHTS_GITHUB_TOKEN' ) ) {
+		return (string) IZOT_INSIGHTS_GITHUB_TOKEN;
+	}
+	return (string) SI_Settings::get( 'update_token' );
+}
+$GLOBALS['si_updater'] = new IZOT_Plugin_Updater_V2( __FILE__, SI_VERSION, si_update_url(), 'IZOT Insights', si_update_token() );
 require_once SI_DIR . 'includes/class-si-admin.php';
 
 register_activation_hook( __FILE__, array( 'SI_Install', 'activate' ) );

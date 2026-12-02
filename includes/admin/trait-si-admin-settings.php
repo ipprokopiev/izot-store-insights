@@ -765,42 +765,65 @@ trait SI_Admin_Settings {
 	}
 
 	private static function section_updates( $s ) {
-		$up    = $GLOBALS['si_updater'] ?? null;
-		$url   = si_update_url();
-		$m     = $up && $url ? get_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $url ) ) : null;
-		$err   = $up ? $up->last_error() : null;
-		$auto  = in_array( plugin_basename( SI_FILE ), (array) get_site_option( 'auto_update_plugins', array() ), true );
+		$up     = $GLOBALS['si_updater'] ?? null;
+		$url    = si_update_url();
+		$m      = $up && $url ? get_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $url ) ) : null;
+		$err    = $up ? $up->last_error() : null;
+		$auto   = in_array( plugin_basename( SI_FILE ), (array) get_site_option( 'auto_update_plugins', array() ), true );
+		$gh     = $up ? $up->github() : null;
+		$has_tk = '' !== si_update_token();
 		?>
-		<div class="si-callout"><p><?php echo wp_kses_post( __( 'IZOT Insights checks your site for a new version, and WordPress shows an “Update” button as for any other plugin – no manual ZIP upload. Every downloaded file is verified with a checksum before installation.', 'store-insights' ) ); ?></p></div>
-		<table class="form-table" role="presentation">
-			<tr><th scope="row"><label for="si-upd-url"><?php echo wp_kses_post( __( 'Information file address', 'store-insights' ) ); ?></label></th><td>
-				<input id="si-upd-url" type="url" name="si[update_url]" value="<?php echo esc_attr( $s['update_url'] ); ?>" class="large-text" placeholder="https://webgdesign.net/updates/izot-insights.json" <?php disabled( defined( 'IZOT_INSIGHTS_UPDATE_URL' ) ); ?>>
-				<p class="description"><?php echo defined( 'IZOT_INSIGHTS_UPDATE_URL' ) ? __( 'Set in wp-config.php via IZOT_INSIGHTS_UPDATE_URL.', 'store-insights' ) : __( 'Empty = no automatic updates. Must be https://.', 'store-insights' ); ?></p>
-			</td></tr>
-			<tr><th scope="row"><?php echo wp_kses_post( _x( 'Status', 'stock state', 'store-insights' ) ); ?></th><td>
-				<p><?php echo wp_kses_post( __( 'Installed version:', 'store-insights' ) ); ?> <strong><?php echo esc_html( SI_VERSION ); ?></strong></p>
-				<?php
-				if ( ! $url ) {
-					echo __( '<p class="si-muted">Updates are off.</p>', 'store-insights' );
-				} elseif ( $err && ( ! is_array( $m ) || ! $m ) ) {
-					echo __( '<p class="si-error">The check failed: ', 'store-insights' ) . esc_html( $err['msg'] ) . '</p>';
-				} elseif ( is_array( $m ) && ! empty( $m['version'] ) ) {
-					echo version_compare( $m['version'], SI_VERSION, '>' )
-						? __( '<p>Version available: <strong>', 'store-insights' ) . esc_html( $m['version'] ) . '</strong> – <a href="' . esc_url( admin_url( 'plugins.php' ) ) . __( '">update from “Plugins”</a>.</p>', 'store-insights' )
-						: __( '<p class="si-ok">✓ You have the latest version.</p>', 'store-insights' );
-					echo __( '<p class="si-muted">Last check: ', 'store-insights' ) . esc_html( human_time_diff( (int) $m['checked'] ) ) . __( '. WordPress checks by itself twice a day.</p>', 'store-insights' );
-				} else {
-					echo __( '<p class="si-muted">Not checked yet – press “Check now”.</p>', 'store-insights' );
-				}
-				?>
-				<p><?php echo $auto ? __( '✓ Automatic updates are <strong>on</strong>.', 'store-insights' ) : __( 'Automatic updates are off. Turn them on in <a href="', 'store-insights' ) . esc_url( admin_url( 'plugins.php' ) ) . __( '">Plugins</a> → “Enable auto-updates” next to IZOT Insights.', 'store-insights' ); // phpcs:ignore ?></p>
-			</td></tr>
-		</table>
-		<h2><?php echo wp_kses_post( __( 'How to publish a new version', 'store-insights' ) ); ?></h2>
+		<div class="si-callout"><p><?php esc_html_e( 'IZOT Insights checks for a new version by itself, and WordPress shows an “Update” button as for any other plugin – no manual ZIP upload. The source can be a GitHub repository (recommended) or your own JSON file.', 'store-insights' ); ?></p></div>
+
+		<div class="si-panel si-upd">
+			<h3 class="si-panel-title"><?php esc_html_e( 'Where the new versions come from', 'store-insights' ); ?></h3>
+			<p><label for="si-upd-url"><strong><?php esc_html_e( 'GitHub repository or address of the information file', 'store-insights' ); ?></strong></label><br>
+				<input id="si-upd-url" type="url" name="si[update_url]" value="<?php echo esc_attr( $s['update_url'] ); ?>" class="large-text code" placeholder="https://github.com/owner/store-insights" <?php disabled( defined( 'IZOT_INSIGHTS_UPDATE_URL' ) ); ?>></p>
+			<p class="description"><?php echo defined( 'IZOT_INSIGHTS_UPDATE_URL' ) ? esc_html__( 'Set in wp-config.php via IZOT_INSIGHTS_UPDATE_URL.', 'store-insights' ) : esc_html__( 'E.g. https://github.com/owner/store-insights – the newest GitHub release with an attached .zip is installed. Empty = no automatic updates.', 'store-insights' ); ?></p>
+			<?php if ( $gh ) : ?>
+				<p class="si-upd-source"><span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span> <?php echo esc_html( sprintf( /* translators: %s: owner/repository */ __( 'GitHub: %s', 'store-insights' ), $gh[0] . '/' . $gh[1] ) ); ?></p>
+			<?php endif; ?>
+			<p><label for="si-upd-token"><strong><?php esc_html_e( 'Token for a private repository', 'store-insights' ); ?></strong> <span class="si-muted"><?php esc_html_e( '(not needed for a public one)', 'store-insights' ); ?></span></label><br>
+				<input id="si-upd-token" type="password" name="si[update_token]" class="regular-text code" autocomplete="off" placeholder="<?php echo esc_attr( $has_tk ? __( '•••••••• (saved)', 'store-insights' ) : 'github_pat_…' ); ?>" <?php disabled( defined( 'IZOT_INSIGHTS_GITHUB_TOKEN' ) ); ?>>
+				<?php if ( $has_tk && ! defined( 'IZOT_INSIGHTS_GITHUB_TOKEN' ) ) : ?>
+					<label class="si-shield-clear"><input type="checkbox" name="si[update_token_clear]" value="1"> <?php esc_html_e( 'Delete the saved token', 'store-insights' ); ?></label>
+				<?php endif; ?>
+			</p>
+			<p class="description"><?php esc_html_e( 'GitHub → Settings → Developer settings → Fine-grained tokens: only this repository, permission “Contents: Read-only”. It is kept only in the site database and is not shown after saving. It can also be set in wp-config.php as IZOT_INSIGHTS_GITHUB_TOKEN.', 'store-insights' ); ?></p>
+		</div>
+
+		<div class="si-panel si-upd">
+			<h3 class="si-panel-title"><?php echo esc_html( _x( 'Status', 'stock state', 'store-insights' ) ); ?></h3>
+			<dl class="si-shield-dl">
+				<dt><?php esc_html_e( 'Installed version', 'store-insights' ); ?></dt>
+				<dd><strong><?php echo esc_html( SI_VERSION ); ?></strong></dd>
+				<dt><?php esc_html_e( 'Newest version', 'store-insights' ); ?></dt>
+				<dd>
+					<?php
+					if ( ! $url ) {
+						echo '<span class="si-muted">' . esc_html__( 'Updates are off.', 'store-insights' ) . '</span>';
+					} elseif ( $err && ( ! is_array( $m ) || ! $m ) ) {
+						echo '<span class="si-error">' . esc_html__( 'The check failed:', 'store-insights' ) . ' ' . esc_html( $err['msg'] ) . '</span>';
+					} elseif ( is_array( $m ) && ! empty( $m['version'] ) ) {
+						echo version_compare( $m['version'], SI_VERSION, '>' )
+							? '<span class="si-shield-tag is-blocked">' . esc_html( $m['version'] ) . '</span> <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Update from “Plugins”', 'store-insights' ) . '</a>'
+							: '<span class="si-shield-tag is-safe">✓ ' . esc_html__( 'You have the latest version', 'store-insights' ) . '</span>';
+						echo ' <span class="si-muted">· ' . esc_html( sprintf( /* translators: %s: time */ __( 'checked %s ago', 'store-insights' ), human_time_diff( (int) $m['checked'] ) ) ) . '</span>';
+					} else {
+						echo '<span class="si-muted">' . esc_html__( 'Not checked yet – press “Check now”.', 'store-insights' ) . '</span>';
+					}
+					?>
+				</dd>
+				<dt><?php esc_html_e( 'Automatic updates', 'store-insights' ); ?></dt>
+				<dd><?php echo $auto ? '<span class="si-shield-tag is-safe">' . esc_html__( 'On', 'store-insights' ) . '</span>' : esc_html__( 'Off', 'store-insights' ) . ' – <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'turn on in “Plugins” → “Enable auto-updates”', 'store-insights' ) . '</a>'; ?></dd>
+			</dl>
+		</div>
+
+		<h3 class="si-shield-h"><?php esc_html_e( 'How to publish a new version on GitHub', 'store-insights' ); ?></h3>
 		<ol class="si-steps">
-			<li><?php echo wp_kses_post( __( 'Upload the files to the folder', 'store-insights' ) ); ?> <code>webgdesign.net/updates/</code>.</li>
-			<li><?php echo wp_kses_post( __( 'Upload there the ZIP of the new version and the file', 'store-insights' ) ); ?> <code>izot-insights.json</code> <?php echo wp_kses_post( __( 'with its information (I prepare them with every version).', 'store-insights' ) ); ?></li>
-			<li><?php echo wp_kses_post( __( 'Within a few hours every site with IZOT Insights sees “Update” (or updates itself if enabled). “Check now” checks immediately.', 'store-insights' ) ); ?></li>
+			<li><?php esc_html_e( 'Raise the version in store-insights.php and push the changes to GitHub.', 'store-insights' ); ?></li>
+			<li><?php echo wp_kses( __( 'Create a tag with the version, e.g. <code>v2.30.0</code>, and push it. The GitHub workflow in the repository builds <code>store-insights.zip</code> and publishes the release by itself.', 'store-insights' ), array( 'code' => array() ) ); ?></li>
+			<li><?php esc_html_e( 'Within a few hours every site sees “Update” (or updates itself if enabled). “Check now” checks immediately.', 'store-insights' ); ?></li>
 		</ol>
 		<?php
 	}
@@ -944,6 +967,14 @@ trait SI_Admin_Settings {
 		} elseif ( 'updates' === $section ) {
 			$u                 = esc_url_raw( trim( (string) ( $in['update_url'] ?? '' ) ) );
 			$out['update_url'] = 0 === strpos( $u, 'https://' ) ? $u : '';
+			if ( ! empty( $in['update_token_clear'] ) ) {
+				$out['update_token'] = '';
+			} elseif ( '' !== trim( (string) ( $in['update_token'] ?? '' ) ) ) {
+				$out['update_token'] = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $in['update_token'] );
+			}
+			if ( ! empty( $GLOBALS['si_updater'] ) ) {
+				delete_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $out['update_url'] ) );
+			}
 		} elseif ( 'sending' === $section ) {
 			$out['from_name']    = sanitize_text_field( $in['from_name'] ?? '' );
 			$out['from_email']   = sanitize_email( $in['from_email'] ?? '' );

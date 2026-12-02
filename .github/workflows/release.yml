@@ -1,0 +1,37 @@
+# Push a tag like v2.30.0 → builds store-insights.zip and publishes a GitHub release.
+# Every site with IZOT Insights (Settings → Updates → GitHub repository) then sees “Update”.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -E '^\s*\*\s*Version:' store-insights.php | sed -E 's/.*Version:\s*//' | tr -d '\r ')
+          CONST=$(grep -m1 "define( 'SI_VERSION'" store-insights.php | sed -E "s/.*'SI_VERSION', '([^']+)'.*/\1/")
+          echo "tag=$TAG header=$HEADER const=$CONST"
+          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONST" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Version ($HEADER) / SI_VERSION ($CONST) in store-insights.php"
+            exit 1
+          fi
+
+      - name: Build the ZIP
+        run: git archive --format=zip --prefix=store-insights/ -o store-insights.zip HEAD
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=$(awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md 2>/dev/null || true)
+          gh release create "$GITHUB_REF_NAME" store-insights.zip --title "IZOT Insights ${GITHUB_REF_NAME#v}" --notes "${NOTES:-See Settings → What’s new in the plugin.}"

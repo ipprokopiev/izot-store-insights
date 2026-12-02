@@ -14,16 +14,20 @@
  * WordPress показва „Обнови“ както за всеки плъгин и позволява автоматични обновявания.
  * Преди инсталиране изтегленият файл се сверява с sha256 – подменен файл не се инсталира.
  *
+ * GitHub: вместо адрес на JSON може да се даде адрес на хранилище – https://github.com/собственик/име.
+ * Тогава версията, ZIP файлът (първият .zip в последния release), промените и sha256 (полето digest на файла)
+ * се взимат от GitHub Releases. За частно хранилище се подава токен (fine-grained, само „Contents: Read“).
+ *
  * Употреба (в главния файл на плъгина):
  *   require_once __DIR__ . '/includes/izot-updater.php';
- *   new IZOT_Plugin_Updater_V1( __FILE__, '1.2.3', 'https://webgdesign.net/updates/izot-sklad.json', 'IZOT Склад' );
+ *   new IZOT_Plugin_Updater_V2( __FILE__, '1.2.3', 'https://webgdesign.net/updates/izot-sklad.json', 'IZOT Склад' );
  */
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'IZOT_Plugin_Updater_V1' ) ) {
+if ( ! class_exists( 'IZOT_Plugin_Updater_V2' ) ) {
 
-	class IZOT_Plugin_Updater_V1 {
+	class IZOT_Plugin_Updater_V2 {
 
 		private $file;
 		private $basename;
@@ -32,14 +36,16 @@ if ( ! class_exists( 'IZOT_Plugin_Updater_V1' ) ) {
 		private $url;
 		private $name;
 		private $cache_key;
+		private $token;
 
-		public function __construct( $file, $version, $manifest_url, $name ) {
+		public function __construct( $file, $version, $manifest_url, $name, $token = '' ) {
 			$this->file      = $file;
 			$this->basename  = plugin_basename( $file );
 			$this->slug      = dirname( $this->basename );
 			$this->version   = (string) $version;
 			$this->url       = (string) $manifest_url;
 			$this->name      = (string) $name;
+			$this->token     = trim( (string) $token );
 			$this->cache_key = 'izot_upd_' . md5( $this->basename . '|' . $this->url );
 
 			if ( '' === $this->url ) {
@@ -59,6 +65,9 @@ if ( ! class_exists( 'IZOT_Plugin_Updater_V1' ) ) {
 					return $cached;
 				}
 			}
+			if ( $this->github() ) {
+				return $this->github_manifest();
+			}
 			$res = wp_remote_get( add_query_arg( 'v', rawurlencode( $this->version ), $this->url ), array( 'timeout' => 10 ) );
 			if ( is_wp_error( $res ) ) {
 				return $this->remember_error( $res->get_error_message() );
@@ -77,6 +86,79 @@ if ( ! class_exists( 'IZOT_Plugin_Updater_V1' ) ) {
 			set_transient( $this->cache_key, $m, 6 * HOUR_IN_SECONDS );
 			delete_option( $this->cache_key . '_err' );
 			return $m;
+		}
+
+		/** array( собственик, хранилище ), ако адресът е на GitHub хранилище, иначе null. */
+		public function github() {
+			if ( preg_match( '#^https://github.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:.git)?/?$#', $this->url, $m ) ) {
+				return array( $m[1], $m[2] );
+			}
+			return null;
+		}
+
+		private function gh_headers( $accept = 'application/vnd.github+json' ) {
+			$h = array( 'Accept' => $accept, 'User-Agent' => 'IZOT-Updater', 'X-GitHub-Api-Version' => '2022-11-28' );
+			if ( '' !== $this->token ) {
+				$h['Authorization'] = 'Bearer ' . $this->token;
+			}
+			return $h;
+		}
+
+		/** Последният release от GitHub, превърнат в същия формат като JSON файла. */
+		private function github_manifest() {
+			list( $owner, $repo ) = $this->github();
+			$res  = wp_remote_get( "https://api.github.com/repos/{$owner}/{$repo}/releases/latest", array( 'timeout' => 10, 'headers' => $this->gh_headers() ) );
+			if ( is_wp_error( $res ) ) {
+				return $this->remember_error( $res->get_error_message() );
+			}
+			$code = (int) wp_remote_retrieve_response_code( $res );
+			if ( 404 === $code ) {
+				return $this->remember_error( '' === $this->token ? 'GitHub: няма публикуван release или хранилището е частно (нужен е токен).' : 'GitHub: няма публикуван release или токенът няма достъп до хранилището.' );
+			}
+			if ( 200 !== $code ) {
+				return $this->remember_error( 'GitHub върна код ' . $code . ( 401 === $code ? ' (невалиден токен)' : ( 403 === $code ? ' (лимит на заявките или няма права)' : '' ) ) . '.' );
+			}
+			$rel   = json_decode( wp_remote_retrieve_body( $res ), true );
+			$asset = null;
+			foreach ( (array) ( $rel['assets'] ?? array() ) as $a ) {
+				if ( isset( $a['name'] ) && '.zip' === strtolower( substr( $a['name'], -4 ) ) && ( ! $asset || 0 === strpos( $a['name'], $this->slug ) ) ) {
+					$asset = $a;
+				}
+			}
+			if ( empty( $rel['tag_name'] ) || ! $asset ) {
+				return $this->remember_error( 'GitHub: в последния release няма прикачен .zip файл.' );
+			}
+			$sha = isset( $asset['digest'] ) && 0 === strpos( (string) $asset['digest'], 'sha256:' ) ? substr( $asset['digest'], 7 ) : '';
+			$m   = array(
+				'version'      => ltrim( (string) $rel['tag_name'], 'vV' ),
+				// Частно хранилище: файлът се тегли през API-то с токена (виж verify_download).
+				'download_url' => '' !== $this->token ? (string) $asset['url'] : (string) $asset['browser_download_url'],
+				'sha256'       => $sha,
+				'homepage'     => "https://github.com/{$owner}/{$repo}",
+				'released'     => isset( $rel['published_at'] ) ? substr( (string) $rel['published_at'], 0, 10 ) : '',
+				'changelog'    => '<h4>' . esc_html( (string) $rel['tag_name'] ) . '</h4>' . wpautop( esc_html( (string) ( $rel['body'] ?? '' ) ) ),
+				'checked'      => time(),
+				'source'       => 'github',
+			);
+			if ( 0 !== strpos( $m['download_url'], 'https://' ) ) {
+				return $this->remember_error( 'GitHub: адресът на файла не е https://.' );
+			}
+			set_transient( $this->cache_key, $m, 6 * HOUR_IN_SECONDS );
+			delete_option( $this->cache_key . '_err' );
+			return $m;
+		}
+
+		/** Изтегля файл от GitHub API с токена: първо взима временния адрес (без токен), после файла. */
+		private function github_download( $api_url ) {
+			$res = wp_remote_get( $api_url, array( 'timeout' => 30, 'redirection' => 0, 'headers' => $this->gh_headers( 'application/octet-stream' ) ) );
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+			$loc = wp_remote_retrieve_header( $res, 'location' );
+			if ( ! $loc || 0 !== strpos( $loc, 'https://' ) ) {
+				return new WP_Error( 'izot_download', $this->name . ': GitHub не даде адрес за изтегляне (код ' . (int) wp_remote_retrieve_response_code( $res ) . ').' );
+			}
+			return download_url( $loc, 300 );
 		}
 
 		private function remember_error( $msg ) {
@@ -163,13 +245,17 @@ if ( ! class_exists( 'IZOT_Plugin_Updater_V1' ) ) {
 				return $reply;
 			}
 			$m = get_transient( $this->cache_key );
-			if ( ! is_array( $m ) || empty( $m['download_url'] ) || $package !== $m['download_url'] || empty( $m['sha256'] ) ) {
+			$private = is_array( $m ) && ! empty( $m['source'] ) && 'github' === $m['source'] && '' !== $this->token;
+			if ( ! is_array( $m ) || empty( $m['download_url'] ) || $package !== $m['download_url'] || ( empty( $m['sha256'] ) && ! $private ) ) {
 				return $reply;
 			}
 			if ( ! function_exists( 'download_url' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
 			}
-			$tmp = download_url( $package, 300 );
+			$tmp = $private ? $this->github_download( $package ) : download_url( $package, 300 );
+			if ( ! is_wp_error( $tmp ) && empty( $m['sha256'] ) ) {
+				return $tmp; // GitHub без контролна сума: файлът идва директно от хранилището през https
+			}
 			if ( is_wp_error( $tmp ) ) {
 				return $tmp;
 			}

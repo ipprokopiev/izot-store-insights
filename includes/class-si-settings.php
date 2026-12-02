@@ -54,6 +54,7 @@ class SI_Settings {
 			'bis_btn_text'        => '',
 			'bis_radius'          => 8,
 			'update_url'          => 'https://webgdesign.net/updates/izot-insights.json',
+			'update_token'        => '', // GitHub token for a private repository (Contents: Read)
 			'stock_days'          => 30, // средни продажби за последните X дни
 			'stock_lead'          => 7,  // дни за доставка от доставчика
 			'stock_cover'         => 30, // за колко дни напред да стигне зареждането
