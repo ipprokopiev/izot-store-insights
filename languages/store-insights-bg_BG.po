@@ -7328,3 +7328,11 @@ msgstr "по подразбиране"
 #: added in 2.32.0
 msgid "An empty colour uses the look of the shipping banner (soft blue). The button keeps the theme font; only its colours change."
 msgstr "Празен цвят = видът на банера за доставка (светлосин). Бутонът запазва шрифта на темата – сменят се само цветовете му."
+
+#: added in 2.32.0
+msgid "Updates are off."
+msgstr "Обновяванията са изключени."
+
+#: added in 2.32.0
+msgid "Not checked yet – press “Check now”."
+msgstr "Още не е проверено – натиснете „Провери сега“."
