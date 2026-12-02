@@ -53,7 +53,7 @@ class SI_Settings {
 			'bis_btn_bg'          => '',
 			'bis_btn_text'        => '',
 			'bis_radius'          => 8,
-			'update_url'          => 'https://webgdesign.net/updates/izot-insights.json',
+			'update_url'          => 'https://github.com/ipprokopiev/izot-store-insights',
 			'update_token'        => '', // GitHub token for a private repository (Contents: Read)
 			'stock_days'          => 30, // средни продажби за последните X дни
 			'stock_lead'          => 7,  // дни за доставка от доставчика
@@ -204,8 +204,9 @@ class SI_Settings {
 			$settings['geo_token'] = SI_Geo::clean_token( $settings['geo_token'] );
 		}
 		// Адресът за обновявания се премести: старият адрес по подразбиране се сменя с новия.
-		if ( in_array( $settings['update_url'], array( 'https://izot.bg/updates/izot-insights.json', 'https://webgsegin.net/updates/izot-insights.json' ), true ) ) {
-			$settings['update_url'] = 'https://webgdesign.net/updates/izot-insights.json';
+		// Updates moved to GitHub (2.30): the old default addresses switch to the repository.
+		if ( in_array( $settings['update_url'], array( 'https://izot.bg/updates/izot-insights.json', 'https://webgsegin.net/updates/izot-insights.json', 'https://webgdesign.net/updates/izot-insights.json' ), true ) ) {
+			$settings['update_url'] = 'https://github.com/ipprokopiev/izot-store-insights';
 		}
 		if ( ! is_array( $settings['journey_countries'] ) ) {
 			$base                          = strtoupper( strtok( (string) get_option( 'woocommerce_default_country', '' ), ':' ) );

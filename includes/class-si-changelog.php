@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.30.0' => array(
+				'title' => __( 'Updates from GitHub', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Settings → Updates accepts a GitHub repository: the newest release with an attached .zip is offered as an update, and the checksum from GitHub is verified before installation. Private repositories work with a read-only token.', 'store-insights' ) ),
+					array( 'improved', __( 'New look of Settings → Updates with the status of the newest version and short steps for publishing.', 'store-insights' ) ),
+				),
+			),
 			'2.29.0' => array(
 				'title' => __( 'Bot protection and Cloudflare in one place', 'store-insights' ),
 				'items' => array(
