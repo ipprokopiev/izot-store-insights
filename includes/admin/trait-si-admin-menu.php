@@ -170,6 +170,10 @@ trait SI_Admin_Menu {
 		if ( 'toplevel_page_' . self::SLUG === $hook ) {
 			wp_enqueue_style( 'si-admin', SI_URL . 'assets/admin.css', array(), SI_VERSION );
 			wp_enqueue_script( 'si-admin', SI_URL . 'assets/admin.js', array( 'jquery', 'wp-color-picker' ), SI_VERSION, true );
+			if ( isset( $_GET['section'] ) && 'upsell' === $_GET['section'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+				wp_enqueue_style( 'woocommerce_admin_styles' );
+				wp_enqueue_script( 'wc-enhanced-select' );
+			}
 			wp_enqueue_script( 'si-charts', SI_URL . 'assets/charts.js', array(), SI_VERSION, true );
 			wp_add_inline_script( 'si-admin', 'window.SI_I18N = ' . wp_json_encode( self::js_i18n() ) . ';', 'before' );
 			wp_enqueue_script( 'wc-enhanced-select' );

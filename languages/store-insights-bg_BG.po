@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.33.0\n"
+"Project-Id-Version: IZOT Insights 2.34.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -7740,3 +7740,219 @@ msgstr "Линковете, които комбинират „добави в �
 #: added in 2.33.0
 msgid "The limit of add-to-cart attempts per IP now counts only shoppers who already have a cart, so one-off requests from proxy networks write nothing."
 msgstr "Лимитът на добавянията в количката от един IP вече брои само купувачи, които вече имат количка, така че еднократните заявки от мрежи проксита не записват нищо."
+
+#: added in 2.34.0
+msgid "(otherwise one is enough)"
+msgstr "(иначе е достатъчен и един)"
+
+#: added in 2.34.0
+msgid "Add"
+msgstr "Добави"
+
+#: added in 2.34.0
+msgid "Add “%s” to the cart"
+msgstr "Добави „%s“ в количката"
+
+#: added in 2.34.0
+msgid "Added a filament"
+msgstr "Добавиха филамент"
+
+#: added in 2.34.0
+msgid "Added ✓"
+msgstr "Добавено ✓"
+
+#: added in 2.34.0
+msgid "Adding…"
+msgstr "Добавяне…"
+
+#: added in 2.34.0
+msgid "Choose an option"
+msgstr "Избери вариант"
+
+#: added in 2.34.0
+msgid "Continue to payment"
+msgstr "Продължи към плащането"
+
+#: added in 2.34.0
+msgid "Could not add it. Please try again."
+msgstr "Неуспешно добавяне. Моля, опитайте отново."
+
+#: added in 2.34.0
+msgid "Customers who saw it"
+msgstr "Клиенти, които го видяха"
+
+#: added in 2.34.0
+msgid "Decline button"
+msgstr "Бутон за отказ"
+
+#: added in 2.34.0
+msgid "Declined"
+msgstr "Отказаха"
+
+#: added in 2.34.0
+msgid "Done"
+msgstr "Готово"
+
+#: added in 2.34.0
+msgid "Don’t forget the filament!"
+msgstr "Не забравяйте филамента!"
+
+#: added in 2.34.0
+msgid "Empty = the page of the first filament category."
+msgstr "Празно = страницата на първата категория с филаменти."
+
+#: added in 2.34.0
+msgid "Every product in the cart must be from these categories"
+msgstr "Всички продукти в количката трябва да са от тези категории"
+
+#: added in 2.34.0
+msgid "Filament categories"
+msgstr "Категории с филаменти"
+
+#: added in 2.34.0
+msgid "Filament offer"
+msgstr "Предложение за филаменти"
+
+#: added in 2.34.0
+msgid "How many products"
+msgstr "Брой продукти"
+
+#: added in 2.34.0
+msgid "IZOT Insights now includes the filament offer at checkout (Settings → Filament offer). Deactivate and delete the separate plugin “Филаменти – предложение при поръчка” – the settings are kept."
+msgstr "IZOT Insights вече включва предложението за филаменти при поръчка (Настройки → Предложение за филаменти). Изключете и изтрийте отделната приставка „Филаменти – предложение при поръчка“ – настройките се запазват."
+
+#: added in 2.34.0
+msgid "If the cart already has a product from these categories, the window never appears. The suggestions come from them."
+msgstr "Ако в количката вече има продукт от тези категории, прозорецът не се показва. От тях се избират и предложенията."
+
+#: added in 2.34.0
+msgid "Leave a field empty to use the default text (shown in grey)."
+msgstr "Оставете поле празно, за да се използва текстът по подразбиране (показан в сиво)."
+
+#: added in 2.34.0
+msgid "Link to all filaments"
+msgstr "Линк към всички филаменти"
+
+#: added in 2.34.0
+msgid "Link to the category"
+msgstr "Текст на линка към категорията"
+
+#: added in 2.34.0
+msgid "No, thanks – continue"
+msgstr "Не, благодаря – продължи"
+
+#: added in 2.34.0
+msgid "Only administrators and shop managers see the window, and “No, thanks” is not remembered, so you can try it again and again. Turn test mode off when you are happy with it."
+msgstr "Прозорецът се вижда само от администраторите и мениджърите на магазина, а „Не, благодаря“ не се запомня, така че може да тествате многократно. Изключете тестовия режим, когато сте доволни."
+
+#: added in 2.34.0
+msgid "Product IDs separated by commas. Empty = the best-selling filaments in stock."
+msgstr "ID на продукти, разделени със запетая. Празно = най-продаваните налични филаменти."
+
+#: added in 2.34.0
+msgid "Recommended for your order"
+msgstr "Препоръчано към поръчката ви"
+
+#: added in 2.34.0
+msgid "Reset the statistics"
+msgstr "Нулирай статистиката"
+
+#: added in 2.34.0
+msgid "See all filaments"
+msgstr "Виж всички филаменти"
+
+#: added in 2.34.0
+msgid "Show the filament offer"
+msgstr "Показвай предложението за филаменти"
+
+#: added in 2.34.0
+msgid "Specific products (optional)"
+msgstr "Конкретни продукти (по избор)"
+
+#: added in 2.34.0
+msgid "Subcategories are included automatically."
+msgstr "Подкатегориите се включват автоматично."
+
+#: added in 2.34.0
+msgid "Suggest filament at checkout"
+msgstr "Предлага филамент при поръчка"
+
+#: added in 2.34.0
+msgid "Suggested products"
+msgstr "Предложени продукти"
+
+#: added in 2.34.0
+msgid "Test mode"
+msgstr "Тестов режим"
+
+#: added in 2.34.0
+msgid "Test mode."
+msgstr "Тестов режим."
+
+#: added in 2.34.0
+msgid "Texts"
+msgstr "Текстове"
+
+#: added in 2.34.0
+msgid "The filament was added to the order."
+msgstr "Филаментът е добавен към поръчката."
+
+#: added in 2.34.0
+msgid "The separate plugin “Филаменти – предложение при поръчка” is still active. Its features are now part of IZOT Insights: deactivate and delete it in Plugins – the settings are kept."
+msgstr "Отделната приставка „Филаменти – предложение при поръчка“ още е включена. Възможностите ѝ вече са част от IZOT Insights: изключете я и я изтрийте от „Разширения“ – настройките се запазват."
+
+#: added in 2.34.0
+msgid "Title"
+msgstr "Заглавие"
+
+#: added in 2.34.0
+msgid "Triggering categories (spare parts, tools)"
+msgstr "Задействащи категории (резервни части, инструменти)"
+
+#: added in 2.34.0
+msgid "When it appears"
+msgstr "Кога се показва"
+
+#: added in 2.34.0
+msgid "When the cart holds only spare parts or tools and no filament, a window with the best-selling filaments appears before payment – so the customer adds filament to the same order instead of a separate delivery."
+msgstr "Когато в количката има само резервни части или инструменти и нито един филамент, преди плащането се показва прозорец с най-продаваните филаменти – така клиентът добавя филамент към същата поръчка вместо с отделна доставка."
+
+#: added in 2.34.0
+msgid "When the checkout page opens"
+msgstr "При отваряне на страницата за плащане"
+
+#: added in 2.34.0
+msgid "When “Proceed to checkout” is pressed in the cart"
+msgstr "При натискане на „Продължи към плащане“ в количката"
+
+#: added in 2.34.0
+msgid "You are ordering spare parts or tools – add filament to the same order and save a separate delivery."
+msgstr "Поръчвате резервни части или инструменти – добавете и филамент към същата поръчка и спестете отделна доставка."
+
+#: added in 2.34.0
+msgid "counted outside test mode"
+msgstr "броят се извън тестовия режим"
+
+#: added in 2.34.0
+msgid "since %s"
+msgstr "от %s"
+
+#: added in 2.34.0
+msgid "– only administrators see it"
+msgstr "– вижда се само от администраторите"
+
+#: added in 2.34.0
+msgid "“Add” button"
+msgstr "Бутон „Добави“"
+
+#: added in 2.34.0
+msgid "Filament offer at checkout"
+msgstr "Предложение за филаменти при поръчка"
+
+#: added in 2.34.0
+msgid "The separate plugin “Филаменти – предложение при поръчка” is now part of IZOT Insights: Settings → Filament offer. When the cart holds only spare parts or tools, a window offers the best-selling filaments before payment. The saved settings are kept."
+msgstr "Отделната приставка „Филаменти – предложение при поръчка“ вече е част от IZOT Insights: Настройки → Предложение за филаменти. Когато в количката има само резервни части или инструменти, преди плащането се показва прозорец с най-продаваните филаменти. Запазените настройки остават."
+
+#: added in 2.34.0
+msgid "New statistics: how many customers saw the offer, how many added a filament and how many declined."
+msgstr "Нова статистика: колко клиенти са видели предложението, колко са добавили филамент и колко са отказали."

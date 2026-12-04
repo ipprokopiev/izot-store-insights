@@ -7,6 +7,7 @@ foreach ( array( 'si_visitors', 'si_sessions', 'si_pageviews', 'si_carts', 'si_k
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore
 }
 delete_option( 'si_settings' );
+delete_option( 'si_upsell_stats' );
 delete_option( 'si_db_version' );
 delete_option( 'si_unsubscribed' );
 delete_option( 'si_gsc_key' );

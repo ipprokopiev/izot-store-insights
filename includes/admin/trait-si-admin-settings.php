@@ -83,6 +83,7 @@ trait SI_Admin_Settings {
 			'search'    => array( 'Google Search Console', 'dashicons-google', __( 'Keywords from Google', 'store-insights' ) ),
 			'phone'     => array( __( 'Pair with a phone', 'store-insights' ), 'dashicons-smartphone', __( 'Open the app by scanning a QR code', 'store-insights' ) ),
 			'feeds'     => array( __( 'Product feeds', 'store-insights' ), 'dashicons-rss', __( 'Pazaruvaj, Google Shopping, Facebook', 'store-insights' ) ),
+			'upsell'    => array( __( 'Filament offer', 'store-insights' ), 'dashicons-cart', __( 'Suggest filament at checkout', 'store-insights' ) ),
 			'stock'     => array( __( 'Back-in-stock alerts', 'store-insights' ), 'dashicons-bell', __( 'Notify customers when a product is back', 'store-insights' ) ),
 			'updates'   => array( __( 'Updates', 'store-insights' ), 'dashicons-update', __( 'New versions without manual uploads', 'store-insights' ) ),
 			'changelog' => array( __( 'What’s new', 'store-insights' ), 'dashicons-megaphone', __( 'Changelog', 'store-insights' ) ),
@@ -128,6 +129,11 @@ trait SI_Admin_Settings {
 		echo '</ul></nav><div class="si-settings-main">';
 		echo '<h2 class="si-section-title"><span class="dashicons ' . esc_attr( $sections[ $section ][1] ) . '" aria-hidden="true"></span>' . esc_html( $sections[ $section ][0] ) . '</h2>';
 
+		if ( 'upsell' === $section ) {
+			self::section_upsell();
+			echo '</div></div>';
+			return;
+		}
 		if ( 'shield' === $section ) {
 			self::section_shield();
 			echo '</div></div>';

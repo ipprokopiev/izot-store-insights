@@ -1,0 +1,334 @@
+/* IZOT Insights – filament offer at checkout.
+ * Uses WoodMart CSS variables with safe fallbacks. Selectors are scoped under
+ * .fu-modal (and the dialog for buttons) so theme button styles don't override them. */
+.fu-modal {
+	--fu-blue: var(--wd-primary-color, #1f4fa3);
+	--fu-green: var(--btn-accented-bgcolor, #58a32a);
+	--fu-green-hover: var(--btn-accented-bgcolor-hover, #4a8f22);
+	--fu-on-accent: #fff;
+	--fu-title: var(--wd-title-color, #1d2433);
+	--fu-text: #5f6673;
+	--fu-muted: #8a909b;
+	--fu-bg: #fff;
+	--fu-soft: #f4f6fa;
+	--fu-border: #e6e9ef;
+	--fu-radius: 16px;
+	--fu-radius-sm: 10px;
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	opacity: 0;
+	transition: opacity .22s ease;
+	font-family: var(--wd-text-font, inherit);
+	-webkit-font-smoothing: antialiased;
+}
+.fu-modal[hidden] { display: none; }
+.fu-modal.is-open { opacity: 1; }
+html.fu-modal-open, html.fu-modal-open body { overflow: hidden; }
+.fu-modal *, .fu-modal *::before, .fu-modal *::after { box-sizing: border-box; }
+
+.fu-modal .fu-modal__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(17, 24, 39, .6);
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+}
+
+.fu-modal .fu-modal__dialog {
+	position: relative;
+	width: 100%;
+	max-width: 820px;
+	max-height: calc(100vh - 40px);
+	max-height: calc(100dvh - 40px);
+	overflow-y: auto;
+	background: var(--fu-bg);
+	color: var(--fu-text);
+	border-radius: var(--fu-radius);
+	box-shadow: 0 30px 80px rgba(17, 24, 39, .35);
+	padding: 0;
+	transform: translateY(16px) scale(.98);
+	transition: transform .22s ease;
+	outline: none;
+}
+.fu-modal.is-open .fu-modal__dialog { transform: none; }
+
+/* Close button */
+.fu-modal .fu-modal__dialog .fu-modal__close {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	left: auto;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	min-height: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--fu-title);
+	box-shadow: 0 2px 8px rgba(17, 24, 39, .12);
+	cursor: pointer;
+	transition: transform .15s ease, background-color .15s ease;
+}
+.fu-modal .fu-modal__dialog .fu-modal__close:hover { background: var(--fu-soft); transform: rotate(90deg); }
+
+/* Header */
+.fu-modal .fu-modal__head {
+	padding: 30px 64px 22px 32px;
+	background: linear-gradient(135deg, rgba(31, 79, 163, .09), rgba(31, 79, 163, .02) 60%, transparent);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--fu-blue) 10%, transparent), transparent 65%);
+	border-radius: var(--fu-radius) var(--fu-radius) 0 0;
+}
+.fu-modal .fu-modal__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 12px;
+	padding: 5px 12px;
+	border-radius: 999px;
+	background: var(--fu-blue);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .02em;
+	line-height: 1.2;
+}
+.fu-modal .fu-modal__title {
+	margin: 0 0 8px;
+	padding: 0;
+	color: var(--fu-title);
+	font-family: var(--wd-title-font, inherit);
+	font-weight: 700;
+	font-size: 26px;
+	line-height: 1.2;
+	text-transform: none;
+	letter-spacing: 0;
+}
+.fu-modal .fu-modal__text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fu-text); max-width: 620px; }
+
+/* Products */
+.fu-modal .fu-products {
+	list-style: none;
+	margin: 0;
+	padding: 8px 32px 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 16px;
+}
+.fu-modal .fu-product {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--fu-border);
+	border-radius: 14px;
+	background: #fff;
+	overflow: hidden;
+	transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.fu-modal .fu-product::before { display: none; }
+.fu-modal .fu-product:hover {
+	border-color: transparent;
+	box-shadow: 0 12px 28px rgba(17, 24, 39, .12);
+	transform: translateY(-3px);
+}
+.fu-modal .fu-product__img {
+	position: relative;
+	display: block;
+	padding: 14px;
+	background: var(--fu-soft);
+}
+.fu-modal .fu-product__img img,
+.fu-modal .fu-product__photo {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	object-fit: contain;
+	margin: 0;
+	opacity: 1 !important;
+	mix-blend-mode: multiply;
+	transition: transform .3s ease;
+}
+.fu-modal .fu-product:hover .fu-product__photo { transform: scale(1.05); }
+.fu-modal .fu-product__sale {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	z-index: 1;
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: #e53935;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.fu-modal .fu-product__body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px 10px;
+	text-align: center;
+}
+.fu-modal .fu-product__name {
+	color: var(--fu-title);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	text-decoration: none;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	min-height: 4.05em;
+}
+.fu-modal .fu-product__name:hover { color: var(--fu-blue); }
+.fu-modal .fu-product__price { margin-top: auto; color: var(--fu-blue); font-weight: 700; font-size: 16px; }
+.fu-modal .fu-product__price del { color: var(--fu-muted); font-weight: 400; font-size: 13px; margin-right: 4px; opacity: 1; }
+.fu-modal .fu-product__price ins { text-decoration: none; background: none; }
+
+.fu-modal .fu-modal__dialog .fu-add {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: auto;
+	min-height: 42px;
+	margin: 0 14px 14px;
+	padding: 9px 12px;
+	border: 0;
+	border-radius: var(--fu-radius-sm);
+	background: var(--fu-green);
+	color: var(--fu-on-accent);
+	box-shadow: none;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: .03em;
+	text-transform: uppercase;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color .2s ease, transform .1s ease;
+}
+.fu-modal .fu-modal__dialog .fu-add:hover,
+.fu-modal .fu-modal__dialog .fu-add:focus { background: var(--fu-green-hover); color: var(--fu-on-accent); }
+.fu-modal .fu-modal__dialog .fu-add:active { transform: scale(.97); }
+.fu-modal .fu-modal__dialog .fu-add.is-loading { opacity: .7; cursor: progress; }
+.fu-modal .fu-modal__dialog .fu-add.is-added { background: #2e7d32; cursor: default; }
+.fu-modal .fu-modal__dialog .fu-add.is-added .fu-add__icon { display: none; }
+.fu-modal .fu-modal__dialog .fu-add--link,
+.fu-modal .fu-modal__dialog .fu-add--link:hover,
+.fu-modal .fu-modal__dialog .fu-add--link:focus { background: #fff; color: var(--fu-title); border: 2px solid var(--fu-border); }
+.fu-modal .fu-modal__dialog .fu-add--link:hover { border-color: var(--fu-title); }
+
+.fu-modal .fu-modal__status { min-height: 1.4em; margin: 12px 32px 0; font-size: 14px; font-weight: 600; color: #2e7d32; text-align: center; }
+
+/* Footer */
+.fu-modal .fu-modal__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 8px 0 0;
+	padding: 18px 32px 24px;
+	border-top: 1px solid var(--fu-border);
+}
+.fu-modal .fu-modal__dialog .fu-modal__continue {
+	min-height: 0;
+	margin: 0;
+	padding: 8px 4px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--fu-muted);
+	font-size: 14px;
+	font-weight: 500;
+	text-transform: none;
+	letter-spacing: 0;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.fu-modal .fu-modal__dialog .fu-modal__continue:hover { color: var(--fu-title); background: transparent; }
+.fu-modal .fu-modal__dialog .fu-modal__cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 46px;
+	padding: 12px 26px;
+	border-radius: var(--fu-radius-sm);
+	background: var(--fu-blue);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: .03em;
+	text-transform: uppercase;
+	text-decoration: none;
+	box-shadow: 0 6px 16px rgba(31, 79, 163, .3);
+	transition: filter .2s ease, transform .1s ease;
+}
+.fu-modal .fu-modal__dialog .fu-modal__cta:hover,
+.fu-modal .fu-modal__dialog .fu-modal__cta:focus { color: #fff; filter: brightness(1.1); }
+.fu-modal .fu-modal__dialog .fu-modal__cta:active { transform: scale(.98); }
+
+/* After a filament is added: the "continue" link becomes a clear green button. */
+.fu-modal.has-added .fu-modal__dialog .fu-modal__continue {
+	padding: 12px 22px;
+	border-radius: var(--fu-radius-sm);
+	background: var(--fu-green);
+	color: #fff;
+	font-weight: 700;
+	text-decoration: none;
+	text-transform: uppercase;
+	letter-spacing: .03em;
+}
+
+.fu-modal :focus-visible { outline: 3px solid var(--fu-blue); outline-offset: 2px; }
+
+/* Mobile: bottom sheet, list layout */
+@media (max-width: 600px) {
+	.fu-modal { padding: 0; align-items: flex-end; }
+	.fu-modal .fu-modal__dialog {
+		max-width: none;
+		max-height: 92vh;
+		max-height: 92dvh;
+		border-radius: var(--fu-radius) var(--fu-radius) 0 0;
+		transform: translateY(40px);
+	}
+	.fu-modal .fu-modal__head { padding: 22px 56px 16px 16px; }
+	.fu-modal .fu-modal__title { font-size: 21px; }
+	.fu-modal .fu-modal__text { font-size: 14px; }
+	.fu-modal .fu-products { grid-template-columns: 1fr; gap: 10px; padding: 8px 16px 0; }
+	.fu-modal .fu-product { flex-direction: row; align-items: center; border-radius: 12px; }
+	.fu-modal .fu-product:hover { transform: none; }
+	.fu-modal .fu-product__img { flex: 0 0 88px; align-self: stretch; display: flex; align-items: center; padding: 8px; }
+	.fu-modal .fu-product__sale { top: 6px; left: 6px; font-size: 11px; padding: 2px 6px; }
+	.fu-modal .fu-product__body { padding: 10px 8px 10px 12px; text-align: left; gap: 4px; min-width: 0; }
+	.fu-modal .fu-product__name { min-height: 0; font-size: 13px; }
+	.fu-modal .fu-product__price { font-size: 15px; }
+	.fu-modal .fu-modal__dialog .fu-add { flex: 0 0 auto; margin: 0 10px 0 0; padding: 8px 12px; min-height: 40px; }
+	.fu-modal .fu-modal__status { margin: 10px 16px 0; }
+	.fu-modal .fu-modal__footer { flex-direction: column-reverse; align-items: stretch; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); text-align: center; }
+	.fu-modal .fu-modal__dialog .fu-modal__cta { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fu-modal, .fu-modal .fu-modal__dialog, .fu-modal .fu-product, .fu-modal .fu-product__photo { transition: none; }
+}

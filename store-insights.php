@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              2.33.0
+ * Version:              2.34.0
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '2.33.0' );
+define( 'SI_VERSION', '2.34.0' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -33,6 +33,7 @@ require_once SI_DIR . 'includes/class-si-guard.php';
 require_once SI_DIR . 'includes/class-si-limiter.php';
 require_once SI_DIR . 'includes/class-si-cf.php';
 require_once SI_DIR . 'includes/class-si-analyzer.php';
+require_once SI_DIR . 'includes/class-si-upsell.php';
 require_once SI_DIR . 'includes/class-si-seo.php';
 require_once SI_DIR . 'includes/class-si-changelog.php';
 require_once SI_DIR . 'includes/class-si-sales.php';
@@ -139,6 +140,16 @@ add_action( 'plugins_loaded', function () {
 	SI_Tracker::init();
 	SI_Cart::init();
 	SI_Stock_Alerts::init();
+	// The filament offer used to be a separate plugin – while it is still active it keeps working and we do not start a second copy.
+	if ( class_exists( 'FU_Frontend' ) ) {
+		add_action( 'admin_notices', function () {
+			if ( current_user_can( 'activate_plugins' ) ) {
+				echo '<div class="notice notice-warning"><p>' . esc_html__( 'IZOT Insights now includes the filament offer at checkout (Settings → Filament offer). Deactivate and delete the separate plugin “Филаменти – предложение при поръчка” – the settings are kept.', 'store-insights' ) . '</p></div>';
+			}
+		} );
+	} else {
+		SI_Upsell::init();
+	}
 	SI_Feeds::init();
 	SI_AI::init();
 	SI_FAQ::init();

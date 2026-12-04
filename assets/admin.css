@@ -1164,3 +1164,7 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-an-samples { margin: 4px 0 6px 18px; list-style: disc; color: var(--iz-soft); font-size: 12px; word-break: break-all; }
 .si-app .si-an-expr { font-size: 12px; margin: 6px 0 0; }
 .si-app .si-an-ua { font-size: 11px; word-break: break-all; }
+
+/* Settings → Filament offer (2.34) */
+.si-app .si-fu-select { width: 100%; max-width: 640px; }
+.si-app .si-shield-form .select2-container { max-width: 640px; }

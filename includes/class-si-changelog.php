@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.34.0' => array(
+				'title' => __( 'Filament offer at checkout', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'The separate plugin “Филаменти – предложение при поръчка” is now part of IZOT Insights: Settings → Filament offer. When the cart holds only spare parts or tools, a window offers the best-selling filaments before payment. The saved settings are kept.', 'store-insights' ) ),
+					array( 'new', __( 'New statistics: how many customers saw the offer, how many added a filament and how many declined.', 'store-insights' ) ),
+				),
+			),
 			'2.33.0' => array(
 				'title' => __( 'Bot protection counts from the server log', 'store-insights' ),
 				'items' => array(
