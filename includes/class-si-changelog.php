@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.34.1' => array(
+				'title' => __( 'New name: Checkout offer', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( '“Filament offer” in Settings is now called “Checkout offer”.', 'store-insights' ) ),
+				),
+			),
 			'2.34.0' => array(
 				'title' => __( 'Filament offer at checkout', 'store-insights' ),
 				'items' => array(
