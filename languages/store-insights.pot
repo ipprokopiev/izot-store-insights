@@ -7954,3 +7954,7 @@ msgstr ""
 #: added in 2.34.0
 msgid "New statistics: how many customers saw the offer, how many added a filament and how many declined."
 msgstr ""
+
+#: added in 2.34.0
+msgid "New Apple-style look of the window: a card that scales in on the computer, a sheet from the bottom on the phone that closes with a swipe down, products as tidy rows, and an “Add” button that turns into a green check."
+msgstr ""

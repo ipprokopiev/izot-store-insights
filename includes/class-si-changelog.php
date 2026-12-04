@@ -14,6 +14,7 @@ class SI_Changelog {
 				'items' => array(
 					array( 'new', __( 'The separate plugin “Филаменти – предложение при поръчка” is now part of IZOT Insights: Settings → Filament offer. When the cart holds only spare parts or tools, a window offers the best-selling filaments before payment. The saved settings are kept.', 'store-insights' ) ),
 					array( 'new', __( 'New statistics: how many customers saw the offer, how many added a filament and how many declined.', 'store-insights' ) ),
+					array( 'improved', __( 'New Apple-style look of the window: a card that scales in on the computer, a sheet from the bottom on the phone that closes with a swipe down, products as tidy rows, and an “Add” button that turns into a green check.', 'store-insights' ) ),
 				),
 			),
 			'2.33.0' => array(

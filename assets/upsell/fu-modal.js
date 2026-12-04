@@ -129,6 +129,7 @@
 				return;
 			}
 			added = true;
+			try { if (navigator.vibrate) { navigator.vibrate(10); } } catch (e) {}
 			if (d.addedUrl) { $.ajax({ url: d.addedUrl, type: 'POST', dataType: 'json' }); } // statistics in IZOT Insights
 			$btn.removeClass('is-loading').addClass('is-added').attr('aria-disabled', 'true');
 			$label.text(d.i18n.added);
@@ -143,6 +144,63 @@
 			$label.text(label);
 			setStatus(d.i18n.error);
 		}
+	}
+
+	function isSheet() {
+		return window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+	}
+
+	/**
+	 * Phone sheet: follows the finger 1:1 from where it was grabbed (pointer capture), resists being pulled up
+	 * (rubber band), and on release projects the flick: past a third of its height or a fast flick → it closes
+	 * down the same path, otherwise it springs back. Only starts when the sheet is scrolled to the top.
+	 */
+	function dragToDismiss(sheet) {
+		var startY = 0, y = 0, hist = [], dragging = false, decided = false;
+		sheet.addEventListener('pointerdown', function (e) {
+			if (!isSheet() || e.button > 0 || sheet.scrollTop > 0 || $(e.target).closest('button, a, input').length) {
+				return;
+			}
+			dragging = true; decided = false; startY = e.clientY; y = 0; hist = [[e.clientY, e.timeStamp]];
+		});
+		sheet.addEventListener('pointermove', function (e) {
+			if (!dragging) {
+				return;
+			}
+			var dy = e.clientY - startY;
+			if (!decided) {
+				if (Math.abs(dy) < 8) { return; }           // small hysteresis before committing to the drag
+				if (dy < 0) { dragging = false; return; }   // an upward move is a scroll, not a drag
+				decided = true;
+				if (sheet.setPointerCapture) { try { sheet.setPointerCapture(e.pointerId); } catch (x) {} }
+				sheet.style.transition = 'none';
+			}
+			y = dy > 0 ? dy : -(-dy * 60) / (60 + -dy * 0.55);
+			sheet.style.transform = 'translateY(' + y + 'px)';
+			hist.push([e.clientY, e.timeStamp]);
+			if (hist.length > 5) { hist.shift(); }
+		});
+		function end() {
+			if (!dragging) {
+				return;
+			}
+			dragging = false;
+			if (!decided) {
+				return;
+			}
+			var a = hist[0], b = hist[hist.length - 1];
+			var v = b && a && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0; // px/s
+			var projected = y + (v / 1000) * 0.998 / (1 - 0.998);                     // where the flick would land
+			sheet.style.transition = '';
+			if (projected > sheet.offsetHeight / 3 || v > 900) {
+				sheet.style.transform = 'translateY(100%)';
+				close('close');
+			} else {
+				sheet.style.transform = '';
+			}
+		}
+		sheet.addEventListener('pointerup', end);
+		sheet.addEventListener('pointercancel', end);
 	}
 
 	function build(html) {
@@ -161,6 +219,12 @@
 			}
 			this.classList.remove('wd-lazy-load', 'lazyload', 'lazy');
 		});
+
+		var dialog = $modal.find('.fu-modal__dialog')[0];
+		if (dialog) {
+			$('<div class="fu-grab" aria-hidden="true"></div>').prependTo(dialog);
+			dragToDismiss(dialog);
+		}
 
 		$modal.on('click', '[data-fu-dismiss]', function (e) {
 			e.preventDefault();
@@ -197,10 +261,11 @@
 			return;
 		}
 		$(document).off('keydown.fu');
-		$modal.removeClass('is-open');
-		$('html').removeClass('fu-modal-open');
 		var $m = $modal;
-		window.setTimeout(function () { $m.prop('hidden', true); }, 200);
+		$m.addClass('is-closing').removeClass('is-open');
+		$m.find('.fu-modal__dialog').css('transform', '');
+		$('html').removeClass('fu-modal-open');
+		window.setTimeout(function () { $m.prop('hidden', true).removeClass('is-closing'); }, 360);
 
 		if (!added) {
 			ssSet();

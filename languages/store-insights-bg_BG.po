@@ -7956,3 +7956,7 @@ msgstr "Отделната приставка „Филаменти – пред
 #: added in 2.34.0
 msgid "New statistics: how many customers saw the offer, how many added a filament and how many declined."
 msgstr "Нова статистика: колко клиенти са видели предложението, колко са добавили филамент и колко са отказали."
+
+#: added in 2.34.0
+msgid "New Apple-style look of the window: a card that scales in on the computer, a sheet from the bottom on the phone that closes with a swipe down, products as tidy rows, and an “Add” button that turns into a green check."
+msgstr "Нов вид на прозореца в стила на Apple: карта, която плавно се появява на компютър, панел отдолу на телефона, който се затваря с плъзгане надолу, продуктите в подредени редове и бутон „Добави“, който става зелена отметка."
