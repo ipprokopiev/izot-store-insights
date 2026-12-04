@@ -9,6 +9,15 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.33.0' => array(
+				'title' => __( 'Bot protection counts from the server log', 'store-insights' ),
+				'items' => array(
+					array( 'security', __( 'The request limit now counts from the server log every 15 minutes by default – nothing is written to the database on a visitor request, so a bot attack can no longer overload the database through the counting.', 'store-insights' ) ),
+					array( 'security', __( 'Links that combine “add to cart” with filter or sorting parameters (the pattern of the attack on 4 December) are refused at once, without any database write.', 'store-insights' ) ),
+					array( 'new', __( 'Traffic analysis in Settings → Bot protection: reads the server access log, finds what bots crawl (filters, “add to cart” links, scripts, fake search engines, heavy addresses) and suggests up to 3 Cloudflare rules, which can be added with one click.', 'store-insights' ) ),
+					array( 'improved', __( 'The limit of add-to-cart attempts per IP now counts only shoppers who already have a cart, so one-off requests from proxy networks write nothing.', 'store-insights' ) ),
+				),
+			),
 			'2.32.0' => array(
 				'title' => __( '“Notify me” like the shipping banner', 'store-insights' ),
 				'items' => array(

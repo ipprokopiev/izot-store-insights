@@ -50,6 +50,10 @@ class SI_Guard {
 			return;
 		}
 		add_action( 'template_redirect', array( __CLASS__, 'guard_page' ), -10 );
+		if ( ! empty( $s['guard_cart_bots'] ) ) {
+			// Before WooCommerce handles ?add-to-cart= (wp_loaded, priority 20).
+			add_action( 'wp_loaded', array( __CLASS__, 'guard_cart_links' ), 1 );
+		}
 		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'guard_add_to_cart' ), 0 );
 		if ( ! empty( $s['guard_rate'] ) ) {
 			add_action( 'woocommerce_checkout_process', array( __CLASS__, 'guard_checkout' ), 0 );
@@ -152,6 +156,47 @@ class SI_Guard {
 		return '' === trim( $ua ) || (bool) preg_match( self::UA_ANY_BOT, $ua ) || (bool) preg_match( self::UA_TOOLS, $ua ) || (bool) preg_match( self::UA_SEO, $ua );
 	}
 
+	/** Shop parameters that people only reach by clicking (AJAX) – in a plain link together with add-to-cart they mean a bot. */
+	const CRAWL_PARAMS = '/(^|&)(filter_[a-z0-9_-]+|query_type_[a-z0-9_-]+|orderby|min_price|max_price|stock_status|per_page|shop_view|product_count)=/i';
+
+	/**
+	 * ?add-to-cart= in a plain (non-AJAX) link combined with filter/sorting parameters: proxy networks crawl these
+	 * combinations (each one is an uncached page that also creates a cart). Refused at once with 403, with no database
+	 * write at all – on 04.12.2026 such a flood took the database down.
+	 */
+	public static function guard_cart_links() {
+		if ( empty( $_GET['add-to-cart'] ) || wp_doing_ajax() || is_admin() ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$q = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+		if ( ! preg_match( self::CRAWL_PARAMS, $q ) ) {
+			return;
+		}
+		if ( is_user_logged_in() && current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$ip = SI_Geo::client_ip();
+		if ( $ip && ( SI_Geo::ip_match( $ip, (string) SI_Settings::get( 'allow_ips' ) ) || SI_Bots::match( $ip ) ) ) {
+			return;
+		}
+		nocache_headers();
+		header( 'X-Robots-Tag: noindex, nofollow' );
+		status_header( 403 );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo '403 Forbidden';
+		exit;
+	}
+
+	/** A WooCommerce session cookie = a real shopper who already has a cart; bots following links do not have one. */
+	private static function has_shop_session() {
+		foreach ( array_keys( $_COOKIE ) as $c ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( 0 === strpos( (string) $c, 'wp_woocommerce_session_' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/* ---------- Rate limit ---------- */
 
 	private static function key( $what, $ip ) {
@@ -213,7 +258,7 @@ class SI_Guard {
 		if ( ! $reason && ! empty( $s['guard_cart_bots'] ) && self::is_any_bot() ) {
 			$reason = 'cart_bot'; // also good bots: they follow "add to cart" links and leave fake carts
 		}
-		if ( ! $reason && ! empty( $s['guard_rate'] ) && self::count_hit( 'cart', $ip, (int) $s['guard_cart_limit'], 10 * MINUTE_IN_SECONDS ) ) {
+		if ( ! $reason && ! empty( $s['guard_rate'] ) && self::has_shop_session() && self::count_hit( 'cart', $ip, (int) $s['guard_cart_limit'], 10 * MINUTE_IN_SECONDS ) ) {
 			$reason = 'rate';
 		}
 		if ( ! $reason ) {

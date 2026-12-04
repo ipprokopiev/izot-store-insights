@@ -87,6 +87,22 @@ final class SI_Limiter {
 		$forget = max( 1, (int) $o['reset_days'] ) * DAY_IN_SECONDS;
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::t_blocks() . ' WHERE blocked_until < %d AND last_offense < %d', $now, $now - $forget ) );
 
+		// Server log analysis – at most every 15 minutes. With “count from the log” the offenders found there are punished
+		// here, so nothing is written to the database on each visitor request.
+		if ( ! empty( $o['analyze_enabled'] ) && ! get_transient( 'izic_analyze_lock' ) ) {
+			set_transient( 'izic_analyze_lock', 1, 14 * MINUTE_IN_SECONDS );
+			$rep = SI_Analyzer::run_from_server();
+			if ( ! is_wp_error( $rep ) && 'log' === $o['count_source'] && ! empty( $o['count_enabled'] ) && ! empty( $rep['over'] ) ) {
+				$active = self::active();
+				foreach ( $rep['over'] as $ip => $why ) {
+					if ( ( isset( $active[ $ip ] ) && $active[ $ip ] > $now ) || self::whitelisted( $ip, $o ) ) {
+						continue;
+					}
+					self::punish( $ip, $why, $o );
+				}
+			}
+		}
+
 		$before = self::active();
 		$after  = self::rebuild_active();
 		if ( array_keys( $before ) !== array_keys( $after ) ) {
@@ -113,6 +129,17 @@ final class SI_Limiter {
 		}
 		ksort( $out );
 		update_option( self::ACTIVE_OPT, $out, true );
+		return $out;
+	}
+
+	/** ip => from which moment requests count (end of the last punishment or the last offence). */
+	public static function since_map() {
+		global $wpdb;
+		$rows = $wpdb->get_results( 'SELECT ip, blocked_until, last_offense FROM ' . self::t_blocks() . ' LIMIT 20000' ); // phpcs:ignore
+		$out  = array();
+		foreach ( (array) $rows as $r ) {
+			$out[ $r->ip ] = max( (int) $r->blocked_until, (int) $r->last_offense );
+		}
 		return $out;
 	}
 
@@ -173,8 +200,13 @@ final class SI_Limiter {
 	}
 
 	public static function on_request() {
+		if ( defined( 'IZOT_DISABLE_BLOCKING' ) && IZOT_DISABLE_BLOCKING ) {
+			return;
+		}
 		$o = SI_CF::settings();
-		if ( empty( $o['count_enabled'] ) || ( defined( 'IZOT_DISABLE_BLOCKING' ) && IZOT_DISABLE_BLOCKING ) ) {
+		// Counting from the server log (default): nothing blocked = no work at all on the request;
+		// otherwise only a read of the cached list of blocked addresses (autoloaded option, no query).
+		if ( 'php' !== $o['count_source'] && ! get_option( self::ACTIVE_OPT ) ) {
 			return;
 		}
 		if ( self::exempt_request() || self::DB_VERSION !== get_option( 'izic_db_version' ) ) {
@@ -191,7 +223,10 @@ final class SI_Limiter {
 			self::deny( $active[ $ip ] );
 		}
 
-		// 2) Counting.
+		// 2) Counting in the database – only with “count in PHP on every request”.
+		if ( 'php' !== $o['count_source'] || empty( $o['count_enabled'] ) ) {
+			return;
+		}
 		global $wpdb;
 		$bucket = (int) floor( time() / 60 );
 		$wpdb->query( $wpdb->prepare(

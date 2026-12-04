@@ -16,6 +16,125 @@ trait SI_Admin_Shield {
 			. '<button type="submit" class="button button-small ' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form>';
 	}
 
+	private static function shield_post_button( $action, $nonce, $fields, $label, $class = '' ) {
+		$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-inline-form"><input type="hidden" name="action" value="' . esc_attr( $action ) . '">' . wp_nonce_field( $nonce, '_wpnonce', true, false );
+		foreach ( $fields as $k => $v ) {
+			$h .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
+		}
+		return $h . '<button type="submit" class="button ' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form>';
+	}
+
+	/** “Traffic analysis”: the latest access-log report, the suggested Cloudflare rules and the busiest addresses. */
+	private static function shield_analysis( $o ) {
+		$rep       = SI_Analyzer::report();
+		$log       = SI_Analyzer::find_log();
+		$applied   = SI_CF::applied();
+		$has_token = '' !== $o['token'] && '' !== $o['zone_id'];
+		$labels    = array( 'block' => __( 'Block', 'store-insights' ), 'managed_challenge' => __( 'Check (Managed Challenge)', 'store-insights' ), 'js_challenge' => __( 'JS check', 'store-insights' ) );
+		$high      = array( 'high', 'висока' );
+		echo '<h3 class="si-shield-h">' . esc_html__( 'Traffic analysis (server log)', 'store-insights' ) . '</h3>';
+		echo '<div class="si-panel si-an-run"><p class="si-muted">' . esc_html__( 'Reads the access log of the server – every request, also the ones served from the cache – and finds what bots do: crawling filters and “add to cart” links, scripts, fake search engines, heavy addresses. Then it suggests up to 3 Cloudflare rules (the free plan allows 5).', 'store-insights' ) . '</p><div class="si-an-actions">';
+		if ( $log ) {
+			echo self::shield_post_button( 'izic_analyze', 'izic_analyze', array(), __( 'Analyse the log now', 'store-insights' ), 'button-primary' ); // phpcs:ignore
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" enctype="multipart/form-data" class="si-inline-form si-an-upload"><input type="hidden" name="action" value="izic_upload">' . wp_nonce_field( 'izic_upload', '_wpnonce', true, false ) . '<label>' . esc_html__( 'or upload an access log (cPanel → Raw Access, .gz too):', 'store-insights' ) . ' <input type="file" name="izic_log" accept=".gz,.log,text/plain,application/gzip"></label> <button type="submit" class="button">' . esc_html__( 'Analyse the file', 'store-insights' ) . '</button></form>'; // phpcs:ignore
+		echo '</div></div>';
+		if ( ! $rep ) {
+			echo '<p class="si-muted">' . esc_html( $log ? __( 'No analysis yet – press “Analyse the log now”.', 'store-insights' ) : __( 'The server log was not found – upload the file or enter its path below.', 'store-insights' ) ) . '</p>';
+			return;
+		}
+		/* translators: 1: source, 2: from, 3: to, 4: analysed at */
+		echo '<p class="si-muted si-shield-sub">' . esc_html( sprintf( __( 'Source: %1$s · period %2$s – %3$s · analysed %4$s', 'store-insights' ), $rep['source'], wp_date( 'd.m H:i', $rep['from'] ), wp_date( 'd.m H:i', $rep['to'] ), wp_date( 'd.m.Y H:i', $rep['generated'] ) ) ) . '</p>';
+		self::cards( array(
+			array( __( 'Requests', 'store-insights' ), self::n( $rep['total'] ), sprintf( /* translators: %s: number */ __( '%s for pages', 'store-insights' ), self::n( $rep['html'] ) ) ),
+			array( __( 'Different addresses', 'store-insights' ), self::n( $rep['unique'] ) ),
+			array( __( 'Errors 500/503', 'store-insights' ), '<span class="' . ( $rep['e5'] ? 'si-error' : '' ) . '">' . esc_html( self::n( $rep['e5'] ) ) . '</span>', $rep['total'] ? round( 100 * $rep['e5'] / $rep['total'], 1 ) . '%' : '' ),
+			array( __( 'Suggestions', 'store-insights' ), self::n( count( $rep['suggestions'] ) ) ),
+		) );
+		$max = max( 1, max( $rep['hours'] ) );
+		echo '<div class="si-an-hours" role="img" aria-label="' . esc_attr__( 'Requests by hour (red – errors 500/503)', 'store-insights' ) . '">';
+		foreach ( $rep['hours'] as $h => $n ) {
+			$e = isset( $rep['err_hours'][ $h ] ) ? $rep['err_hours'][ $h ] : 0;
+			/* translators: 1: hour, 2: requests, 3: errors */
+			echo '<div style="height:' . esc_attr( round( 100 * $n / $max ) ) . '%" title="' . esc_attr( sprintf( __( '%1$02d:00 – %2$s requests, %3$s errors', 'store-insights' ), $h, number_format_i18n( $n ), number_format_i18n( $e ) ) ) . '"><i style="height:' . esc_attr( $n ? round( 100 * $e / $n ) : 0 ) . '%"></i><span>' . esc_html( $h ) . '</span></div>';
+		}
+		echo '</div>';
+
+		echo '<h3 class="si-shield-h">' . esc_html__( 'Suggested Cloudflare rules', 'store-insights' ) . '</h3>';
+		if ( ! $rep['suggestions'] ) {
+			echo '<p class="si-muted">' . esc_html__( 'No clear bot patterns in this period.', 'store-insights' ) . '</p>';
+		}
+		foreach ( $rep['suggestions'] as $sg ) {
+			$is_applied = isset( $applied[ $sg['key'] ] );
+			$changed    = $is_applied && $applied[ $sg['key'] ]['expr'] !== $sg['expr'];
+			$cls        = $is_applied && ! $changed ? 'is-ok' : ( in_array( $sg['confidence'], $high, true ) ? 'is-high' : 'is-mid' );
+			echo '<div class="si-panel si-an-sug ' . esc_attr( $cls ) . '"><h4>' . esc_html( $sg['title'] ) . '</h4><p class="si-an-tags">';
+			echo '<span class="si-shield-tag ' . ( in_array( $sg['confidence'], $high, true ) ? 'is-blocked' : 'is-warn' ) . '">' . esc_html( in_array( $sg['confidence'], $high, true ) ? __( 'high confidence', 'store-insights' ) : __( 'medium confidence', 'store-insights' ) ) . '</span> ';
+			echo '<span class="si-shield-tag">' . esc_html( isset( $labels[ $sg['action'] ] ) ? $labels[ $sg['action'] ] : $sg['action'] ) . '</span>';
+			/* translators: %s: date */
+			echo $is_applied ? ' <span class="si-shield-tag is-safe">' . esc_html( sprintf( __( 'in Cloudflare since %s', 'store-insights' ), wp_date( 'd.m H:i', $applied[ $sg['key'] ]['at'] ) ) ) . '</span>' : ''; // phpcs:ignore
+			echo '</p><p class="si-an-why">' . nl2br( esc_html( $sg['why'] ) ) . '</p>'; // phpcs:ignore
+			if ( ! empty( $sg['safe'] ) ) {
+				echo '<p class="si-an-safe">✓ ' . esc_html( $sg['safe'] ) . '</p>';
+			}
+			if ( ! empty( $sg['samples'] ) ) {
+				echo '<ul class="si-an-samples">';
+				foreach ( $sg['samples'] as $u ) {
+					echo '<li>' . esc_html( $u ) . '</li>';
+				}
+				echo '</ul>';
+			}
+			echo '<textarea readonly rows="2" class="large-text code si-an-expr" onclick="this.select()">' . esc_textarea( $sg['expr'] ) . '</textarea><div class="si-an-actions">';
+			if ( $has_token && current_user_can( 'manage_options' ) ) {
+				if ( ! $is_applied || $changed ) {
+					echo self::shield_post_button( 'izic_apply', 'izic_apply', array( 'key' => $sg['key'] ), $changed ? __( 'Update in Cloudflare (it changed)', 'store-insights' ) : __( 'Add to Cloudflare', 'store-insights' ), 'button-primary' ); // phpcs:ignore
+				}
+				if ( $is_applied ) {
+					echo self::shield_post_button( 'izic_unapply', 'izic_apply', array( 'key' => $sg['key'] ), __( 'Remove from Cloudflare', 'store-insights' ), 'si-btn-danger' ); // phpcs:ignore
+				}
+			} else {
+				/* translators: %s: action name */
+				echo '<span class="si-muted">' . esc_html( sprintf( __( 'Without a token: copy the expression → Cloudflare → Security → WAF → Custom rules → Create rule → Edit expression → action “%s” → Deploy.', 'store-insights' ), isset( $labels[ $sg['action'] ] ) ? $labels[ $sg['action'] ] : $sg['action'] ) ) . '</span>';
+			}
+			echo '</div></div>';
+		}
+		// Applied rules that are no longer suggested.
+		$keys_now = wp_list_pluck( $rep['suggestions'], 'key' );
+		foreach ( $applied as $k => $a ) {
+			if ( in_array( $k, $keys_now, true ) ) {
+				continue;
+			}
+			/* translators: %s: date */
+			echo '<div class="si-panel si-an-sug is-ok"><h4>' . esc_html( $a['title'] ) . '</h4><p class="si-an-tags"><span class="si-shield-tag is-safe">' . esc_html( sprintf( __( 'in Cloudflare since %s', 'store-insights' ), wp_date( 'd.m H:i', $a['at'] ) ) ) . '</span></p><p class="si-an-why">' . esc_html__( 'This pattern is no longer seen in the latest analysis – the rule probably works. You can keep it.', 'store-insights' ) . '</p><textarea readonly rows="2" class="large-text code si-an-expr">' . esc_textarea( $a['expr'] ) . '</textarea>';
+			if ( $has_token && current_user_can( 'manage_options' ) ) {
+				echo '<div class="si-an-actions">' . self::shield_post_button( 'izic_unapply', 'izic_apply', array( 'key' => $k ), __( 'Remove from Cloudflare', 'store-insights' ), 'si-btn-danger' ) . '</div>'; // phpcs:ignore
+			}
+			echo '</div>';
+		}
+
+		$rows = array();
+		foreach ( $rep['patterns'] as $p ) {
+			$rows[] = array( esc_html( $p['label'] ), self::n( $p['n'] ), self::n( $p['ips'] ), esc_html( $p['few_pct'] . '%' ), esc_html( self::n( $p['e5'] ) . ' (' . $p['e5_pct'] . '%)' ), esc_html( sprintf( '%02d:00', $p['peak'] ) ) );
+		}
+		echo '<h3 class="si-shield-h">' . esc_html__( 'Kinds of addresses that bots crawl', 'store-insights' ) . '</h3>';
+		self::table( array( __( 'Kind', 'store-insights' ), __( 'Requests', 'store-insights' ), __( 'Addresses', 'store-insights' ), __( 'with 1–2 requests', 'store-insights' ), __( 'Errors 5xx', 'store-insights' ), __( 'Peak', 'store-insights' ) ), $rows, '—' );
+
+		$rows = array();
+		foreach ( array_slice( $rep['top_ips'], 0, 25 ) as $I ) {
+			$who    = $I['own'] ? '<br><span class="si-shield-tag is-safe">' . esc_html( $I['own'] ) . '</span>' : ( $I['verified'] ? '<br><span class="si-shield-tag is-safe">' . esc_html__( 'verified bot', 'store-insights' ) . '</span>' : '' );
+			$rows[] = array(
+				'<code>' . esc_html( $I['ip'] ) . '</code>' . $who,
+				self::n( $I['html'] ),
+				self::n( $I['n'] ),
+				self::n( $I['e5'] ),
+				'<span class="si-an-ua">' . esc_html( substr( $I['ua'], 0, 110 ) ) . '</span><br><span class="si-muted si-an-ua">' . esc_html( $I['sample'] ) . '</span>',
+				( ! $I['own'] && ! $I['verified'] && current_user_can( 'manage_options' ) ) ? self::shield_button( $I['ip'], 'block', __( 'Block', 'store-insights' ), 'si-btn-danger' ) : '',
+			);
+		}
+		echo '<h3 class="si-shield-h">' . esc_html__( 'Busiest addresses in the log', 'store-insights' ) . '</h3>';
+		self::table( array( 'IP', __( 'Pages', 'store-insights' ), __( 'All', 'store-insights' ), '5xx', __( 'User-Agent / example', 'store-insights' ), '' ), $rows, '—' );
+	}
+
 	private static function section_shield() {
 		if ( class_exists( 'IZIC' ) ) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The separate plugin “IZOT Insights – Bot protection (Cloudflare)” is still active. Its features are now part of IZOT Insights: deactivate and delete it in Plugins – the settings, the token and the blocked addresses are kept.', 'store-insights' ) . '</p></div>';
@@ -42,6 +161,10 @@ trait SI_Admin_Shield {
 
 		if ( 'ok' === $msg ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Saved.', 'store-insights' ) . ' ' . esc_html( $o['last_info'] ) . '</p></div>';
+		} elseif ( 'analyzed' === $msg ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The log was analysed.', 'store-insights' ) . '</p></div>';
+		} elseif ( 'applied' === $msg ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The rule was added to Cloudflare.', 'store-insights' ) . '</p></div>';
 		} elseif ( 'done' === $msg ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Done.', 'store-insights' ) . '</p></div>';
 		} elseif ( 'err' === $msg ) {
@@ -54,9 +177,15 @@ trait SI_Admin_Shield {
 			echo '<div class="si-callout si-shield-monitor"><span class="dashicons dashicons-visibility" aria-hidden="true"></span><p><strong>' . esc_html__( 'Monitoring only.', 'store-insights' ) . '</strong> ' . esc_html__( 'Requests are counted and offenders are marked, but nobody is blocked automatically. When the limits look right for your traffic, turn off “Monitoring only” below.', 'store-insights' ) . '</p></div>';
 		}
 
+		$by_log = 'php' !== $o['count_source'];
+		$rep    = $by_log ? SI_Analyzer::report() : null;
 		self::cards( array(
-			array( __( 'Requests in the last hour', 'store-insights' ), self::n( $t1->hits ), sprintf( /* translators: %s: number */ __( 'from %s addresses', 'store-insights' ), self::n( $t1->ips ) ) ),
-			array( __( 'Requests in 24 hours', 'store-insights' ), self::n( $t24->hits ), sprintf( /* translators: %s: number */ __( 'from %s addresses', 'store-insights' ), self::n( $t24->ips ) ) ),
+			$by_log
+				? array( __( 'Requests in the log', 'store-insights' ), $rep ? self::n( $rep['total'] ) : '—', $rep ? sprintf( /* translators: %s: number */ __( 'from %s addresses', 'store-insights' ), self::n( $rep['unique'] ) ) : __( 'no analysis yet', 'store-insights' ) )
+				: array( __( 'Requests in the last hour', 'store-insights' ), self::n( $t1->hits ), sprintf( /* translators: %s: number */ __( 'from %s addresses', 'store-insights' ), self::n( $t1->ips ) ) ),
+			$by_log
+				? array( __( 'Errors 500/503', 'store-insights' ), $rep ? self::n( $rep['e5'] ) : '—', $rep ? sprintf( /* translators: %s: time */ __( 'analysed %s ago', 'store-insights' ), human_time_diff( (int) $rep['generated'] ) ) : '' )
+				: array( __( 'Requests in 24 hours', 'store-insights' ), self::n( $t24->hits ), sprintf( /* translators: %s: number */ __( 'from %s addresses', 'store-insights' ), self::n( $t24->ips ) ) ),
 			array( __( 'Blocked now', 'store-insights' ), self::n( $n_active ), empty( $o['monitor_only'] ) ? __( 'automatic blocks', 'store-insights' ) : __( 'monitoring – nobody is blocked', 'store-insights' ) ),
 			array( 'Cloudflare', $cf_on ? '<span class="si-on">' . esc_html__( 'On', 'store-insights' ) . '</span>' : '<span class="si-off">' . esc_html__( 'Off', 'store-insights' ) . '</span>', $cf_on ? ( $o['last_error'] ? __( 'last sending failed', 'store-insights' ) : ( $o['last_sync'] ? sprintf( /* translators: %s: time */ __( 'sent %s ago', 'store-insights' ), human_time_diff( (int) $o['last_sync'] ) ) : __( 'not sent yet', 'store-insights' ) ) ) : __( 'blocking is done by the site (code 429)', 'store-insights' ) ),
 		) );
@@ -79,9 +208,11 @@ trait SI_Admin_Shield {
 				$blocked ? self::shield_button( $ip, 'unblock', __( 'Unblock', 'store-insights' ) ) : ( $white ? '' : self::shield_button( $ip, 'block', __( 'Block', 'store-insights' ), 'si-btn-danger' ) ),
 			);
 		}
-		echo '<h3 class="si-shield-h">' . esc_html__( 'Most active addresses (24 h)', 'store-insights' ) . '</h3>';
-		echo '<p class="si-muted si-shield-sub">' . esc_html__( 'Pages served from the cache (LiteSpeed, Cloudflare) do not reach WordPress and are not counted – they hardly load the server. Everything else is counted: pages without cache, cart, search, AJAX, login.', 'store-insights' ) . '</p>';
-		self::table( array( 'IP', __( '24 h', 'store-insights' ), __( 'Last hour', 'store-insights' ), __( 'Last request', 'store-insights' ), __( 'State', 'store-insights' ), '' ), $rows, __( 'No data yet – the counting starts with the next visits.', 'store-insights' ) );
+		if ( ! $by_log ) { // with counting from the log the busiest addresses are in “Traffic analysis” below
+			echo '<h3 class="si-shield-h">' . esc_html__( 'Most active addresses (24 h)', 'store-insights' ) . '</h3>';
+			echo '<p class="si-muted si-shield-sub">' . esc_html__( 'Pages served from the cache (LiteSpeed, Cloudflare) do not reach WordPress and are not counted – they hardly load the server. Everything else is counted: pages without cache, cart, search, AJAX, login.', 'store-insights' ) . '</p>';
+			self::table( array( 'IP', __( '24 h', 'store-insights' ), __( 'Last hour', 'store-insights' ), __( 'Last request', 'store-insights' ), __( 'State', 'store-insights' ), '' ), $rows, __( 'No data yet – the counting starts with the next visits.', 'store-insights' ) );
+		}
 
 		// Offenders and blocks.
 		$rows = array();
@@ -99,6 +230,8 @@ trait SI_Admin_Shield {
 		}
 		echo '<h3 class="si-shield-h">' . esc_html__( 'Offenders and blocks', 'store-insights' ) . '</h3>';
 		self::table( array( 'IP', __( 'Reason', 'store-insights' ), __( 'Offences', 'store-insights' ), __( 'Level', 'store-insights' ), __( 'Blocked until', 'store-insights' ), '' ), $rows, __( 'No offenders.', 'store-insights' ) );
+
+		self::shield_analysis( $o );
 
 		$ladder_human = implode( ' → ', array_map( array( 'SI_Limiter', 'human' ), $ladder ) );
 		?>
@@ -138,6 +271,33 @@ trait SI_Admin_Shield {
 				<label class="si-switch"><input type="checkbox" name="izic_allow_bots" value="1" <?php checked( $o['allow_bots'] ); ?>> <strong><?php esc_html_e( 'Verified search engines', 'store-insights' ); ?></strong> <span class="si-muted"><?php esc_html_e( '(Google, Bing and the other good bots)', 'store-insights' ); ?></span></label>
 				<textarea name="izic_whitelist" rows="3" class="large-text code" placeholder="87.126.79.56 # office"><?php echo esc_textarea( $o['whitelist'] ); ?></textarea>
 				<p class="description"><?php esc_html_e( 'One IP or network per line. Also always allowed: “Always allowed” from the Blocking tab, logged-in administrators and managers, and the server itself.', 'store-insights' ); ?></p>
+			</div>
+
+			<div class="si-panel">
+				<h3 class="si-panel-title"><?php esc_html_e( 'Server log', 'store-insights' ); ?></h3>
+				<div class="si-choice">
+					<label><input type="radio" name="izic_count_source" value="log" <?php checked( 'php' !== $o['count_source'] ); ?>> <strong><?php esc_html_e( 'Count from the server log (recommended)', 'store-insights' ); ?></strong><span><?php esc_html_e( 'Every 15 minutes the access log is read and the limits are checked from it. Nothing is written to the database on a visitor request – safe during an attack.', 'store-insights' ); ?></span></label>
+					<label><input type="radio" name="izic_count_source" value="php" <?php checked( 'php', $o['count_source'] ); ?>> <strong><?php esc_html_e( 'Count on every request (in the database)', 'store-insights' ); ?></strong><span><?php esc_html_e( 'Reacts within seconds, but every request writes to the database. Only if the server log cannot be read.', 'store-insights' ); ?></span></label>
+				</div>
+				<label class="si-switch"><input type="checkbox" name="izic_analyze_enabled" value="1" <?php checked( $o['analyze_enabled'] ); ?>> <strong><?php esc_html_e( 'Analyse the log automatically every 15 minutes', 'store-insights' ); ?></strong></label>
+				<div class="si-shield-limits">
+					<div class="si-shield-limit">
+						<span class="si-shield-limit-label"><?php esc_html_e( 'Period of the analysis', 'store-insights' ); ?></span>
+						<span><?php esc_html_e( 'the last', 'store-insights' ); ?> <input type="number" name="izic_analyze_hours" value="<?php echo esc_attr( $o['analyze_hours'] ); ?>" min="1" max="168" class="small-text"> <?php esc_html_e( 'hours', 'store-insights' ); ?></span>
+					</div>
+					<div class="si-shield-limit">
+						<span class="si-shield-limit-label"><?php esc_html_e( 'Suggest a rule from', 'store-insights' ); ?></span>
+						<span><input type="number" name="izic_min_pattern" value="<?php echo esc_attr( $o['min_pattern'] ); ?>" min="20" class="small-text si-w90"> <?php esc_html_e( 'requests of one kind', 'store-insights' ); ?></span>
+					</div>
+					<div class="si-shield-limit">
+						<span class="si-shield-limit-label"><?php esc_html_e( 'Heavy address', 'store-insights' ); ?></span>
+						<span><?php esc_html_e( 'over', 'store-insights' ); ?> <input type="number" name="izic_ip_threshold" value="<?php echo esc_attr( $o['ip_threshold'] ); ?>" min="50" class="small-text si-w90"> <?php esc_html_e( 'page requests in the period', 'store-insights' ); ?></span>
+					</div>
+				</div>
+				<p><label for="izic_log_path"><strong><?php esc_html_e( 'Path to the log', 'store-insights' ); ?></strong> <span class="si-muted"><?php esc_html_e( '(empty = find it automatically)', 'store-insights' ); ?></span></label><br>
+					<input type="text" id="izic_log_path" name="izic_log_path" value="<?php echo esc_attr( $o['log_path'] ); ?>" class="large-text code" placeholder="/home/…/access-logs/<?php echo esc_attr( preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ); ?>-ssl_log"></p>
+				<?php $found = SI_Analyzer::find_log(); ?>
+				<p class="description"><?php echo $found ? esc_html__( 'Found:', 'store-insights' ) . ' <code>' . esc_html( $found ) . '</code>' : esc_html__( 'The log was not found – enter the path or upload the file in “Traffic analysis” above.', 'store-insights' ); // phpcs:ignore ?></p>
 			</div>
 
 			<div class="si-panel">

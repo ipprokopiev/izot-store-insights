@@ -1143,3 +1143,24 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-side-nav { min-width: 0; }
 @media (max-width: 960px) { .si-app .si-settings-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 480px) and (max-width: 1099px) { .si-app .si-cards[style*="--si-n:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* 2×2 instead of 3+1 */
+
+/* Settings → Bot protection → traffic analysis (2.33) */
+.si-app .si-an-run p { margin: 0 0 10px; max-width: 90ch; }
+.si-app .si-an-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.si-app .si-an-upload label { color: var(--iz-soft); }
+.si-app .si-an-hours { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin: 0 0 8px; padding: 12px 12px 24px; background: var(--iz-surface); border: 1px solid var(--iz-line); border-radius: var(--iz-r-lg); box-shadow: var(--iz-shadow-1); }
+.si-app .si-an-hours div { position: relative; flex: 1; min-height: 1px; background: color-mix(in srgb, var(--iz-series-2) 70%, #fff); border-radius: 3px 3px 0 0; }
+.si-app .si-an-hours i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--iz-danger-fg); border-radius: 3px 3px 0 0; }
+.si-app .si-an-hours span { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 10px; color: var(--iz-soft); font-variant-numeric: tabular-nums; }
+.si-app .si-an-sug { margin: 0 0 12px; border-left: 4px solid var(--iz-warning-fg); }
+.si-app .si-an-sug.is-high { border-left-color: var(--iz-danger-fg); }
+.si-app .si-an-sug.is-ok { border-left-color: var(--iz-success-fg); }
+.si-app .si-an-sug h4 { margin: 0 0 6px; font-size: 14px; }
+.si-app .si-an-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.si-app .si-shield-tag:not(.is-blocked):not(.is-safe):not(.is-warn) { background: var(--iz-neutral-bg); color: var(--iz-neutral-fg); }
+.si-app .si-shield-tag.is-warn { background: var(--iz-warning-bg); color: var(--iz-warning-fg); }
+.si-app .si-an-why { margin: 0 0 6px; line-height: 20px; max-width: 100ch; }
+.si-app .si-an-safe { margin: 0 0 6px; color: var(--iz-success-fg); }
+.si-app .si-an-samples { margin: 4px 0 6px 18px; list-style: disc; color: var(--iz-soft); font-size: 12px; word-break: break-all; }
+.si-app .si-an-expr { font-size: 12px; margin: 6px 0 0; }
+.si-app .si-an-ua { font-size: 11px; word-break: break-all; }

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.32.0\n"
+"Project-Id-Version: IZOT Insights 2.33.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -7336,3 +7336,407 @@ msgstr "Обновяванията са изключени."
 #: added in 2.32.0
 msgid "Not checked yet – press “Check now”."
 msgstr "Още не е проверено – натиснете „Провери сега“."
+
+#: added in 2.33.0
+msgid "%1$02d:00 – %2$s requests, %3$s errors"
+msgstr "%1$02d:00 – %2$s заявки, %3$s грешки"
+
+#: added in 2.33.0
+msgid "%1$d addresses with more than %2$d page requests (yours are excluded)"
+msgstr "%1$d адреса с над %2$d заявки за страници (вашите са изключени)"
+
+#: added in 2.33.0
+msgid "%1$d requests in %2$d h (from the log)"
+msgstr "%1$d заявки за %2$d ч. (по лога)"
+
+#: added in 2.33.0
+msgid "%1$d requests in %2$d min. (from the log)"
+msgstr "%1$d заявки за %2$d мин. (по лога)"
+
+#: added in 2.33.0
+msgid "%1$s login attempts from %2$s addresses (a check only for logins from abroad)"
+msgstr "%1$s опита за вход от %2$s адреса (проверка само за вход от чужбина)"
+
+#: added in 2.33.0
+msgid "%1$s – %2$s requests from %3$s addresses (%4$d%% with 1–2 requests each)"
+msgstr "%1$s – %2$s заявки от %3$s адреса (%4$d%% с по 1–2 заявки)"
+
+#: added in 2.33.0
+msgid "%d addresses call themselves Google/Facebook, but are not from their networks"
+msgstr "%d адреса се представят за Google/Facebook, но не са от техните мрежи"
+
+#: added in 2.33.0
+msgid "%s for pages"
+msgstr "%s за страници"
+
+#: added in 2.33.0
+msgid "%s requests to xmlrpc.php"
+msgstr "%s заявки към xmlrpc.php"
+
+#: added in 2.33.0
+msgid "(empty = find it automatically)"
+msgstr "(празно = намери го автоматично)"
+
+#: added in 2.33.0
+msgid "(empty)"
+msgstr "(празен)"
+
+#: added in 2.33.0
+msgid ", %1$s errors 500/503 (%2$d%%)"
+msgstr ", %1$s грешки 500/503 (%2$d%%)"
+
+#: added in 2.33.0
+msgid ", peak %02d:00"
+msgstr ", пик %02d:00"
+
+#: added in 2.33.0
+msgid "A check, not a block – a person passes with one click. Logins from your own country are not affected."
+msgstr "Проверка, а не блокиране – човек минава с едно кликване. Входът от вашата държава не се засяга."
+
+#: added in 2.33.0
+msgid "Add to Cloudflare"
+msgstr "Приложи в Cloudflare"
+
+#: added in 2.33.0
+msgid "Add to cart from a link (?add-to-cart=)"
+msgstr "Добавяне в количката от линк (?add-to-cart=)"
+
+#: added in 2.33.0
+msgid "Addresses"
+msgstr "Адреси"
+
+#: added in 2.33.0
+msgid "Analyse the file"
+msgstr "Анализирай файла"
+
+#: added in 2.33.0
+msgid "Analyse the log automatically every 15 minutes"
+msgstr "Анализирай лога автоматично на всеки 15 минути"
+
+#: added in 2.33.0
+msgid "Analyse the log now"
+msgstr "Анализирай лога сега"
+
+#: added in 2.33.0
+msgid "Busiest addresses in the log"
+msgstr "Най-активни адреси в лога"
+
+#: added in 2.33.0
+msgid "Count from the server log (recommended)"
+msgstr "Брой от лога на сървъра (препоръчително)"
+
+#: added in 2.33.0
+msgid "Count on every request (in the database)"
+msgstr "Брой при всяка заявка (в базата)"
+
+#: added in 2.33.0
+msgid "Crawling of filters and “add to cart”"
+msgstr "Обхождане на филтри и „добави в количката“"
+
+#: added in 2.33.0
+msgid "Different addresses"
+msgstr "Различни адреси"
+
+#: added in 2.33.0
+msgid "Errors 500/503"
+msgstr "Грешки 500/503"
+
+#: added in 2.33.0
+msgid "Errors 5xx"
+msgstr "Грешки 5xx"
+
+#: added in 2.33.0
+msgid "Every 15 minutes the access log is read and the limits are checked from it. Nothing is written to the database on a visitor request – safe during an attack."
+msgstr "На всеки 15 минути се чете access логът и лимитите се проверяват по него. При заявка на посетител нищо не се записва в базата – безопасно и при атака."
+
+#: added in 2.33.0
+msgid "Filters (?filter_…)"
+msgstr "Филтри (?filter_…)"
+
+#: added in 2.33.0
+msgid "Filters, sorting and views that people click go through AJAX and are not affected; only a directly opened link gets one short check."
+msgstr "Филтрите, подреждането и изгледите, които хората кликват, минават през AJAX и не се засягат; само директно отворен линк получава една кратка проверка."
+
+#: added in 2.33.0
+msgid "Found:"
+msgstr "Намерен:"
+
+#: added in 2.33.0
+msgid "Heavy address"
+msgstr "Прекален адрес"
+
+#: added in 2.33.0
+msgid "Heavy addresses and login attempts"
+msgstr "Прекалени адреси и опити за вход"
+
+#: added in 2.33.0
+msgid "JS check"
+msgstr "JS проверка"
+
+#: added in 2.33.0
+msgid "Kind"
+msgstr "Вид"
+
+#: added in 2.33.0
+msgid "Kinds of addresses that bots crawl"
+msgstr "Видове адреси, които ботовете обхождат"
+
+#: added in 2.33.0
+msgid "Many different addresses (usually 1–2 requests each – a network of proxies) crawl combinations of parameters. These pages are not cached and load the server."
+msgstr "Много различни адреси (обикновено по 1–2 заявки всеки – мрежа от проксита) обхождат комбинации от параметри. Тези страници не са в кеша и натоварват сървъра."
+
+#: added in 2.33.0
+msgid "No analysis yet – press “Analyse the log now”."
+msgstr "Още няма анализ – натиснете „Анализирай лога сега“."
+
+#: added in 2.33.0
+msgid "No clear bot patterns in this period."
+msgstr "Няма ясни модели на ботове в този период."
+
+#: added in 2.33.0
+msgid "Path to the log"
+msgstr "Път до лога"
+
+#: added in 2.33.0
+msgid "Peak"
+msgstr "Пик"
+
+#: added in 2.33.0
+msgid "Period of the analysis"
+msgstr "Период на анализа"
+
+#: added in 2.33.0
+msgid "Price filter (?min_price= / ?max_price=)"
+msgstr "Филтър по цена (?min_price= / ?max_price=)"
+
+#: added in 2.33.0
+msgid "Reacts within seconds, but every request writes to the database. Only if the server log cannot be read."
+msgstr "Реагира за секунди, но всяка заявка пише в базата. Само ако логът на сървъра не може да се чете."
+
+#: added in 2.33.0
+msgid "Reads the access log of the server – every request, also the ones served from the cache – and finds what bots do: crawling filters and “add to cart” links, scripts, fake search engines, heavy addresses. Then it suggests up to 3 Cloudflare rules (the free plan allows 5)."
+msgstr "Чете access лога на сървъра – всяка заявка, включително отдадените от кеша – и намира какво правят ботовете: обхождане на филтри и линкове „добави в количката“, скриптове, фалшиви търсачки, прекалени адреси. После предлага до 3 правила за Cloudflare (безплатният план позволява 5)."
+
+#: added in 2.33.0
+msgid "Remove from Cloudflare"
+msgstr "Премахни от Cloudflare"
+
+#: added in 2.33.0
+msgid "Requests"
+msgstr "Заявки"
+
+#: added in 2.33.0
+msgid "Requests by hour (red – errors 500/503)"
+msgstr "Заявки по часове (червено – грешки 500/503)"
+
+#: added in 2.33.0
+msgid "Requests in the log"
+msgstr "Заявки в лога"
+
+#: added in 2.33.0
+msgid "Scripts, SEO and fake bots"
+msgstr "Програми, SEO и фалшиви ботове"
+
+#: added in 2.33.0
+msgid "Search (?s=)"
+msgstr "Търсене (?s=)"
+
+#: added in 2.33.0
+msgid "Server log"
+msgstr "Лог на сървъра"
+
+#: added in 2.33.0
+msgid "Shop view (?per_page= / ?shop_view= / ?product_count=)"
+msgstr "Изглед на магазина (?per_page= / ?shop_view= / ?product_count=)"
+
+#: added in 2.33.0
+msgid "Sorting (?orderby=)"
+msgstr "Подреждане (?orderby=)"
+
+#: added in 2.33.0
+msgid "Source: %1$s · period %2$s – %3$s · analysed %4$s"
+msgstr "Източник: %1$s · период %2$s – %3$s · анализиран %4$s"
+
+#: added in 2.33.0
+msgid "Stock filter (?stock_status=)"
+msgstr "Филтър по наличност (?stock_status=)"
+
+#: added in 2.33.0
+msgid "Suggest a rule from"
+msgstr "Предлагай правило от"
+
+#: added in 2.33.0
+msgid "Suggested Cloudflare rules"
+msgstr "Предложени правила за Cloudflare"
+
+#: added in 2.33.0
+msgid "Suggestions"
+msgstr "Предложения"
+
+#: added in 2.33.0
+msgid "The addresses from the menus (e.g. PROMO and NEW) are excluded."
+msgstr "Адресите от менютата (напр. ПРОМО и НОВО) са изключени."
+
+#: added in 2.33.0
+msgid "The file cannot be opened: %s"
+msgstr "Файлът не може да се отвори: %s"
+
+#: added in 2.33.0
+msgid "The file has no lines in the access log format."
+msgstr "Във файла няма редове във формата на access лог."
+
+#: added in 2.33.0
+msgid "The file was not uploaded."
+msgstr "Файлът не беше качен."
+
+#: added in 2.33.0
+msgid "The log was analysed."
+msgstr "Логът е анализиран."
+
+#: added in 2.33.0
+msgid "The log was not found – enter the path or upload the file in “Traffic analysis” above."
+msgstr "Логът не е намерен – въведете пътя или качете файла в „Анализ на трафика“ по-горе."
+
+#: added in 2.33.0
+msgid "The rule was added to Cloudflare."
+msgstr "Правилото е добавено в Cloudflare."
+
+#: added in 2.33.0
+msgid "The server log was not found or cannot be read. Upload the file by hand or enter the path in the settings."
+msgstr "Логът на сървъра не е намерен или не може да се чете. Качете файла ръчно или въведете пътя в настройките."
+
+#: added in 2.33.0
+msgid "The server log was not found – upload the file or enter its path below."
+msgstr "Логът на сървъра не е намерен – качете файла или въведете пътя по-долу."
+
+#: added in 2.33.0
+msgid "The suggestion is no longer in the latest analysis."
+msgstr "Предложението вече не е в последния анализ."
+
+#: added in 2.33.0
+msgid "The “Add to cart” button works through AJAX and does not use such a link."
+msgstr "Бутонът „Добави в количката“ работи през AJAX и не използва такъв линк."
+
+#: added in 2.33.0
+msgid "There is no Cloudflare token – copy the rule and paste it by hand."
+msgstr "Няма Cloudflare токен – копирайте правилото и го поставете ръчно."
+
+#: added in 2.33.0
+msgid "These are not customers’ browsers; the real Google, Bing and Facebook are not affected, and the shop does not use xmlrpc.php."
+msgstr "Това не са браузъри на клиенти; истинските Google, Bing и Facebook не се засягат, а магазинът не използва xmlrpc.php."
+
+#: added in 2.33.0
+msgid "They are linked to about %d%% of the 500/503 errors in the period."
+msgstr "Те са свързани с около %d%% от грешките 500/503 в периода."
+
+#: added in 2.33.0
+msgid "This pattern is no longer seen in the latest analysis – the rule probably works. You can keep it."
+msgstr "В последния анализ този модел вече не се вижда – вероятно правилото работи. Може да го оставите."
+
+#: added in 2.33.0
+msgid "Traffic analysis (server log)"
+msgstr "Анализ на трафика (лог на сървъра)"
+
+#: added in 2.33.0
+msgid "Update in Cloudflare (it changed)"
+msgstr "Обнови в Cloudflare (има промяна)"
+
+#: added in 2.33.0
+msgid "User-Agent / example"
+msgstr "User-Agent / пример"
+
+#: added in 2.33.0
+msgid "Without a token: copy the expression → Cloudflare → Security → WAF → Custom rules → Create rule → Edit expression → action “%s” → Deploy."
+msgstr "Без токен: копирайте израза → Cloudflare → Security → WAF → Custom rules → Create rule → Edit expression → действие „%s“ → Deploy."
+
+#: added in 2.33.0
+msgid "always allowed"
+msgstr "винаги разрешен"
+
+#: added in 2.33.0
+msgid "analysed %s ago"
+msgstr "анализиран преди %s"
+
+#: added in 2.33.0
+msgid "empty User-Agent"
+msgstr "празен User-Agent"
+
+#: added in 2.33.0
+msgid "high confidence"
+msgstr "висока увереност"
+
+#: added in 2.33.0
+msgid "in Cloudflare since %s"
+msgstr "в Cloudflare от %s"
+
+#: added in 2.33.0
+msgid "logged in to the dashboard"
+msgstr "вписан в таблото"
+
+#: added in 2.33.0
+msgid "logged-in user (%s)"
+msgstr "вписан потребител (%s)"
+
+#: added in 2.33.0
+msgid "medium confidence"
+msgstr "средна увереност"
+
+#: added in 2.33.0
+msgid "no analysis yet"
+msgstr "още няма анализ"
+
+#: added in 2.33.0
+msgid "or upload an access log (cPanel → Raw Access, .gz too):"
+msgstr "или качете access лог (cPanel → Raw Access, може и .gz):"
+
+#: added in 2.33.0
+msgid "page requests in the period"
+msgstr "заявки за страници в периода"
+
+#: added in 2.33.0
+msgid "requests of one kind"
+msgstr "заявки от един вид"
+
+#: added in 2.33.0
+msgid "scripts and SEO bots – %1$s requests (%2$s)"
+msgstr "програми и SEO ботове – %1$s заявки (%2$s)"
+
+#: added in 2.33.0
+msgid "the last"
+msgstr "последните"
+
+#: added in 2.33.0
+msgid "the server"
+msgstr "сървърът"
+
+#: added in 2.33.0
+msgid "uploaded file: %s"
+msgstr "качен файл: %s"
+
+#: added in 2.33.0
+msgid "verified bot"
+msgstr "проверен бот"
+
+#: added in 2.33.0
+msgid "with 1–2 requests"
+msgstr "с по 1–2 заявки"
+
+#: added in 2.33.0
+msgid "Bot protection counts from the server log"
+msgstr "Защитата от ботове брои от лога на сървъра"
+
+#: added in 2.33.0
+msgid "Traffic analysis in Settings → Bot protection: reads the server access log, finds what bots crawl (filters, “add to cart” links, scripts, fake search engines, heavy addresses) and suggests up to 3 Cloudflare rules, which can be added with one click."
+msgstr "Анализ на трафика в Настройки → Защита от ботове: чете access лога на сървъра, намира какво обхождат ботовете (филтри, линкове „добави в количката“, скриптове, фалшиви търсачки, прекалени адреси) и предлага до 3 правила за Cloudflare, които се добавят с едно кликване."
+
+#: added in 2.33.0
+msgid "The request limit now counts from the server log every 15 minutes by default – nothing is written to the database on a visitor request, so a bot attack can no longer overload the database through the counting."
+msgstr "Лимитът на заявките вече брои по подразбиране от лога на сървъра на всеки 15 минути – при заявка на посетител нищо не се записва в базата и атака на ботове вече не може да претовари базата чрез броенето."
+
+#: added in 2.33.0
+msgid "Links that combine “add to cart” with filter or sorting parameters (the pattern of the attack on 4 December) are refused at once, without any database write."
+msgstr "Линковете, които комбинират „добави в количката“ с филтри или подреждане (моделът на атаката на 4 декември), се отказват веднага, без никакъв запис в базата."
+
+#: added in 2.33.0
+msgid "The limit of add-to-cart attempts per IP now counts only shoppers who already have a cart, so one-off requests from proxy networks write nothing."
+msgstr "Лимитът на добавянията в количката от един IP вече брои само купувачи, които вече имат количка, така че еднократните заявки от мрежи проксита не записват нищо."

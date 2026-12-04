@@ -20,6 +20,10 @@ final class SI_CF {
 		add_action( 'admin_post_izic_save', array( __CLASS__, 'save' ) );
 		add_action( 'admin_post_izic_sync', array( __CLASS__, 'manual_sync' ) );
 		add_action( 'admin_post_izic_ip', array( __CLASS__, 'ip_action' ) );
+		add_action( 'admin_post_izic_analyze', array( __CLASS__, 'analyze_action' ) );
+		add_action( 'admin_post_izic_upload', array( __CLASS__, 'upload_action' ) );
+		add_action( 'admin_post_izic_apply', array( __CLASS__, 'apply_action' ) );
+		add_action( 'admin_post_izic_unapply', array( __CLASS__, 'unapply_action' ) );
 		add_action( 'update_option_' . SI_Settings::OPTION, array( __CLASS__, 'on_si_change' ), 10, 2 );
 		add_action( 'add_option_' . SI_Settings::OPTION, array( __CLASS__, 'on_si_add' ), 10, 2 );
 		add_action( 'izic_sync_event', array( __CLASS__, 'sync' ) );
@@ -60,6 +64,13 @@ final class SI_CF {
 			'reset_days'    => 30,
 			'allow_bots'    => 1,
 			'whitelist'     => '',
+			// Server log analysis
+			'count_source'    => 'log',   // log = from the access log in cron (no database write per request) | php = on every request
+			'analyze_enabled' => 1,
+			'analyze_hours'   => 24,
+			'min_pattern'     => 200,
+			'ip_threshold'    => 500,
+			'log_path'        => '',
 		) );
 	}
 
@@ -340,6 +351,147 @@ final class SI_CF {
 		self::sync();
 	}
 
+	/* ---------- Suggested rules (from the log analysis) in Cloudflare ---------- */
+
+	public static function applied() {
+		$a = get_option( 'izic_applied', array() );
+		return is_array( $a ) ? $a : array();
+	}
+
+	/** Creates or updates a rule by its ref. Returns true or WP_Error. */
+	public static function rule_upsert( $ref, $desc, $expr, $action, $enabled = true ) {
+		$o = self::settings();
+		if ( '' === $o['token'] || '' === $o['zone_id'] ) {
+			return new WP_Error( 'izic_off', __( 'There is no Cloudflare token – copy the rule and paste it by hand.', 'store-insights' ) );
+		}
+		$zone = rawurlencode( $o['zone_id'] );
+		$rule = array(
+			'ref'         => $ref,
+			'description' => $desc,
+			'expression'  => $expr,
+			'action'      => in_array( $action, array( 'block', 'managed_challenge', 'js_challenge' ), true ) ? $action : 'managed_challenge',
+			'enabled'     => (bool) $enabled,
+		);
+		$entry = self::api( 'GET', '/zones/' . $zone . '/rulesets/phases/' . self::PHASE . '/entrypoint' );
+		if ( is_wp_error( $entry ) && 'izic_404' === $entry->get_error_code() ) {
+			$res = self::api( 'PUT', '/zones/' . $zone . '/rulesets/phases/' . self::PHASE . '/entrypoint', array( 'rules' => array( $rule ) ) );
+			return is_wp_error( $res ) ? $res : true;
+		}
+		if ( is_wp_error( $entry ) ) {
+			return $entry;
+		}
+		$rs = rawurlencode( $entry['id'] );
+		foreach ( (array) ( isset( $entry['rules'] ) ? $entry['rules'] : array() ) as $r ) {
+			if ( isset( $r['ref'] ) && $ref === $r['ref'] ) {
+				$res = self::api( 'PATCH', '/zones/' . $zone . '/rulesets/' . $rs . '/rules/' . rawurlencode( $r['id'] ), $rule );
+				return is_wp_error( $res ) ? $res : true;
+			}
+		}
+		$res = self::api( 'POST', '/zones/' . $zone . '/rulesets/' . $rs . '/rules', $rule );
+		return is_wp_error( $res ) ? $res : true;
+	}
+
+	public static function rule_delete( $ref ) {
+		$o = self::settings();
+		if ( '' === $o['token'] || '' === $o['zone_id'] ) {
+			return true;
+		}
+		$zone  = rawurlencode( $o['zone_id'] );
+		$entry = self::api( 'GET', '/zones/' . $zone . '/rulesets/phases/' . self::PHASE . '/entrypoint' );
+		if ( is_wp_error( $entry ) ) {
+			return 'izic_404' === $entry->get_error_code() ? true : $entry;
+		}
+		foreach ( (array) ( isset( $entry['rules'] ) ? $entry['rules'] : array() ) as $r ) {
+			if ( isset( $r['ref'] ) && $ref === $r['ref'] ) {
+				$res = self::api( 'DELETE', '/zones/' . $zone . '/rulesets/' . rawurlencode( $entry['id'] ) . '/rules/' . rawurlencode( $r['id'] ) );
+				return is_wp_error( $res ) ? $res : true;
+			}
+		}
+		return true;
+	}
+
+	private static function find_suggestion( $key ) {
+		$rep = SI_Analyzer::report();
+		foreach ( (array) ( $rep ? $rep['suggestions'] : array() ) as $s ) {
+			if ( $s['key'] === $key ) {
+				return $s;
+			}
+		}
+		return null;
+	}
+
+	private static function fail( $msg ) {
+		self::put( array( 'last_error' => $msg ) );
+		wp_safe_redirect( self::page_url( array( 'izic' => 'err' ) ) );
+		exit;
+	}
+
+	public static function apply_action() {
+		self::check( 'izic_apply' );
+		$key = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
+		$s   = self::find_suggestion( $key );
+		if ( ! $s ) {
+			self::fail( __( 'The suggestion is no longer in the latest analysis.', 'store-insights' ) );
+		}
+		$res = self::rule_upsert( 'izic_' . $key, 'IZOT – ' . $s['title'] . ' (suggested by the log analysis)', $s['expr'], $s['action'] );
+		if ( is_wp_error( $res ) ) {
+			self::fail( 'Cloudflare: ' . $res->get_error_message() );
+		}
+		$a         = self::applied();
+		$a[ $key ] = array( 'title' => $s['title'], 'expr' => $s['expr'], 'action' => $s['action'], 'at' => time() );
+		update_option( 'izic_applied', $a, false );
+		wp_safe_redirect( self::page_url( array( 'izic' => 'applied' ) ) );
+		exit;
+	}
+
+	public static function unapply_action() {
+		self::check( 'izic_apply' );
+		$key = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
+		$res = self::rule_delete( 'izic_' . $key );
+		if ( is_wp_error( $res ) ) {
+			self::fail( 'Cloudflare: ' . $res->get_error_message() );
+		}
+		$a = self::applied();
+		unset( $a[ $key ] );
+		update_option( 'izic_applied', $a, false );
+		wp_safe_redirect( self::page_url( array( 'izic' => 'done' ) ) );
+		exit;
+	}
+
+	public static function analyze_action() {
+		self::check( 'izic_analyze' );
+		$res = SI_Analyzer::run_from_server();
+		if ( is_wp_error( $res ) ) {
+			self::fail( $res->get_error_message() );
+		}
+		wp_safe_redirect( self::page_url( array( 'izic' => 'analyzed' ) ) );
+		exit;
+	}
+
+	public static function upload_action() {
+		self::check( 'izic_upload' );
+		$f = isset( $_FILES['izic_log'] ) ? $_FILES['izic_log'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( ! $f || ! empty( $f['error'] ) || empty( $f['tmp_name'] ) || ! is_uploaded_file( $f['tmp_name'] ) ) {
+			self::fail( __( 'The file was not uploaded.', 'store-insights' ) );
+		}
+		$name = sanitize_file_name( (string) $f['name'] );
+		$path = $f['tmp_name'];
+		if ( '.gz' === strtolower( substr( $name, -3 ) ) ) {
+			$gz = $path . '.gz';
+			@rename( $path, $gz ); // phpcs:ignore
+			$path = $gz;
+		}
+		/* translators: %s: file name */
+		$rep = SI_Analyzer::analyze_file( $path, (int) self::settings()['analyze_hours'], 104857600, sprintf( __( 'uploaded file: %s', 'store-insights' ), $name ) );
+		@unlink( $path ); // phpcs:ignore
+		if ( is_wp_error( $rep ) ) {
+			self::fail( $rep->get_error_message() );
+		}
+		update_option( SI_Analyzer::REPORT_OPT, $rep, false );
+		wp_safe_redirect( self::page_url( array( 'izic' => 'analyzed' ) ) );
+		exit;
+	}
+
 	/* ---------- Admin actions ---------- */
 
 	private static function int_field( $key, $min, $max, $default ) {
@@ -371,7 +523,16 @@ final class SI_CF {
 			'long_hours'    => self::int_field( 'izic_long_hours', 1, 24, 24 ),
 			'reset_days'    => self::int_field( 'izic_reset_days', 1, 365, 30 ),
 			'whitelist'     => isset( $_POST['izic_whitelist'] ) ? sanitize_textarea_field( wp_unslash( $_POST['izic_whitelist'] ) ) : '',
+			'count_source'    => ( isset( $_POST['izic_count_source'] ) && 'php' === $_POST['izic_count_source'] ) ? 'php' : 'log',
+			'analyze_enabled' => empty( $_POST['izic_analyze_enabled'] ) ? 0 : 1,
+			'analyze_hours'   => self::int_field( 'izic_analyze_hours', 1, 168, 24 ),
+			'min_pattern'     => self::int_field( 'izic_min_pattern', 20, 100000, 200 ),
+			'ip_threshold'    => self::int_field( 'izic_ip_threshold', 50, 1000000, 500 ),
+			'log_path'        => isset( $_POST['izic_log_path'] ) ? sanitize_text_field( wp_unslash( $_POST['izic_log_path'] ) ) : '',
 		);
+		if ( '' !== $changes['log_path'] && ( '/' !== $changes['log_path'][0] || false !== strpos( $changes['log_path'], '..' ) ) ) {
+			$changes['log_path'] = ''; // only an absolute path, no ".."
+		}
 		$parts = array();
 		foreach ( preg_split( '/[\s,;]+/', $ladder ) as $p ) {
 			if ( SI_Limiter::parse_duration( $p ) > 0 ) {

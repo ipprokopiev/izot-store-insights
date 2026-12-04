@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.32.0\n"
+"Project-Id-Version: IZOT Insights 2.33.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -7333,4 +7333,408 @@ msgstr ""
 
 #: added in 2.32.0
 msgid "Not checked yet – press “Check now”."
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$02d:00 – %2$s requests, %3$s errors"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$d addresses with more than %2$d page requests (yours are excluded)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$d requests in %2$d h (from the log)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$d requests in %2$d min. (from the log)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$s login attempts from %2$s addresses (a check only for logins from abroad)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%1$s – %2$s requests from %3$s addresses (%4$d%% with 1–2 requests each)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%d addresses call themselves Google/Facebook, but are not from their networks"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%s for pages"
+msgstr ""
+
+#: added in 2.33.0
+msgid "%s requests to xmlrpc.php"
+msgstr ""
+
+#: added in 2.33.0
+msgid "(empty = find it automatically)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "(empty)"
+msgstr ""
+
+#: added in 2.33.0
+msgid ", %1$s errors 500/503 (%2$d%%)"
+msgstr ""
+
+#: added in 2.33.0
+msgid ", peak %02d:00"
+msgstr ""
+
+#: added in 2.33.0
+msgid "A check, not a block – a person passes with one click. Logins from your own country are not affected."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Add to Cloudflare"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Add to cart from a link (?add-to-cart=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Addresses"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Analyse the file"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Analyse the log automatically every 15 minutes"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Analyse the log now"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Busiest addresses in the log"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Count from the server log (recommended)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Count on every request (in the database)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Crawling of filters and “add to cart”"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Different addresses"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Errors 500/503"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Errors 5xx"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Every 15 minutes the access log is read and the limits are checked from it. Nothing is written to the database on a visitor request – safe during an attack."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Filters (?filter_…)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Filters, sorting and views that people click go through AJAX and are not affected; only a directly opened link gets one short check."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Found:"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Heavy address"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Heavy addresses and login attempts"
+msgstr ""
+
+#: added in 2.33.0
+msgid "JS check"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Kind"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Kinds of addresses that bots crawl"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Many different addresses (usually 1–2 requests each – a network of proxies) crawl combinations of parameters. These pages are not cached and load the server."
+msgstr ""
+
+#: added in 2.33.0
+msgid "No analysis yet – press “Analyse the log now”."
+msgstr ""
+
+#: added in 2.33.0
+msgid "No clear bot patterns in this period."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Path to the log"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Peak"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Period of the analysis"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Price filter (?min_price= / ?max_price=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Reacts within seconds, but every request writes to the database. Only if the server log cannot be read."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Reads the access log of the server – every request, also the ones served from the cache – and finds what bots do: crawling filters and “add to cart” links, scripts, fake search engines, heavy addresses. Then it suggests up to 3 Cloudflare rules (the free plan allows 5)."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Remove from Cloudflare"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Requests"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Requests by hour (red – errors 500/503)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Requests in the log"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Scripts, SEO and fake bots"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Search (?s=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Server log"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Shop view (?per_page= / ?shop_view= / ?product_count=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Sorting (?orderby=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Source: %1$s · period %2$s – %3$s · analysed %4$s"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Stock filter (?stock_status=)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Suggest a rule from"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Suggested Cloudflare rules"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Suggestions"
+msgstr ""
+
+#: added in 2.33.0
+msgid "The addresses from the menus (e.g. PROMO and NEW) are excluded."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The file cannot be opened: %s"
+msgstr ""
+
+#: added in 2.33.0
+msgid "The file has no lines in the access log format."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The file was not uploaded."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The log was analysed."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The log was not found – enter the path or upload the file in “Traffic analysis” above."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The rule was added to Cloudflare."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The server log was not found or cannot be read. Upload the file by hand or enter the path in the settings."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The server log was not found – upload the file or enter its path below."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The suggestion is no longer in the latest analysis."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The “Add to cart” button works through AJAX and does not use such a link."
+msgstr ""
+
+#: added in 2.33.0
+msgid "There is no Cloudflare token – copy the rule and paste it by hand."
+msgstr ""
+
+#: added in 2.33.0
+msgid "These are not customers’ browsers; the real Google, Bing and Facebook are not affected, and the shop does not use xmlrpc.php."
+msgstr ""
+
+#: added in 2.33.0
+msgid "They are linked to about %d%% of the 500/503 errors in the period."
+msgstr ""
+
+#: added in 2.33.0
+msgid "This pattern is no longer seen in the latest analysis – the rule probably works. You can keep it."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Traffic analysis (server log)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Update in Cloudflare (it changed)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "User-Agent / example"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Without a token: copy the expression → Cloudflare → Security → WAF → Custom rules → Create rule → Edit expression → action “%s” → Deploy."
+msgstr ""
+
+#: added in 2.33.0
+msgid "always allowed"
+msgstr ""
+
+#: added in 2.33.0
+msgid "analysed %s ago"
+msgstr ""
+
+#: added in 2.33.0
+msgid "empty User-Agent"
+msgstr ""
+
+#: added in 2.33.0
+msgid "high confidence"
+msgstr ""
+
+#: added in 2.33.0
+msgid "in Cloudflare since %s"
+msgstr ""
+
+#: added in 2.33.0
+msgid "logged in to the dashboard"
+msgstr ""
+
+#: added in 2.33.0
+msgid "logged-in user (%s)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "medium confidence"
+msgstr ""
+
+#: added in 2.33.0
+msgid "no analysis yet"
+msgstr ""
+
+#: added in 2.33.0
+msgid "or upload an access log (cPanel → Raw Access, .gz too):"
+msgstr ""
+
+#: added in 2.33.0
+msgid "page requests in the period"
+msgstr ""
+
+#: added in 2.33.0
+msgid "requests of one kind"
+msgstr ""
+
+#: added in 2.33.0
+msgid "scripts and SEO bots – %1$s requests (%2$s)"
+msgstr ""
+
+#: added in 2.33.0
+msgid "the last"
+msgstr ""
+
+#: added in 2.33.0
+msgid "the server"
+msgstr ""
+
+#: added in 2.33.0
+msgid "uploaded file: %s"
+msgstr ""
+
+#: added in 2.33.0
+msgid "verified bot"
+msgstr ""
+
+#: added in 2.33.0
+msgid "with 1–2 requests"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Bot protection counts from the server log"
+msgstr ""
+
+#: added in 2.33.0
+msgid "Traffic analysis in Settings → Bot protection: reads the server access log, finds what bots crawl (filters, “add to cart” links, scripts, fake search engines, heavy addresses) and suggests up to 3 Cloudflare rules, which can be added with one click."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The request limit now counts from the server log every 15 minutes by default – nothing is written to the database on a visitor request, so a bot attack can no longer overload the database through the counting."
+msgstr ""
+
+#: added in 2.33.0
+msgid "Links that combine “add to cart” with filter or sorting parameters (the pattern of the attack on 4 December) are refused at once, without any database write."
+msgstr ""
+
+#: added in 2.33.0
+msgid "The limit of add-to-cart attempts per IP now counts only shoppers who already have a cart, so one-off requests from proxy networks write nothing."
 msgstr ""
