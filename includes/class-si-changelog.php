@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.35.0' => array(
+				'title' => __( 'Product transfer in Insights', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'New “Transfer” tab: export products with variations, attributes, images and IZOT Склад data to a file and import them on the same or another shop, with a check before anything is saved. It replaces the separate plugin “IZOT Product Transfer” – deactivate and delete it.', 'store-insights' ) ),
+					array( 'improved', __( 'New look of the transfer: cards with icons, a drop zone for the import file, options as choice cards, clear counters in the check and an import bar that stays visible while you scroll.', 'store-insights' ) ),
+				),
+			),
 			'2.34.1' => array(
 				'title' => __( 'New name: Checkout offer', 'store-insights' ),
 				'items' => array(

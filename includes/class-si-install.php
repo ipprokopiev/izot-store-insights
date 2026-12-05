@@ -31,6 +31,9 @@ class SI_Install {
 		wp_clear_scheduled_hook( 'si_cron' );
 		wp_clear_scheduled_hook( 'izic_cron' );
 		wp_clear_scheduled_hook( 'izic_sync_event' );
+		if ( defined( 'SI_TRANSFER' ) && SI_TRANSFER && class_exists( 'IZOT_PT_Admin' ) ) {
+			IZOT_PT_Admin::cleanup( true ); // uploaded files that were previewed but never imported
+		}
 	}
 
 	public static function maybe_upgrade() {

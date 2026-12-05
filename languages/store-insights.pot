@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.34.1\n"
+"Project-Id-Version: IZOT Insights 2.35.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -7965,4 +7965,36 @@ msgstr ""
 
 #: added in 2.34.1
 msgid "“Filament offer” in Settings is now called “Checkout offer”."
+msgstr ""
+
+#: added in 2.35.0
+msgid "Transfer"
+msgstr ""
+
+#: added in 2.35.0
+msgid "Product transfer in Insights"
+msgstr ""
+
+#: added in 2.35.0
+msgid "New “Transfer” tab: export products with variations, attributes, images and IZOT Склад data to a file and import them on the same or another shop, with a check before anything is saved. It replaces the separate plugin “IZOT Product Transfer” – deactivate and delete it."
+msgstr ""
+
+#: added in 2.35.0
+msgid "New look of the transfer: cards with icons, a drop zone for the import file, options as choice cards, clear counters in the check and an import bar that stays visible while you scroll."
+msgstr ""
+
+#: added in 2.35.0
+msgid "IZOT Insights now includes the product transfer (the “Transfer” tab). Deactivate and delete the separate plugin “IZOT Product Transfer”."
+msgstr ""
+
+#: added in 2.35.0
+msgid "The separate plugin “IZOT Product Transfer” is still active – it works on its own page. Deactivate and delete it to use the transfer here."
+msgstr ""
+
+#: added in 2.35.0
+msgid "Drop the .json file here"
+msgstr ""
+
+#: added in 2.35.0
+msgid "or click to choose it"
 msgstr ""

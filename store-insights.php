@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              2.34.1
+ * Version:              2.35.0
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '2.34.1' );
+define( 'SI_VERSION', '2.35.0' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -34,6 +34,20 @@ require_once SI_DIR . 'includes/class-si-limiter.php';
 require_once SI_DIR . 'includes/class-si-cf.php';
 require_once SI_DIR . 'includes/class-si-analyzer.php';
 require_once SI_DIR . 'includes/class-si-upsell.php';
+
+// Product transfer (from the separate plugin “IZOT Product Transfer” 1.6.0). While that plugin is still active,
+// it keeps working on its own and Insights does not load a second copy (same class names).
+define( 'SI_TRANSFER', ! class_exists( 'IZOT_PT_Admin' ) );
+if ( SI_TRANSFER ) {
+	if ( ! defined( 'IZOT_PT_VERSION' ) ) {
+		define( 'IZOT_PT_VERSION', '1.6.0' ); // the file format version written into exported files
+	}
+	require_once SI_DIR . 'includes/transfer/class-izot-pt-exporter.php';
+	require_once SI_DIR . 'includes/transfer/class-izot-pt-importer.php';
+	require_once SI_DIR . 'includes/transfer/class-izot-pt-attributes.php';
+	require_once SI_DIR . 'includes/transfer/class-izot-pt-values.php';
+	require_once SI_DIR . 'includes/transfer/class-izot-pt-admin.php';
+}
 require_once SI_DIR . 'includes/class-si-seo.php';
 require_once SI_DIR . 'includes/class-si-changelog.php';
 require_once SI_DIR . 'includes/class-si-sales.php';
@@ -106,6 +120,9 @@ if ( ! function_exists( 'izot_insights_days_left' ) ) {
 // Преводи: languages/store-insights-{език}.mo (напр. en_US). Без превод интерфейсът е на български.
 add_action( 'init', function () {
 	load_plugin_textdomain( 'store-insights', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	if ( SI_TRANSFER ) {
+		load_plugin_textdomain( 'izot-product-transfer', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
 }, 1 );
 
 add_action( 'plugins_loaded', function () {
@@ -161,5 +178,14 @@ add_action( 'plugins_loaded', function () {
 
 	if ( is_admin() ) {
 		SI_Admin::init();
+		if ( SI_TRANSFER ) {
+			IZOT_PT_Admin::init();
+		} else {
+			add_action( 'admin_notices', function () {
+				if ( current_user_can( 'activate_plugins' ) ) {
+					echo '<div class="notice notice-warning"><p>' . esc_html__( 'IZOT Insights now includes the product transfer (the “Transfer” tab). Deactivate and delete the separate plugin “IZOT Product Transfer”.', 'store-insights' ) . '</p></div>';
+				}
+			} );
+		}
 	}
 } );

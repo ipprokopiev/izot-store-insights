@@ -1,0 +1,676 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: IZOT Product Transfer 1.6.0\n"
+"POT-Creation-Date: 2026-11-14 22:01+0000\n"
+"Language: bg_BG\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: izot-product-transfer\n"
+
+#: class-izot-pt-admin.php:36 class-izot-pt-admin.php:36
+#: class-izot-pt-admin.php:159
+msgid "Product transfer"
+msgstr "Пренос на продукти"
+
+#: class-izot-pt-admin.php:56 class-izot-pt-admin.php:177
+msgid "Export"
+msgstr "Експорт"
+
+#: class-izot-pt-admin.php:63
+msgid "Export to a file (IZOT)"
+msgstr "Експорт във файл (IZOT)"
+
+#: class-izot-pt-admin.php:77
+msgid "IZOT – product transfer"
+msgstr "IZOT – пренос на продукт"
+
+#: class-izot-pt-admin.php:83
+msgid "Save the product first, then you can export it."
+msgstr "Първо запазете продукта, после можете да го експортирате."
+
+#: class-izot-pt-admin.php:86
+msgid ""
+"A file with the whole product – variations, attributes, images and all IZOT "
+"Склад data. Import it on this or another shop."
+msgstr ""
+"Файл с целия продукт – вариации, атрибути, снимки и всички данни от IZOT "
+"Склад. Импортирайте го в този или в друг магазин."
+
+#: class-izot-pt-admin.php:87
+msgid "Download the product"
+msgstr "Изтегли продукта"
+
+#: class-izot-pt-admin.php:88
+msgid "Download with the images inside the file"
+msgstr "Изтегли със снимките във файла"
+
+#: class-izot-pt-admin.php:89
+msgid "Import a product…"
+msgstr "Импорт на продукт…"
+
+#: class-izot-pt-admin.php:96 class-izot-pt-admin.php:123
+msgid "You do not have permission."
+msgstr "Нямате права."
+
+#: class-izot-pt-admin.php:160
+msgid ""
+"Move a product with everything – variations, attributes, images and IZOT "
+"Склад data – to another shop, or use it as a template on this one."
+msgstr ""
+"Пренесете продукт с всичко – вариации, атрибути, снимки и данните от IZOT "
+"Склад – в друг магазин или го използвайте като шаблон в този."
+
+#: class-izot-pt-admin.php:163
+msgid "Choose a file to import."
+msgstr "Изберете файл за импорт."
+
+#: class-izot-pt-admin.php:164
+msgid ""
+"The file is too large (over 64 MB). Export without embedded images or fewer "
+"products at a time."
+msgstr ""
+"Файлът е твърде голям (над 64 MB). Експортирайте без вградени снимки или по-"
+"малко продукти наведнъж."
+
+#: class-izot-pt-admin.php:165
+msgid "Choose at least one product to export."
+msgstr "Изберете поне един продукт за експорт."
+
+#: class-izot-pt-admin.php:180
+msgid "Products"
+msgstr "Продукти"
+
+#: class-izot-pt-admin.php:181
+msgid "Search by name or SKU…"
+msgstr "Търсете по име или SKU…"
+
+#: class-izot-pt-admin.php:182
+msgid "Put the images inside the file"
+msgstr "Сложи снимките във файла"
+
+#: class-izot-pt-admin.php:182
+msgid ""
+"Needed when the other shop cannot reach this site (e.g. a local or protected"
+" site). The file becomes larger."
+msgstr ""
+"Нужно е, когато другият магазин няма достъп до този сайт (напр. локален или "
+"защитен сайт). Файлът става по-голям."
+
+#: class-izot-pt-admin.php:183
+msgid "Download the file"
+msgstr "Изтегли файла"
+
+#: class-izot-pt-admin.php:184
+msgid ""
+"You can also export from the product list – the “Export” link under each "
+"product, or select several and choose “Export to a file (IZOT)”."
+msgstr ""
+"Можете да експортирате и от списъка с продукти – линкът „Експорт“ под всеки "
+"продукт, или изберете няколко и „Експорт във файл (IZOT)“."
+
+#: class-izot-pt-admin.php:188 class-izot-pt-admin.php:199
+msgid "Import"
+msgstr "Импорт"
+
+#: class-izot-pt-admin.php:191
+msgid "File"
+msgstr "Файл"
+
+#: class-izot-pt-admin.php:192
+msgid "If a product with the same SKU exists"
+msgstr "Ако вече има продукт със същия SKU"
+
+#: class-izot-pt-admin.php:193
+msgid "Create a new product"
+msgstr "Създай нов продукт"
+
+#: class-izot-pt-admin.php:193
+msgid "the existing one stays untouched; the copy gets no SKU and no barcode"
+msgstr "съществуващият остава непроменен; копието е без SKU и без баркод"
+
+#: class-izot-pt-admin.php:194
+msgid "Update the existing product"
+msgstr "Обнови съществуващия продукт"
+
+#: class-izot-pt-admin.php:194
+msgid "its data is replaced with the data from the file"
+msgstr "данните му се заменят с тези от файла"
+
+#: class-izot-pt-admin.php:195
+msgid "Status"
+msgstr "Статус"
+
+#: class-izot-pt-admin.php:196
+msgid "As a draft – you check it and publish it yourself"
+msgstr "Като чернова – проверявате и публикувате сами"
+
+#: class-izot-pt-admin.php:197
+msgid "With the status from the file"
+msgstr "Със статуса от файла"
+
+#: class-izot-pt-admin.php:198
+msgid "Take the stock quantities from the file"
+msgstr "Вземи наличностите от файла"
+
+#: class-izot-pt-admin.php:198
+msgid ""
+"Untick when you use the product as a template – it then starts out of stock."
+msgstr ""
+"Махнете отметката, когато използвате продукта като шаблон – тогава започва "
+"без наличност."
+
+#: class-izot-pt-admin.php:200
+msgid ""
+"Missing categories, tags, attributes and attribute values are created "
+"automatically. Linked products (upsells, cross-sells) are matched by SKU."
+msgstr ""
+"Липсващите категории, етикети, атрибути и стойности на атрибути се създават "
+"автоматично. Свързаните продукти (предлагани и допълващи) се намират по SKU."
+
+#: class-izot-pt-admin.php:218
+#, php-format
+msgid "%d product imported."
+msgid_plural "%d products imported."
+msgstr[0] "Импортиран е %d продукт."
+msgstr[1] "Импортирани са %d продукта."
+
+#: class-izot-pt-admin.php:221
+msgid "updated"
+msgstr "обновен"
+
+#: class-izot-pt-admin.php:221
+msgid "created"
+msgstr "създаден"
+
+#: class-izot-pt-admin.php:232
+msgid "Please check:"
+msgstr "Моля, проверете:"
+
+#: class-izot-pt-importer.php:30
+msgid "This is not an IZOT product file."
+msgstr "Това не е файл с продукти от IZOT."
+
+#: class-izot-pt-importer.php:33
+msgid ""
+"The file was made by a newer version of IZOT Product Transfer. Update the "
+"plugin and try again."
+msgstr ""
+"Файлът е направен от по-нова версия на IZOT Product Transfer. Обновете "
+"плъгина и опитайте отново."
+
+#: class-izot-pt-importer.php:46
+#, php-format
+msgid "“%1$s” was not imported: %2$s"
+msgstr "„%1$s“ не е импортиран: %2$s"
+
+#: class-izot-pt-importer.php:78
+#, php-format
+msgid ""
+"SKU “%s” is already used by another product – the copy was created without a"
+" SKU."
+msgstr ""
+"SKU „%s“ вече се използва от друг продукт – копието е създадено без SKU."
+
+#: class-izot-pt-importer.php:150
+#, php-format
+msgid "The taxonomy “%s” does not exist on this site – skipped."
+msgstr "Таксономията „%s“ не съществува в този сайт – пропусната е."
+
+#: class-izot-pt-importer.php:169
+msgid "SKU"
+msgstr "SKU"
+
+#: class-izot-pt-importer.php:175
+#, php-format
+msgid ""
+"The barcode (GTIN) %s is already used by another product – it was not set on"
+" the copy."
+msgstr ""
+"Баркодът (GTIN) %s вече се използва от друг продукт – не е зададен на "
+"копието."
+
+#: class-izot-pt-importer.php:214
+#, php-format
+msgid "%1$s was not set: %2$s"
+msgstr "%1$s не е зададен: %2$s"
+
+#: class-izot-pt-importer.php:252
+#, php-format
+msgid ""
+"Variation SKU “%s” is already used – the variation was created without a "
+"SKU."
+msgstr ""
+"SKU на вариация „%s“ вече се използва – вариацията е създадена без SKU."
+
+#: class-izot-pt-importer.php:350
+#, php-format
+msgid "Created the attribute “%s”."
+msgstr "Създаден е атрибутът „%s“."
+
+#: class-izot-pt-importer.php:416
+#, php-format
+msgid ""
+"Image “%s” could not be downloaded from the other shop. Export again with "
+"“Put the images inside the file”."
+msgstr ""
+"Снимката „%s“ не можа да се изтегли от другия магазин. Експортирайте отново "
+"с „Сложи снимките във файла“."
+
+#: class-izot-pt-importer.php:424
+#, php-format
+msgid "Image “%1$s” could not be loaded: %2$s"
+msgstr "Снимката „%1$s“ не можа да се зареди: %2$s"
+
+#: class-izot-pt-importer.php:456
+#, php-format
+msgid ""
+"“%1$s”: the linked product with SKU %2$s is not in this shop – export it "
+"too, or link it later."
+msgstr ""
+"„%1$s“: свързаният продукт със SKU %2$s го няма в този магазин – "
+"експортирайте и него или го свържете по-късно."
+
+#, php-format
+msgid "%1$d will be downloaded from %2$s"
+msgid_plural "%1$d will be downloaded from %2$s"
+msgstr[0] "%1$d ще бъде изтеглена от %2$s"
+msgstr[1] "%1$d ще бъдат изтеглени от %2$s"
+
+#, php-format
+msgid "%d already in this shop – reused"
+msgid_plural "%d already in this shop – reused"
+msgstr[0] "%d вече е в този магазин – използва се наново"
+msgstr[1] "%d вече са в този магазин – използват се наново"
+
+#, php-format
+msgid "%d inside the file – will be added to the media library"
+msgid_plural "%d inside the file – will be added to the media library"
+msgstr[0] "%d е във файла – ще бъде добавена в медийната библиотека"
+msgstr[1] "%d са във файла – ще бъдат добавени в медийната библиотека"
+
+#, php-format
+msgid "%d variation"
+msgid_plural "%d variations"
+msgstr[0] "%d вариация"
+msgstr[1] "%d вариации"
+
+#, php-format
+msgid ""
+"%1$d variation SKU is already used – that variation will have no SKU: %2$s"
+msgid_plural ""
+"%1$d variation SKUs are already used – those variations will have no SKU: "
+"%2$s"
+msgstr[0] ""
+"%1$d SKU на вариация вече е зает – вариацията ще бъде без SKU: %2$s"
+msgstr[1] ""
+"%1$d SKU на вариации вече са заети – тези вариации ще бъдат без SKU: %2$s"
+
+#, php-format
+msgid "%d variation here is not in the file – it stays as it is."
+msgid_plural "%d variations here are not in the file – they stay as they are."
+msgstr[0] "%d вариация тук я няма във файла – остава непроменена."
+msgstr[1] "%d вариации тук ги няма във файла – остават непроменени."
+
+msgid "Attribute values"
+msgstr "Стойности на атрибути"
+
+msgid "Attributes"
+msgstr "Атрибути"
+
+msgid "Cancel"
+msgstr "Отказ"
+
+msgid "Check before importing"
+msgstr "Проверка преди импорта"
+
+msgid "Continue"
+msgstr "Продължи"
+
+#, php-format
+msgid "File: %s"
+msgstr "Файл: %s"
+
+msgid ""
+"If the other shop is not reachable from here, export again with “Put the "
+"images inside the file”."
+msgstr ""
+"Ако другият магазин не е достъпен оттук, експортирайте отново с „Снимките "
+"вътре във файла“."
+
+msgid "Images"
+msgstr "Снимки"
+
+#, php-format
+msgid ""
+"Linked products not in this shop or in the file (they will be skipped): %s"
+msgstr ""
+"Свързани продукти, които ги няма нито в този магазин, нито във файла (ще "
+"бъдат пропуснати): %s"
+
+msgid "New"
+msgstr "Нов"
+
+msgid ""
+"Next you see what will be created or changed – nothing is saved until you "
+"confirm."
+msgstr ""
+"След това ще видите какво ще бъде създадено или променено – нищо не се "
+"записва, докато не потвърдите."
+
+msgid "No images."
+msgstr "Няма снимки."
+
+#, php-format
+msgid "Not on this site, will be skipped: %s"
+msgstr "Липсват в този сайт и ще бъдат пропуснати: %s"
+
+msgid "Notes"
+msgstr "Бележки"
+
+msgid "Nothing – all categories, tags and attributes already exist."
+msgstr "Нищо – всички категории, етикети и атрибути вече съществуват."
+
+msgid "Product"
+msgstr "Продукт"
+
+msgid "Result"
+msgstr "Резултат"
+
+#, php-format
+msgid "SKU “%s” appears more than once in the file."
+msgstr "SKU „%s“ се среща повече от веднъж във файла."
+
+msgid "Shipping classes"
+msgstr "Класове на доставка"
+
+msgid "Show again with these options"
+msgstr "Покажи отново с тези настройки"
+
+#, php-format
+msgid "The barcode (GTIN) %s is already used – it will not be set."
+msgstr "Баркодът (GTIN) %s вече е зает – няма да бъде зададен."
+
+#, php-format
+msgid "The product here is “%1$s”, in the file it is “%2$s”."
+msgstr "Продуктът тук е „%1$s“, а във файла е „%2$s“."
+
+msgid "The uploaded file is no longer available. Choose it again."
+msgstr "Каченият файл вече не е наличен. Изберете го отново."
+
+msgid "Update"
+msgstr "Обновяване"
+
+#, php-format
+msgid "Variations: %1$d updated, %2$d new"
+msgstr "Вариации: %1$d обновени, %2$d нови"
+
+msgid "Will be created in this shop"
+msgstr "Ще бъде създадено в този магазин"
+
+msgid "another product in the file"
+msgstr "друг продукт във файла"
+
+#, php-format
+msgid "from %s"
+msgstr "от %s"
+
+msgid "from this shop"
+msgstr "от този магазин"
+
+msgid "new"
+msgstr "нови"
+
+msgid "to check"
+msgstr "за проверка"
+
+msgid "to update"
+msgstr "за обновяване"
+
+msgid "without SKU – it is taken by"
+msgstr "без SKU – зает е от"
+
+msgid "Barcode (GTIN)"
+msgstr "Баркод (GTIN)"
+
+#, php-format
+msgid "Price, %s"
+msgstr "Цена, %s"
+
+#, php-format
+msgid "Sale price, %s"
+msgstr "Промо цена, %s"
+
+msgid "Stock"
+msgstr "Наличност"
+
+#, php-format
+msgid "Weight, %s"
+msgstr "Тегло, %s"
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "Sale price"
+msgstr "Промо цена"
+
+msgid "Weight"
+msgstr "Тегло"
+
+#, php-format
+msgid "until %s"
+msgstr "до %s"
+
+msgid "from the product"
+msgstr "от продукта"
+
+msgid "any"
+msgstr "всеки"
+
+msgid "1 changed field"
+msgstr "1 променено поле"
+
+#, php-format
+msgid "%d changed fields"
+msgstr "%d променени полета"
+
+msgid ""
+"You can change the values here before importing – only the import is "
+"affected, the file stays as it was. After a change of SKU or barcode, press "
+"“Show again with these options” to check them."
+msgstr ""
+"Можете да промените стойностите тук преди импорта – промените важат само за "
+"импорта, файлът остава какъвто е. След промяна на SKU или баркод натиснете "
+"„Покажи отново с тези настройки“, за да ги проверите."
+
+msgid ""
+"The stock quantities are not taken from the file (the option below is off) –"
+" the products start out of stock."
+msgstr ""
+"Наличностите не се вземат от файла (настройката по-долу е изключена) – "
+"продуктите започват без наличност."
+
+#, php-format
+msgid "%1$s: the sale price %2$s is not lower than the price %3$s."
+msgstr "%1$s: промо цената %2$s не е по-ниска от цената %3$s."
+
+#, php-format
+msgid "The attribute “%1$s” now has the type “%2$s”."
+msgstr "Атрибутът „%1$s“ вече е от тип „%2$s“."
+
+#, php-format
+msgid ""
+"The attribute “%1$s” is of type “%2$s”, which is not available on this site "
+"– install the same swatches plugin. The colours and images of the values are"
+" imported and will show once it is active."
+msgstr ""
+"Атрибутът „%1$s“ е от тип „%2$s“, който го няма в този сайт – инсталирайте "
+"същия плъгин за swatches. Цветовете и снимките на стойностите се внасят и ще"
+" се покажат, когато го активирате."
+
+#, php-format
+msgid "Updated the swatch / data of “%1$s: %2$s”."
+msgstr "Обновен е цветът / данните на „%1$s: %2$s“."
+
+msgid "Swatches (colours and images of attribute values)"
+msgstr "Swatches (цветове и снимки на стойностите)"
+
+#, php-format
+msgid "“%1$s” will be created with the type “%2$s”."
+msgstr "„%1$s“ ще бъде създаден с тип „%2$s“."
+
+#, php-format
+msgid "“%1$s” is a plain select here – it will get the type “%2$s”."
+msgstr "„%1$s“ тук е обикновен списък – ще получи тип „%2$s“."
+
+#, php-format
+msgid ""
+"“%1$s” is of type “%2$s”, which is not available on this site – install the "
+"same swatches plugin. The colours are imported anyway and will show once it "
+"is active."
+msgstr ""
+"„%1$s“ е от тип „%2$s“, който го няма в този сайт – инсталирайте същия "
+"плъгин за swatches. Цветовете се внасят и ще се покажат, когато го "
+"активирате."
+
+msgid "will be added"
+msgstr "ще бъде добавен"
+
+msgid "will be replaced"
+msgstr "ще бъде заменен"
+
+msgid "stays as it is here"
+msgstr "остава какъвто е тук"
+
+msgid ""
+"Values that already have a different colour here keep it. Choose “Update the"
+" existing product” to take the colours from the file."
+msgstr ""
+"Стойностите, които тук вече имат друг цвят, го запазват. Изберете „Обнови "
+"съществуващия продукт“, за да вземете цветовете от файла."
+
+msgid "new value"
+msgstr "нова стойност"
+
+msgid "Attributes and values"
+msgstr "Атрибути и стойности"
+
+msgid ""
+"Link every attribute and value from the file to the one you already have, so"
+" nothing is duplicated. The same slug or name is linked automatically – "
+"check the rest."
+msgstr ""
+"Свържете всеки атрибут и стойност от файла с тези, които вече имате, за да "
+"няма дублиране. Еднаквите по slug или име се свързват автоматично – "
+"проверете останалите."
+
+#, php-format
+msgid "+ New attribute “%s”"
+msgstr "+ Нов атрибут „%s“"
+
+#, php-format
+msgid "+ New value “%s”"
+msgstr "+ Нова стойност „%s“"
+
+msgid "Apply and check again"
+msgstr "Приложи и провери отново"
+
+msgid "Changed – apply to see the result below."
+msgstr "Има промени – приложете ги, за да видите резултата по-долу."
+
+msgid "Attribute colours"
+msgstr "Цветове на атрибутите"
+
+msgid "Attribute"
+msgstr "Атрибут"
+
+msgid "Download the values with their colours"
+msgstr "Изтегли стойностите с цветовете им"
+
+msgid ""
+"Fill in the missing colours in the file (or let Claude do it) and import it "
+"with the import form – you see every colour before it is saved and can "
+"change it there."
+msgstr ""
+"Попълнете липсващите цветове във файла (или оставете Claude да го направи) и"
+" го импортирайте от формата за импорт – ще видите всеки цвят, преди да се "
+"запише, и ще можете да го промените."
+
+msgid "Choose an attribute."
+msgstr "Изберете атрибут."
+
+msgid "Check the colours before importing"
+msgstr "Проверка на цветовете преди импорта"
+
+#, php-format
+msgid ""
+"Attribute “%1$s” – the colour is saved in “%2$s”, like the values that "
+"already have one."
+msgstr ""
+"Атрибут „%1$s“ – цветът се записва в „%2$s“, както при стойностите, които "
+"вече имат цвят."
+
+#, php-format
+msgid "There is no attribute “%s” in this shop. Create it first."
+msgstr "В този магазин няма атрибут „%s“. Първо го създайте."
+
+msgid "Value"
+msgstr "Стойност"
+
+msgid "Now"
+msgstr "Сега"
+
+msgid "Colour"
+msgstr "Цвят"
+
+msgid "new value – will be created"
+msgstr "нова стойност – ще бъде създадена"
+
+msgid "colour will be added"
+msgstr "цветът ще бъде добавен"
+
+msgid "colour will be replaced"
+msgstr "цветът ще бъде заменен"
+
+msgid "no change"
+msgstr "без промяна"
+
+msgid "no colour in the file – unchanged"
+msgstr "няма цвят във файла – без промяна"
+
+#, php-format
+msgid ""
+"Colours to add: %1$d · to replace: %2$d · new values: %3$d · without colour:"
+" %4$d"
+msgstr ""
+"Цветове за добавяне: %1$d · за замяна: %2$d · нови стойности: %3$d · без "
+"цвят: %4$d"
+
+msgid "Save the colours"
+msgstr "Запиши цветовете"
+
+msgid "The attribute of the file does not exist in this shop."
+msgstr "Атрибутът от файла не съществува в този магазин."
+
+#, php-format
+msgid "%d value saved."
+msgid_plural "%d values saved."
+msgstr[0] "%d стойност е записана."
+msgstr[1] "%d стойности са записани."
+
+msgid "selected for import"
+msgstr "избрани за импорт"
+
+msgid "Select all"
+msgstr "Избери всички"
+
+msgid "Import this product"
+msgstr "Импортирай този продукт"
+
+msgid "Skipped"
+msgstr "Пропуснат"

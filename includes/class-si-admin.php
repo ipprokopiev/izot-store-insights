@@ -20,6 +20,7 @@ require_once __DIR__ . '/admin/trait-si-admin-ai.php';
 require_once __DIR__ . '/admin/trait-si-admin-insights.php';
 require_once __DIR__ . '/admin/trait-si-admin-shield.php';
 require_once __DIR__ . '/admin/trait-si-admin-upsell.php';
+require_once __DIR__ . '/admin/trait-si-admin-transfer.php';
 
 /**
  * IZOT Insights admin. The tabs and helpers live in includes/admin/trait-si-admin-*.php.
@@ -45,6 +46,7 @@ class SI_Admin {
 	use SI_Admin_Insights;
 	use SI_Admin_Shield;
 	use SI_Admin_Upsell;
+	use SI_Admin_Transfer;
 
 	const SLUG = 'store-insights';
 
@@ -116,6 +118,7 @@ class SI_Admin {
 			'seo'      => array( __( 'Keywords', 'store-insights' ), 'dashicons-search' ),
 			'ai'       => array( __( 'AI visibility', 'store-insights' ), 'dashicons-lightbulb' ),
 			'block'    => array( __( 'Blocking', 'store-insights' ), 'dashicons-shield' ),
+			'transfer' => array( __( 'Transfer', 'store-insights' ), 'dashicons-migrate' ),
 			'settings' => array( __( 'Settings', 'store-insights' ), 'dashicons-admin-generic' ),
 		);
 	}
