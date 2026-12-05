@@ -1168,3 +1168,7 @@ a.si-wait:hover { background: #d7e6f8; }
 /* Settings → Filament offer (2.34) */
 .si-app .si-fu-select { width: 100%; max-width: 640px; }
 .si-app .si-shield-form .select2-container { max-width: 640px; }
+
+/* Full width (2.35): the page used to stop at 1400 px and left an empty strip on the right of wide screens. */
+.si-app { max-width: none; }
+.si-app .si-nav ul { flex-wrap: nowrap; }
