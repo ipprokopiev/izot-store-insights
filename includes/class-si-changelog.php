@@ -9,9 +9,10 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
-			'2.35.1' => array(
-				'title' => __( 'The app says why data does not load', 'store-insights' ),
+			'3.0.0' => array(
+				'title' => __( 'IZOT Insights 3', 'store-insights' ),
 				'items' => array(
+					array( 'new', __( 'One app for the shop: statistics, bot protection with Cloudflare and log analysis, the checkout offer and the product transfer – the separate plugins are no longer needed. A new look in the dashboard and an iPhone-style app with all reports.', 'store-insights' ) ),
 					array( 'fixed', __( 'When the phone is not signed in any more, the app no longer reloads endlessly: it says so and offers “Sign in”. When a security rule stops the phone, it shows the code it got.', 'store-insights' ) ),
 					array( 'fixed', __( 'The log analysis treats addresses that use the IZOT Insights app successfully as yours, so your phone is never counted as a bot.', 'store-insights' ) ),
 				),
