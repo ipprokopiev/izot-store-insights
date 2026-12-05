@@ -49,15 +49,37 @@
 		var q = Object.keys(params || {}).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
 		return q ? u + (u.indexOf('?') > -1 ? '&' : '?') + q : u;
 	}
+	/** One automatic reload per 30 s for an expired login/nonce – never an endless reload loop. */
+	function reloadOnce() {
+		try {
+			var last = +sessionStorage.getItem('izot_app_reload') || 0;
+			if (Date.now() - last < 30000) return false;
+			sessionStorage.setItem('izot_app_reload', String(Date.now()));
+		} catch (e) { return false; }
+		location.reload();
+		return true;
+	}
+	function apiError(msg, extra) { var e = new Error(msg); e.api = true; Object.keys(extra || {}).forEach(function (k) { e[k] = extra[k]; }); return e; }
 	function api(path, params, body) {
 		return fetch(url(path, params), {
 			method: body ? 'POST' : 'GET',
 			credentials: 'same-origin',
+			cache: 'no-store',
 			headers: Object.assign({ 'X-WP-Nonce': C.nonce }, body ? { 'Content-Type': 'application/json' } : {}),
 			body: body ? JSON.stringify(body) : undefined
+		}).catch(function () {
+			throw apiError(T.noNet || 'No connection to the shop.', { net: true });
 		}).then(function (r) {
-			if (r.status === 401 || (r.status === 403 && !body)) { location.reload(); throw new Error('auth'); }
-			return r.json().then(function (j) { if (!r.ok) { var e = new Error(j && j.message || r.status); e.api = true; throw e; } return j; });
+			var ct = (r.headers.get('content-type') || '').toLowerCase(), json = ct.indexOf('json') > -1;
+			var cf = r.headers.get('cf-mitigated') ? ' (Cloudflare)' : '';
+			if (r.status === 401 || (r.status === 403 && !body && json)) {
+				if (reloadOnce()) throw new Error('auth');
+				throw apiError(T.signedOut || 'You are not signed in on this device.', { auth: true });
+			}
+			if (!json) {
+				throw apiError((T.badAnswer || 'The shop answered with code %s instead of data.').replace('%s', r.status) + cf, { code: r.status });
+			}
+			return r.json().then(function (j) { if (!r.ok) throw apiError(j && j.message || String(r.status), { code: r.status }); return j; });
 		});
 	}
 	function img(src) { return src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="noimg"></span>'; }
@@ -121,7 +143,14 @@
 		if (!root.classList.contains('is-detail')) root.classList.toggle('is-scrolled', window.scrollY > 24);
 	}, { passive: true });
 	function loading(section, title, back) { frame(section, title, '<div aria-busy="true"><div class="card sk' + (back ? '' : ' sk-hero') + '"></div><div class="card sk"></div><div class="card sk"></div></div>', { back: back }); }
-	function failed(section, title, back, msg) { frame(section, title, '<div class="err"><p>' + esc(msg || T.error) + '</p><button data-act="refresh">' + esc(T.retry) + '</button></div>', { back: back }); }
+	function failed(section, title, back, msg, auth) {
+		var h = '<div class="err"><p>' + esc(msg || T.error) + '</p>';
+		if (auth) {
+			h += '<p class="muted small">' + esc(T.signInHint || '') + '</p><a class="btn" href="' + esc(C.login || '/wp-login.php') + '">' + esc(T.signIn || 'Sign in') + '</a> ';
+		}
+		h += '<button data-act="refresh">' + esc(T.retry) + '</button></div>';
+		frame(section, title, h, { back: back });
+	}
 	function offlineNote(c) { return '⚠ ' + esc(T.offline) + ' ' + new Date(c.at).toLocaleTimeString(C.locale, { hour: '2-digit', minute: '2-digit' }); }
 
 	/** Shows the cached copy straight away, then the fresh data; offline it keeps the copy with a note. */
@@ -136,10 +165,11 @@
 		root.classList.add('busy');
 		return api(path, params).then(function (d) {
 			if (my !== seq) return;
+			try { sessionStorage.removeItem('izot_app_reload'); } catch (x) {}
 			try { draw(d); cache(key, d); } catch (err) { crashed(err); }
 		}).catch(function (e) {
 			if (e.message === 'auth' || my !== seq) return;
-			try { if (c) draw(c.d, offlineNote(c)); else failed(section, title, back, e.api ? e.message : null); } catch (err) { crashed(err); }
+			try { if (c && !e.auth) draw(c.d, offlineNote(c) + (e.api ? ' · ' + esc(e.message) : '')); else failed(section, title, back, e.api ? e.message : null, e.auth); } catch (err) { crashed(err); }
 		}).then(function () { root.classList.remove('busy'); });
 	}
 

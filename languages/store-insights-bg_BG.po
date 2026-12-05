@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.35.0\n"
+"Project-Id-Version: IZOT Insights 2.35.1\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8000,3 +8000,39 @@ msgstr "Пуснете .json файла тук"
 #: added in 2.35.0
 msgid "or click to choose it"
 msgstr "или натиснете, за да го изберете"
+
+#: added in 2.35.1
+msgid "The app says why data does not load"
+msgstr "Приложението казва защо не се зареждат данни"
+
+#: added in 2.35.1
+msgid "When the phone is not signed in any more, the app no longer reloads endlessly: it says so and offers “Sign in”. When a security rule stops the phone, it shows the code it got."
+msgstr "Когато телефонът вече не е вписан, приложението не се презарежда безкрайно: казва го и предлага „Вход“. Когато правило за сигурност спира телефона, показва получения код."
+
+#: added in 2.35.1
+msgid "The log analysis treats addresses that use the IZOT Insights app successfully as yours, so your phone is never counted as a bot."
+msgstr "Анализът на лога приема за ваши адресите, от които приложението IZOT Insights се зарежда успешно, така че телефонът ви никога не се брои за бот."
+
+#: added in 2.35.1
+msgid "the IZOT Insights app"
+msgstr "приложението IZOT Insights"
+
+#: added in 2.35.1
+msgid "No connection to the shop. Check the internet on the phone."
+msgstr "Няма връзка с магазина. Проверете интернета на телефона."
+
+#: added in 2.35.1
+msgid "You are not signed in on this phone – the login has expired or was disconnected."
+msgstr "Не сте вписани в този телефон – входът е изтекъл или е прекъснат."
+
+#: added in 2.35.1
+msgid "Sign in"
+msgstr "Вход"
+
+#: added in 2.35.1
+msgid "Sign in again, or pair the phone from the computer: IZOT Insights → Settings → Pair with a phone."
+msgstr "Впишете се отново или сдвоете телефона от компютъра: IZOT Insights → Настройки → Сдвояване с телефон."
+
+#: added in 2.35.1
+msgid "The shop answered with code %s instead of data – probably a security rule (Cloudflare or bot protection) stops this phone."
+msgstr "Магазинът отговори с код %s вместо данни – вероятно правило за сигурност (Cloudflare или защитата от ботове) спира този телефон."

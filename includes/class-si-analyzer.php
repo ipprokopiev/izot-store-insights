@@ -145,6 +145,8 @@ final class SI_Analyzer {
 				$own_raw[ $ip ] = array( $ts, 'user', $user );
 			} elseif ( 200 === $st && preg_match( '#^/wp-admin/(?!admin-ajax\.php)[a-z0-9_-]+\.php#i', $req ) && ! isset( $own_raw[ $ip ] ) ) {
 				$own_raw[ $ip ] = array( $ts, 'admin', '' );
+			} elseif ( 200 === $st && preg_match( '#^/(izot-app/|wp-json/izot-insights/v1/app)#', $req ) && ! isset( $own_raw[ $ip ] ) ) {
+				$own_raw[ $ip ] = array( $ts, 'app', '' ); // only a signed-in manager gets 200 here – e.g. your phone
 			}
 		} );
 		if ( is_wp_error( $res ) ) {
@@ -168,7 +170,7 @@ final class SI_Analyzer {
 		foreach ( $own_raw as $ip => $x ) {
 			if ( $x[0] >= $from ) {
 				/* translators: %s: user name */
-				$own[ $ip ] = 'user' === $x[1] ? sprintf( __( 'logged-in user (%s)', 'store-insights' ), $x[2] ) : __( 'logged in to the dashboard', 'store-insights' );
+				$own[ $ip ] = 'user' === $x[1] ? sprintf( __( 'logged-in user (%s)', 'store-insights' ), $x[2] ) : ( 'app' === $x[1] ? __( 'the IZOT Insights app', 'store-insights' ) : __( 'logged in to the dashboard', 'store-insights' ) );
 			}
 		}
 		unset( $own_raw );

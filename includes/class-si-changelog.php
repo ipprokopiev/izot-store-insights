@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'2.35.1' => array(
+				'title' => __( 'The app says why data does not load', 'store-insights' ),
+				'items' => array(
+					array( 'fixed', __( 'When the phone is not signed in any more, the app no longer reloads endlessly: it says so and offers “Sign in”. When a security rule stops the phone, it shows the code it got.', 'store-insights' ) ),
+					array( 'fixed', __( 'The log analysis treats addresses that use the IZOT Insights app successfully as yours, so your phone is never counted as a bot.', 'store-insights' ) ),
+				),
+			),
 			'2.35.0' => array(
 				'title' => __( 'Product transfer in Insights', 'store-insights' ),
 				'items' => array(
