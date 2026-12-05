@@ -1172,3 +1172,7 @@ a.si-wait:hover { background: #d7e6f8; }
 /* Full width (2.35): the page used to stop at 1400 px and left an empty strip on the right of wide screens. */
 .si-app { max-width: none; }
 .si-app .si-nav ul { flex-wrap: nowrap; }
+
+/* Tables inside Settings scroll sideways in their own box – a sticky header there was pushed down by the admin-bar
+   offset and covered the first row (2.35.1). Plain header inside that box. */
+.si-app .si-settings-main .si-table thead th { position: static; top: auto; }
