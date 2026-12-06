@@ -80,6 +80,7 @@ trait SI_Admin_Settings {
 			'sending'   => array( __( 'Sender and design', 'store-insights' ), 'dashicons-art', __( 'Who the emails come from and how they look', 'store-insights' ) ),
 			'tracking'  => array( __( 'Tracking and geolocation', 'store-insights' ), 'dashicons-location', __( 'How the country is determined', 'store-insights' ) ),
 			'search'    => array( 'Google Search Console', 'dashicons-google', __( 'Keywords from Google', 'store-insights' ) ),
+			'mcp'       => array( __( 'Connect AI', 'store-insights' ), 'dashicons-admin-links', __( 'Claude or ChatGPT improves the SEO directly', 'store-insights' ) ),
 			'phone'     => array( __( 'Pair with a phone', 'store-insights' ), 'dashicons-smartphone', __( 'Open the app by scanning a QR code', 'store-insights' ) ),
 			'feeds'     => array( __( 'Product feeds', 'store-insights' ), 'dashicons-rss', __( 'Pazaruvaj, Google Shopping, Facebook', 'store-insights' ) ),
 			'stock'     => array( __( 'Back-in-stock alerts', 'store-insights' ), 'dashicons-bell', __( 'Notify customers when a product is back', 'store-insights' ) ),
@@ -127,6 +128,11 @@ trait SI_Admin_Settings {
 		echo '</ul></nav><div class="si-settings-main">';
 		echo '<h2 class="si-section-title"><span class="dashicons ' . esc_attr( $sections[ $section ][1] ) . '" aria-hidden="true"></span>' . esc_html( $sections[ $section ][0] ) . '</h2>';
 
+		if ( 'mcp' === $section ) {
+			self::section_mcp();
+			echo '</div></div>';
+			return;
+		}
 		if ( 'phone' === $section ) {
 			self::section_phone();
 			echo '</div></div>';

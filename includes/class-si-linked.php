@@ -46,7 +46,7 @@ class SI_Linked {
 	}
 
 	/** Products bought in the same order as each target (from WooCommerce Analytics tables). */
-	private static function bought_together( $ids ) {
+	public static function bought_together( $ids ) {
 		global $wpdb;
 		$out = array();
 		if ( ! $ids || ! SI_Sales::has_lookup() ) {

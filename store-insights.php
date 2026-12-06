@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              2.27.2
+ * Version:              3.1.0
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '2.27.2' );
+define( 'SI_VERSION', '3.1.0' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -43,6 +43,8 @@ require_once SI_DIR . 'includes/class-si-push.php';
 require_once SI_DIR . 'includes/class-si-events.php';
 require_once SI_DIR . 'includes/class-si-customers.php';
 require_once SI_DIR . 'includes/class-si-linked.php';
+require_once SI_DIR . 'includes/class-si-ai-changes.php';
+require_once SI_DIR . 'includes/class-si-mcp.php';
 require_once SI_DIR . 'includes/izot-updater.php';
 
 /** Откъде се проверява за нова версия: константата IZOT_INSIGHTS_UPDATE_URL в wp-config.php или настройката. */
@@ -122,6 +124,8 @@ add_action( 'plugins_loaded', function () {
 	SI_App::init();
 	SI_Push::init();
 	SI_Events::init();
+	SI_MCP::init();
+	SI_AI_Changes::init();
 	SI_Recovery::init();
 	SI_GSC::init();
 

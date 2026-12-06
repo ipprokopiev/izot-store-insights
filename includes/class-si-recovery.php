@@ -100,6 +100,7 @@ class SI_Recovery {
 		SI_Cart::sync_orders( 300 );
 		SI_AI::cleanup();
 		SI_Events::cleanup();
+		SI_AI_Changes::cleanup();
 		if ( SI_Settings::get( 'bot_carts_auto' ) && (int) get_option( 'si_junk_auto_last', 0 ) < time() - DAY_IN_SECONDS ) {
 			update_option( 'si_junk_auto_last', time(), false );
 			SI_Cart::clean_junk();

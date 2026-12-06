@@ -9,10 +9,11 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
-			'2.27.2' => array(
-				'title' => __( 'Lighter visitor tracking', 'store-insights' ),
+			'3.1.0' => array(
+				'title' => __( 'Connect AI for SEO', 'store-insights' ),
 				'items' => array(
-					array( 'improved', __( 'Page views in an existing session are now recorded by a lightweight endpoint (track.php) that does not load the whole WordPress. This greatly reduces the server load and the “503 Service Unavailable” errors at busy times. New sessions and logged-in users are processed exactly as before.', 'store-insights' ) ),
+					array( 'new', __( 'Settings → Connect AI: one address for Claude or ChatGPT (MCP connector). The AI sees the pages close to the top of Google, their searches and problems, reads products, articles and categories, and proposes SEO titles, meta descriptions, texts, questions and answers, image alt texts and related products.', 'store-insights' ) ),
+					array( 'new', __( 'Keywords → Changes from AI: every proposal waits for your approval with before and after; approve, reject, and revert applied changes. A phone notification when new changes arrive.', 'store-insights' ) ),
 				),
 			),
 			'2.27.1' => array(

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 2.27.2\n"
+"Project-Id-Version: IZOT Insights 3.1.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -6312,10 +6312,210 @@ msgstr ""
 msgid "When exactly one cart became abandoned, its phone notification was not sent and many warnings were written to the server error log."
 msgstr ""
 
-#: includes/class-si-changelog.php
-msgid "Lighter visitor tracking"
+msgid "🤖 Changes from AI"
 msgstr ""
 
-#: includes/class-si-changelog.php
-msgid "Page views in an existing session are now recorded by a lightweight endpoint (track.php) that does not load the whole WordPress. This greatly reduces the server load and the “503 Service Unavailable” errors at busy times. New sessions and logged-in users are processed exactly as before."
+msgid "Your connection address"
 msgstr ""
+
+msgid "Copy it now – it is shown only once. Anyone with this address can read the shop content and propose changes (they still need your approval), so do not share it."
+msgstr ""
+
+msgid "Connection address"
+msgstr ""
+
+msgid "The connection was removed – that address no longer works."
+msgstr ""
+
+msgid "Give an AI assistant one address and it can work on the SEO of the shop directly: it sees the pages close to the top of Google, their searches and problems, reads products and articles, and proposes better titles, descriptions, texts, questions and answers, image alt texts and related products."
+msgstr ""
+
+msgid "Nothing changes without you:"
+msgstr ""
+
+msgid "every change of the AI waits in Keywords → Changes from AI, where you see before and after and approve or reject it. Approved changes can be reverted."
+msgstr ""
+
+msgid "Name of the connection"
+msgstr ""
+
+msgid "e.g. Claude – my laptop"
+msgstr ""
+
+msgid "Create an address"
+msgstr ""
+
+msgid "not used yet"
+msgstr ""
+
+msgid "Remove this connection? The AI will lose access at once."
+msgstr ""
+
+msgid "Connections"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid "Calls"
+msgstr ""
+
+msgid "No connections yet."
+msgstr ""
+
+msgid "claude.ai (or the Claude Desktop app) → Settings → Connectors → Add custom connector."
+msgstr ""
+
+msgid "Name: “IZOT SEO”; Remote MCP server URL: the address above. Leave OAuth empty and press Add."
+msgstr ""
+
+msgid "In a new chat turn the connector on (the “+” or tools menu) and write for example: “Find the pages closest to the top of Google and improve the first three.”"
+msgstr ""
+
+msgid "Settings → Apps & Connectors → Advanced settings → turn on Developer mode."
+msgstr ""
+
+msgid "Create (connector): name “IZOT SEO”, MCP Server URL: the address above, Authentication: No authentication."
+msgstr ""
+
+msgid "In a chat choose Developer mode and the connector, and ask the same way."
+msgstr ""
+
+msgid "Connectors and Developer mode depend on the plan of your Claude or ChatGPT account. The AI acts with the rights of the user who created the address."
+msgstr ""
+
+msgid "SEO title"
+msgstr ""
+
+msgid "Meta description"
+msgstr ""
+
+msgid "Description / text"
+msgstr ""
+
+msgid "Short description"
+msgstr ""
+
+msgid "Image alt text"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "Proposed"
+msgstr ""
+
+msgid "empty – built automatically"
+msgstr ""
+
+#, php-format
+msgid "%d words"
+msgstr ""
+
+msgid "How it will look"
+msgstr ""
+
+msgid "Changes from AI"
+msgstr ""
+
+msgid "What the connected AI assistant proposes. Nothing is changed in the shop until you approve it; approved changes can be reverted below."
+msgstr ""
+
+msgid "No AI is connected yet."
+msgstr ""
+
+msgid "Connect AI"
+msgstr ""
+
+msgid "Approve the selected"
+msgstr ""
+
+msgid "Reject the selected"
+msgstr ""
+
+msgid "edit"
+msgstr ""
+
+msgid "This was changed in the shop after the AI proposed – approving replaces the newer value."
+msgstr ""
+
+msgid "No changes wait for approval."
+msgstr ""
+
+msgid "Applied"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
+msgid "Reverted"
+msgstr ""
+
+msgid "Put back the value from before this change?"
+msgstr ""
+
+msgid "Revert"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "When"
+msgstr ""
+
+msgid "What"
+msgstr ""
+
+#, php-format
+msgid "Changes from AI (%d)"
+msgstr ""
+
+msgid "Claude or ChatGPT improves the SEO directly"
+msgstr ""
+
+msgid "Connect AI for SEO"
+msgstr ""
+
+msgid "Settings → Connect AI: one address for Claude or ChatGPT (MCP connector). The AI sees the pages close to the top of Google, their searches and problems, reads products, articles and categories, and proposes SEO titles, meta descriptions, texts, questions and answers, image alt texts and related products."
+msgstr ""
+
+msgid "Keywords → Changes from AI: every proposal waits for your approval with before and after; approve, reject, and revert applied changes. A phone notification when new changes arrive."
+msgstr ""
+
+#, php-format
+msgid "%d change waits for your approval."
+msgid_plural "%d changes wait for your approval."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d change waits"
+msgid_plural "%d changes wait"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d change applied."
+msgid_plural "%d changes applied."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d change rejected."
+msgid_plural "%d changes rejected."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%d change reverted."
+msgid_plural "%d changes reverted."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "empty"
+msgstr ""
+
+#, php-format
+msgid "Image of: %s"
+msgstr ""
+
