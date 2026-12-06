@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.1.1' => array(
+				'title' => __( 'New look of Connect AI', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Settings → Connect AI in the Insights style: counters, three steps that show how far you are, a copy button for the address, Claude and ChatGPT instructions as tabs and ready questions to copy.', 'store-insights' ) ),
+					array( 'improved', __( 'Keywords → Changes from AI: “Approve” and “Reject” on every change, a counter of the selected, a length meter for SEO titles and descriptions, and clearer before/after boxes.', 'store-insights' ) ),
+				),
+			),
 			'3.1.0' => array(
 				'title' => __( 'Connect AI for SEO', 'store-insights' ),
 				'items' => array(

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.1.0\n"
+"Project-Id-Version: IZOT Insights 3.1.1\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8310,3 +8310,119 @@ msgstr "Снимка на: %s"
 #: added in 3.1.0
 msgid "The bot protection never blocks the AI connection: the log analysis counts it as yours and the Cloudflare rules leave /izot-mcp/ out."
 msgstr "Защитата от ботове никога не блокира връзката с AI: анализът на лога я приема за ваша, а правилата за Cloudflare изключват /izot-mcp/."
+
+#: added in 3.1.1
+msgid "New look of Connect AI"
+msgstr "Нов вид на „Свържи AI“"
+
+#: added in 3.1.1
+msgid "Settings → Connect AI in the Insights style: counters, three steps that show how far you are, a copy button for the address, Claude and ChatGPT instructions as tabs and ready questions to copy."
+msgstr "Настройки → Свържи AI в стила на Insights: броячи, три стъпки, които показват докъде сте стигнали, бутон за копиране на адреса, инструкциите за Claude и ChatGPT като раздели и готови въпроси за копиране."
+
+#: added in 3.1.1
+msgid "Keywords → Changes from AI: “Approve” and “Reject” on every change, a counter of the selected, a length meter for SEO titles and descriptions, and clearer before/after boxes."
+msgstr "Ключови думи → Промени от AI: „Одобри“ и „Откажи“ на всяка промяна, брояч на избраните, измерител на дължината за SEO заглавията и описанията и по-ясни кутии „преди/след“."
+
+#: added in 3.1.1
+msgid "%1$d characters – ideal %2$d–%3$d"
+msgstr "%1$d знака – идеално %2$d–%3$d"
+
+#: added in 3.1.1
+msgid "Add it in Claude or ChatGPT"
+msgstr "Добавете го в Claude или ChatGPT"
+
+#: added in 3.1.1
+msgid "Add questions and answers to the five most visited products."
+msgstr "Добави въпроси и отговори към петте най-посещавани продукта."
+
+#: added in 3.1.1
+msgid "Applied changes"
+msgstr "Приложени промени"
+
+#: added in 3.1.1
+msgid "Approve"
+msgstr "Одобри"
+
+#: added in 3.1.1
+msgid "As a custom connector – see the steps below."
+msgstr "Като собствен конектор – вижте стъпките по-долу."
+
+#: added in 3.1.1
+msgid "Ask and approve"
+msgstr "Питайте и одобрявайте"
+
+#: added in 3.1.1
+msgid "Ask the AI to improve a page – its proposals appear here."
+msgstr "Помолете AI-то да подобри страница – предложенията му се появяват тук."
+
+#: added in 3.1.1
+msgid "Check the SEO titles and meta descriptions of the best-selling products and propose better ones."
+msgstr "Провери SEO заглавията и мета описанията на най-продаваните продукти и предложи по-добри."
+
+#: added in 3.1.1
+msgid "Connect Claude or ChatGPT and its SEO proposals will appear here for your approval."
+msgstr "Свържете Claude или ChatGPT и SEO предложенията му ще се появяват тук за вашето одобрение."
+
+#: added in 3.1.1
+msgid "Copied ✓"
+msgstr "Копирано ✓"
+
+#: added in 3.1.1
+msgid "Edit"
+msgstr "Редактирай"
+
+#: added in 3.1.1
+msgid "Find the pages closest to the top of Google and improve the first three."
+msgstr "Намери страниците най-близо до върха в Google и подобри първите три."
+
+#: added in 3.1.1
+msgid "How to connect"
+msgstr "Как да свържете"
+
+#: added in 3.1.1
+msgid "No connections yet – create the first address above."
+msgstr "Още няма връзки – създайте първия адрес по-горе."
+
+#: added in 3.1.1
+msgid "One for each AI or device – each can be removed on its own."
+msgstr "По един за всеки AI или устройство – всеки се премахва поотделно."
+
+#: added in 3.1.1
+msgid "Reject"
+msgstr "Откажи"
+
+#: added in 3.1.1
+msgid "The proposals wait in Keywords → Changes from AI."
+msgstr "Предложенията чакат в Ключови думи → Промени от AI."
+
+#: added in 3.1.1
+msgid "Waiting for you"
+msgstr "Чакат вас"
+
+#: added in 3.1.1
+msgid "What to ask"
+msgstr "Какво да питате"
+
+#: added in 3.1.1
+msgid "Write alt texts for the product images that have none."
+msgstr "Напиши alt текстове за снимките на продуктите, които нямат."
+
+#: added in 3.1.1
+msgid "Your connection address is ready"
+msgstr "Адресът ви за връзка е готов"
+
+#: added in 3.1.1
+msgid "can be reverted"
+msgstr "може да се върнат"
+
+#: added in 3.1.1
+msgid "changes to review"
+msgstr "промени за преглед"
+
+#: added in 3.1.1
+msgid "last used %s ago"
+msgstr "последно ползвана преди %s"
+
+#: added in 3.1.1
+msgid "nothing to review"
+msgstr "няма нищо за преглед"

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.1.0\n"
+"Project-Id-Version: IZOT Insights 3.1.1\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8307,4 +8307,120 @@ msgstr ""
 
 #: added in 3.1.0
 msgid "The bot protection never blocks the AI connection: the log analysis counts it as yours and the Cloudflare rules leave /izot-mcp/ out."
+msgstr ""
+
+#: added in 3.1.1
+msgid "New look of Connect AI"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Settings → Connect AI in the Insights style: counters, three steps that show how far you are, a copy button for the address, Claude and ChatGPT instructions as tabs and ready questions to copy."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Keywords → Changes from AI: “Approve” and “Reject” on every change, a counter of the selected, a length meter for SEO titles and descriptions, and clearer before/after boxes."
+msgstr ""
+
+#: added in 3.1.1
+msgid "%1$d characters – ideal %2$d–%3$d"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Add it in Claude or ChatGPT"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Add questions and answers to the five most visited products."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Applied changes"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Approve"
+msgstr ""
+
+#: added in 3.1.1
+msgid "As a custom connector – see the steps below."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Ask and approve"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Ask the AI to improve a page – its proposals appear here."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Check the SEO titles and meta descriptions of the best-selling products and propose better ones."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Connect Claude or ChatGPT and its SEO proposals will appear here for your approval."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Copied ✓"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Edit"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Find the pages closest to the top of Google and improve the first three."
+msgstr ""
+
+#: added in 3.1.1
+msgid "How to connect"
+msgstr ""
+
+#: added in 3.1.1
+msgid "No connections yet – create the first address above."
+msgstr ""
+
+#: added in 3.1.1
+msgid "One for each AI or device – each can be removed on its own."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Reject"
+msgstr ""
+
+#: added in 3.1.1
+msgid "The proposals wait in Keywords → Changes from AI."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Waiting for you"
+msgstr ""
+
+#: added in 3.1.1
+msgid "What to ask"
+msgstr ""
+
+#: added in 3.1.1
+msgid "Write alt texts for the product images that have none."
+msgstr ""
+
+#: added in 3.1.1
+msgid "Your connection address is ready"
+msgstr ""
+
+#: added in 3.1.1
+msgid "can be reverted"
+msgstr ""
+
+#: added in 3.1.1
+msgid "changes to review"
+msgstr ""
+
+#: added in 3.1.1
+msgid "last used %s ago"
+msgstr ""
+
+#: added in 3.1.1
+msgid "nothing to review"
 msgstr ""
