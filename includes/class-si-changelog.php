@@ -9,6 +9,14 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.1.0' => array(
+				'title' => __( 'Connect AI for SEO', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Settings → Connect AI: one address for Claude or ChatGPT (MCP connector). The AI sees the pages close to the top of Google, their searches and problems, reads products, articles and categories, and proposes SEO titles, meta descriptions, texts, questions and answers, image alt texts and related products.', 'store-insights' ) ),
+					array( 'new', __( 'Keywords → Changes from AI: every proposal waits for your approval with before and after; approve, reject, and revert applied changes. A phone notification when new changes arrive.', 'store-insights' ) ),
+					array( 'improved', __( 'The bot protection never blocks the AI connection: the log analysis counts it as yours and the Cloudflare rules leave /izot-mcp/ out.', 'store-insights' ) ),
+				),
+			),
 			'3.0.0' => array(
 				'title' => __( 'IZOT Insights 3', 'store-insights' ),
 				'items' => array(

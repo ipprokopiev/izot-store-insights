@@ -175,7 +175,7 @@ final class SI_CF {
 		if ( ! empty( $si['block_allow_bots'] ) || ! empty( $opts['allow_bots'] ) ) {
 			$suffix .= ' and not cf.client.bot';
 		}
-		$suffix .= ' and not starts_with(http.request.uri.path, "/wp-admin") and not starts_with(http.request.uri.path, "/wp-login.php")';
+		$suffix .= ' and not starts_with(http.request.uri.path, "/wp-admin") and not starts_with(http.request.uri.path, "/wp-login.php") and not starts_with(http.request.uri.path, "/izot-mcp/")';
 		$scope   = '';
 		if ( ! empty( $si['block_enabled'] ) && isset( $si['block_scope'] ) && 'shop' === $si['block_scope'] && function_exists( 'wc_get_cart_url' ) ) {
 			$shop = array( 'http.request.uri.query contains "add-to-cart="', 'http.request.uri.path contains "wc-ajax"' );

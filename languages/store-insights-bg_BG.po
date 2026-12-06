@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.0.0\n"
+"Project-Id-Version: IZOT Insights 3.1.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8044,3 +8044,269 @@ msgstr "IZOT Insights 3"
 #: added in 3.0.0
 msgid "One app for the shop: statistics, bot protection with Cloudflare and log analysis, the checkout offer and the product transfer – the separate plugins are no longer needed. A new look in the dashboard and an iPhone-style app with all reports."
 msgstr "Едно приложение за магазина: статистика, защита от ботове с Cloudflare и анализ на лога, предложение при чекаут и пренос на продукти – отделните приставки вече не са нужни. Нов вид в администрацията и приложение в стила на iPhone с всички отчети."
+
+#: added in 3.1.0
+msgid "🤖 Changes from AI"
+msgstr "🤖 Промени от AI"
+
+#: added in 3.1.0
+msgid "Your connection address"
+msgstr "Вашият адрес за връзка"
+
+#: added in 3.1.0
+msgid "Copy it now – it is shown only once. Anyone with this address can read the shop content and propose changes (they still need your approval), so do not share it."
+msgstr "Копирайте го сега – показва се само веднъж. Всеки с този адрес може да чете съдържанието на магазина и да предлага промени (те пак чакат вашето одобрение), затова не го споделяйте."
+
+#: added in 3.1.0
+msgid "Connection address"
+msgstr "Адрес за връзка"
+
+#: added in 3.1.0
+msgid "The connection was removed – that address no longer works."
+msgstr "Връзката е премахната – този адрес вече не работи."
+
+#: added in 3.1.0
+msgid "Give an AI assistant one address and it can work on the SEO of the shop directly: it sees the pages close to the top of Google, their searches and problems, reads products and articles, and proposes better titles, descriptions, texts, questions and answers, image alt texts and related products."
+msgstr "Дайте на AI асистент един адрес и той работи директно по SEO на магазина: вижда страниците близо до върха на Google, търсенията и проблемите им, чете продукти и статии и предлага по-добри заглавия, описания, текстове, въпроси и отговори, alt текстове на снимки и свързани продукти."
+
+#: added in 3.1.0
+msgid "Nothing changes without you:"
+msgstr "Нищо не се променя без вас:"
+
+#: added in 3.1.0
+msgid "every change of the AI waits in Keywords → Changes from AI, where you see before and after and approve or reject it. Approved changes can be reverted."
+msgstr "всяка промяна на AI чака в „Ключови думи“ → „Промени от AI“, където виждате преди и след и я одобрявате или отказвате. Одобрените промени могат да се върнат."
+
+#: added in 3.1.0
+msgid "Name of the connection"
+msgstr "Име на връзката"
+
+#: added in 3.1.0
+msgid "e.g. Claude – my laptop"
+msgstr "напр. Claude – моят лаптоп"
+
+#: added in 3.1.0
+msgid "Create an address"
+msgstr "Създай адрес"
+
+#: added in 3.1.0
+msgid "not used yet"
+msgstr "още не е използвана"
+
+#: added in 3.1.0
+msgid "Remove this connection? The AI will lose access at once."
+msgstr "Да премахна ли тази връзка? AI губи достъп веднага."
+
+#: added in 3.1.0
+msgid "Connections"
+msgstr "Връзки"
+
+#: added in 3.1.0
+msgid "Last used"
+msgstr "Последно използвана"
+
+#: added in 3.1.0
+msgid "Calls"
+msgstr "Заявки"
+
+#: added in 3.1.0
+msgid "No connections yet."
+msgstr "Още няма връзки."
+
+#: added in 3.1.0
+msgid "claude.ai (or the Claude Desktop app) → Settings → Connectors → Add custom connector."
+msgstr "claude.ai (или приложението Claude Desktop) → Настройки → Конектори → Добави персонализиран конектор (Add custom connector)."
+
+#: added in 3.1.0
+msgid "Name: “IZOT SEO”; Remote MCP server URL: the address above. Leave OAuth empty and press Add."
+msgstr "Име: „IZOT SEO“; Remote MCP server URL: адресът отгоре. Полетата за OAuth оставете празни и натиснете „Добави“."
+
+#: added in 3.1.0
+msgid "In a new chat turn the connector on (the “+” or tools menu) and write for example: “Find the pages closest to the top of Google and improve the first three.”"
+msgstr "В нов чат включете конектора (менюто „+“ или инструментите) и напишете например: „Намери страниците най-близо до върха на Google и подобри първите три.“"
+
+#: added in 3.1.0
+msgid "Settings → Apps & Connectors → Advanced settings → turn on Developer mode."
+msgstr "Settings → Apps & Connectors → Advanced settings → включете Developer mode."
+
+#: added in 3.1.0
+msgid "Create (connector): name “IZOT SEO”, MCP Server URL: the address above, Authentication: No authentication."
+msgstr "Create (конектор): име „IZOT SEO“, MCP Server URL: адресът отгоре, Authentication: No authentication."
+
+#: added in 3.1.0
+msgid "In a chat choose Developer mode and the connector, and ask the same way."
+msgstr "В чат изберете Developer mode и конектора и питайте по същия начин."
+
+#: added in 3.1.0
+msgid "Connectors and Developer mode depend on the plan of your Claude or ChatGPT account. The AI acts with the rights of the user who created the address."
+msgstr "Конекторите и Developer mode зависят от плана на акаунта ви в Claude или ChatGPT. AI действа с правата на потребителя, създал адреса."
+
+#: added in 3.1.0
+msgid "SEO title"
+msgstr "SEO заглавие"
+
+#: added in 3.1.0
+msgid "Meta description"
+msgstr "Мета описание"
+
+#: added in 3.1.0
+msgid "Description / text"
+msgstr "Описание / текст"
+
+#: added in 3.1.0
+msgid "Short description"
+msgstr "Кратко описание"
+
+#: added in 3.1.0
+msgid "Image alt text"
+msgstr "Alt текст на снимка"
+
+#: added in 3.1.0
+msgid "Now"
+msgstr "Сега"
+
+#: added in 3.1.0
+msgid "Proposed"
+msgstr "Предложено"
+
+#: added in 3.1.0
+msgid "empty – built automatically"
+msgstr "празно – създава се автоматично"
+
+#: added in 3.1.0
+msgid "%d words"
+msgstr "%d думи"
+
+#: added in 3.1.0
+msgid "How it will look"
+msgstr "Как ще изглежда"
+
+#: added in 3.1.0
+msgid "Changes from AI"
+msgstr "Промени от AI"
+
+#: added in 3.1.0
+msgid "What the connected AI assistant proposes. Nothing is changed in the shop until you approve it; approved changes can be reverted below."
+msgstr "Какво предлага свързаният AI асистент. Нищо не се променя в магазина, докато не го одобрите; одобрените промени могат да се върнат по-долу."
+
+#: added in 3.1.0
+msgid "No AI is connected yet."
+msgstr "Още няма свързан AI."
+
+#: added in 3.1.0
+msgid "Connect AI"
+msgstr "Свържи AI"
+
+#: added in 3.1.0
+msgid "Approve the selected"
+msgstr "Одобри избраните"
+
+#: added in 3.1.0
+msgid "Reject the selected"
+msgstr "Откажи избраните"
+
+#: added in 3.1.0
+msgid "edit"
+msgstr "редактирай"
+
+#: added in 3.1.0
+msgid "This was changed in the shop after the AI proposed – approving replaces the newer value."
+msgstr "Това е променено в магазина след предложението на AI – одобряването заменя по-новата стойност."
+
+#: added in 3.1.0
+msgid "No changes wait for approval."
+msgstr "Няма промени, които чакат одобрение."
+
+#: added in 3.1.0
+msgid "Applied"
+msgstr "Приложено"
+
+#: added in 3.1.0
+msgid "Rejected"
+msgstr "Отказано"
+
+#: added in 3.1.0
+msgid "Reverted"
+msgstr "Върнато"
+
+#: added in 3.1.0
+msgid "Put back the value from before this change?"
+msgstr "Да върна ли стойността отпреди тази промяна?"
+
+#: added in 3.1.0
+msgid "Revert"
+msgstr "Върни"
+
+#: added in 3.1.0
+msgid "History"
+msgstr "История"
+
+#: added in 3.1.0
+msgid "When"
+msgstr "Кога"
+
+#: added in 3.1.0
+msgid "What"
+msgstr "Какво"
+
+#: added in 3.1.0
+msgid "Changes from AI (%d)"
+msgstr "Промени от AI (%d)"
+
+#: added in 3.1.0
+msgid "Claude or ChatGPT improves the SEO directly"
+msgstr "Claude или ChatGPT подобрява SEO директно"
+
+#: added in 3.1.0
+msgid "Connect AI for SEO"
+msgstr "Връзка с AI за SEO"
+
+#: added in 3.1.0
+msgid "Settings → Connect AI: one address for Claude or ChatGPT (MCP connector). The AI sees the pages close to the top of Google, their searches and problems, reads products, articles and categories, and proposes SEO titles, meta descriptions, texts, questions and answers, image alt texts and related products."
+msgstr "Настройки → Свържи AI: един адрес за Claude или ChatGPT (MCP конектор). AI вижда страниците близо до върха на Google, търсенията и проблемите им, чете продукти, статии и категории и предлага SEO заглавия, мета описания, текстове, въпроси и отговори, alt текстове на снимки и свързани продукти."
+
+#: added in 3.1.0
+msgid "Keywords → Changes from AI: every proposal waits for your approval with before and after; approve, reject, and revert applied changes. A phone notification when new changes arrive."
+msgstr "Ключови думи → Промени от AI: всяко предложение чака вашето одобрение с „преди“ и „след“; одобрявате, отказвате и връщате приложени промени. Известие на телефона, когато има нови промени."
+
+#: added in 3.1.0
+msgid "%d change waits for your approval."
+msgid_plural "%d changes wait for your approval."
+msgstr[0] "%d промяна чака вашето одобрение."
+msgstr[1] "%d промени чакат вашето одобрение."
+
+#: added in 3.1.0
+msgid "%d change waits"
+msgid_plural "%d changes wait"
+msgstr[0] "%d промяна чака"
+msgstr[1] "%d промени чакат"
+
+#: added in 3.1.0
+msgid "%d change applied."
+msgid_plural "%d changes applied."
+msgstr[0] "%d промяна е приложена."
+msgstr[1] "%d промени са приложени."
+
+#: added in 3.1.0
+msgid "%d change rejected."
+msgid_plural "%d changes rejected."
+msgstr[0] "%d промяна е отказана."
+msgstr[1] "%d промени са отказани."
+
+#: added in 3.1.0
+msgid "%d change reverted."
+msgid_plural "%d changes reverted."
+msgstr[0] "%d промяна е върната."
+msgstr[1] "%d промени са върнати."
+
+#: added in 3.1.0
+msgid "empty"
+msgstr "празно"
+
+#: added in 3.1.0
+msgid "Image of: %s"
+msgstr "Снимка на: %s"
+
+#: added in 3.1.0
+msgid "The bot protection never blocks the AI connection: the log analysis counts it as yours and the Cloudflare rules leave /izot-mcp/ out."
+msgstr "Защитата от ботове никога не блокира връзката с AI: анализът на лога я приема за ваша, а правилата за Cloudflare изключват /izot-mcp/."

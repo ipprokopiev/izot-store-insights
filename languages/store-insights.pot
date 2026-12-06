@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.0.0\n"
+"Project-Id-Version: IZOT Insights 3.1.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8041,4 +8041,270 @@ msgstr ""
 
 #: added in 3.0.0
 msgid "One app for the shop: statistics, bot protection with Cloudflare and log analysis, the checkout offer and the product transfer – the separate plugins are no longer needed. A new look in the dashboard and an iPhone-style app with all reports."
+msgstr ""
+
+#: added in 3.1.0
+msgid "🤖 Changes from AI"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Your connection address"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Copy it now – it is shown only once. Anyone with this address can read the shop content and propose changes (they still need your approval), so do not share it."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Connection address"
+msgstr ""
+
+#: added in 3.1.0
+msgid "The connection was removed – that address no longer works."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Give an AI assistant one address and it can work on the SEO of the shop directly: it sees the pages close to the top of Google, their searches and problems, reads products and articles, and proposes better titles, descriptions, texts, questions and answers, image alt texts and related products."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Nothing changes without you:"
+msgstr ""
+
+#: added in 3.1.0
+msgid "every change of the AI waits in Keywords → Changes from AI, where you see before and after and approve or reject it. Approved changes can be reverted."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Name of the connection"
+msgstr ""
+
+#: added in 3.1.0
+msgid "e.g. Claude – my laptop"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Create an address"
+msgstr ""
+
+#: added in 3.1.0
+msgid "not used yet"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Remove this connection? The AI will lose access at once."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Connections"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Last used"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Calls"
+msgstr ""
+
+#: added in 3.1.0
+msgid "No connections yet."
+msgstr ""
+
+#: added in 3.1.0
+msgid "claude.ai (or the Claude Desktop app) → Settings → Connectors → Add custom connector."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Name: “IZOT SEO”; Remote MCP server URL: the address above. Leave OAuth empty and press Add."
+msgstr ""
+
+#: added in 3.1.0
+msgid "In a new chat turn the connector on (the “+” or tools menu) and write for example: “Find the pages closest to the top of Google and improve the first three.”"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Settings → Apps & Connectors → Advanced settings → turn on Developer mode."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Create (connector): name “IZOT SEO”, MCP Server URL: the address above, Authentication: No authentication."
+msgstr ""
+
+#: added in 3.1.0
+msgid "In a chat choose Developer mode and the connector, and ask the same way."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Connectors and Developer mode depend on the plan of your Claude or ChatGPT account. The AI acts with the rights of the user who created the address."
+msgstr ""
+
+#: added in 3.1.0
+msgid "SEO title"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Meta description"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Description / text"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Short description"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Image alt text"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Now"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Proposed"
+msgstr ""
+
+#: added in 3.1.0
+msgid "empty – built automatically"
+msgstr ""
+
+#: added in 3.1.0
+msgid "%d words"
+msgstr ""
+
+#: added in 3.1.0
+msgid "How it will look"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Changes from AI"
+msgstr ""
+
+#: added in 3.1.0
+msgid "What the connected AI assistant proposes. Nothing is changed in the shop until you approve it; approved changes can be reverted below."
+msgstr ""
+
+#: added in 3.1.0
+msgid "No AI is connected yet."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Connect AI"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Approve the selected"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Reject the selected"
+msgstr ""
+
+#: added in 3.1.0
+msgid "edit"
+msgstr ""
+
+#: added in 3.1.0
+msgid "This was changed in the shop after the AI proposed – approving replaces the newer value."
+msgstr ""
+
+#: added in 3.1.0
+msgid "No changes wait for approval."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Applied"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Rejected"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Reverted"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Put back the value from before this change?"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Revert"
+msgstr ""
+
+#: added in 3.1.0
+msgid "History"
+msgstr ""
+
+#: added in 3.1.0
+msgid "When"
+msgstr ""
+
+#: added in 3.1.0
+msgid "What"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Changes from AI (%d)"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Claude or ChatGPT improves the SEO directly"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Connect AI for SEO"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Settings → Connect AI: one address for Claude or ChatGPT (MCP connector). The AI sees the pages close to the top of Google, their searches and problems, reads products, articles and categories, and proposes SEO titles, meta descriptions, texts, questions and answers, image alt texts and related products."
+msgstr ""
+
+#: added in 3.1.0
+msgid "Keywords → Changes from AI: every proposal waits for your approval with before and after; approve, reject, and revert applied changes. A phone notification when new changes arrive."
+msgstr ""
+
+#: added in 3.1.0
+msgid "%d change waits for your approval."
+msgid_plural "%d changes wait for your approval."
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 3.1.0
+msgid "%d change waits"
+msgid_plural "%d changes wait"
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 3.1.0
+msgid "%d change applied."
+msgid_plural "%d changes applied."
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 3.1.0
+msgid "%d change rejected."
+msgid_plural "%d changes rejected."
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 3.1.0
+msgid "%d change reverted."
+msgid_plural "%d changes reverted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: added in 3.1.0
+msgid "empty"
+msgstr ""
+
+#: added in 3.1.0
+msgid "Image of: %s"
+msgstr ""
+
+#: added in 3.1.0
+msgid "The bot protection never blocks the AI connection: the log analysis counts it as yours and the Cloudflare rules leave /izot-mcp/ out."
 msgstr ""

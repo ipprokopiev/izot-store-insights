@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 class SI_Install {
 
-	const DB_VERSION = '2.25.0';
+	const DB_VERSION = '2.28.0';
 
 	public static function tables() {
 		global $wpdb;
@@ -20,6 +20,7 @@ class SI_Install {
 			'push'      => $wpdb->prefix . 'si_push',
 			'push_msgs' => $wpdb->prefix . 'si_push_msgs',
 			'events'    => $wpdb->prefix . 'si_events',
+			'ai_changes' => $wpdb->prefix . 'si_ai_changes',
 		);
 	}
 
@@ -275,6 +276,26 @@ class SI_Install {
   KEY type_time (type,created_at),
   KEY object_id (object_id),
   KEY visitor_id (visitor_id)
+) $charset;" );
+
+		// Changes proposed by an AI assistant (MCP connection) – applied only after approval.
+		dbDelta( "CREATE TABLE {$t['ai_changes']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  kind varchar(12) NOT NULL DEFAULT '',
+  object_type varchar(12) NOT NULL DEFAULT '',
+  object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  field varchar(20) NOT NULL DEFAULT '',
+  old_value longtext NULL,
+  new_value longtext NULL,
+  note text NULL,
+  key_id varchar(12) NOT NULL DEFAULT '',
+  status varchar(10) NOT NULL DEFAULT 'pending',
+  created_at datetime NOT NULL,
+  decided_at datetime DEFAULT NULL,
+  decided_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  KEY status (status),
+  KEY object (object_type,object_id)
 ) $charset;" );
 
 		update_option( 'si_db_version', self::DB_VERSION, false );

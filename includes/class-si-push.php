@@ -87,7 +87,7 @@ class SI_Push {
 
 	public static function prefs( $user_id ) {
 		$p = get_user_meta( $user_id, 'si_push_prefs', true );
-		return wp_parse_args( is_array( $p ) ? $p : array(), array( 'order' => 1, 'cart' => 1, 'cart_min' => 50, 'stock' => 1, 'alert' => 1 ) );
+		return wp_parse_args( is_array( $p ) ? $p : array(), array( 'order' => 1, 'cart' => 1, 'cart_min' => 50, 'stock' => 1, 'alert' => 1, 'ai' => 1 ) );
 	}
 
 	/* ---------- Devices ---------- */

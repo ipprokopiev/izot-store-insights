@@ -1176,3 +1176,43 @@ a.si-wait:hover { background: #d7e6f8; }
 /* Tables inside Settings scroll sideways in their own box – a sticky header there was pushed down by the admin-bar
    offset and covered the first row (2.35.1). Plain header inside that box. */
 .si-app .si-settings-main .si-table thead th { position: static; top: auto; }
+
+/* ---------- v2.28: AI connection and its changes ---------- */
+.si-mcp-new { border-left: 4px solid #1f8a5b; margin-bottom: 16px; }
+.si-mcp-new h3 { margin: 0 0 6px; }
+.si-mcp-warn { background: #fcf0e3; color: #8a4b0f; border-radius: 8px; padding: 8px 12px; }
+.si-mcp-url { display: flex; gap: 8px; }
+.si-mcp-url input { flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 6px 10px; }
+.si-mcp-safe { background: #e6f4ec; color: #0f4a2b; border-radius: 8px; padding: 10px 12px; }
+.si-mcp-safe .dashicons { color: #1f8a5b; }
+.si-mcp-create { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0 18px; }
+.si-mcp-create input[type=text] { min-width: 260px; }
+.si-mcp-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+.si-mcp-how h3 { margin: 0 0 6px; }
+.si-mcp-how ol { margin: 0 0 0 18px; }
+.si-mcp-how li { margin: 0 0 6px; }
+.si-ai-bar { position: sticky; top: 32px; z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px solid var(--si-line); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; box-shadow: 0 2px 8px rgba(16,24,40,.06); }
+.si-ai-bar label { margin-right: auto; font-weight: 600; }
+.si-ai-group { background: #fff; border: 1px solid var(--si-line); border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; }
+.si-ai-group h3 { margin: 0 0 8px; font-size: 15px; }
+.si-ai-group h3 a { text-decoration: none; font-weight: 400; font-size: 12px; }
+.si-ai-card { border-top: 1px solid var(--si-line); padding: 10px 0 4px; }
+.si-ai-head { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.si-ai-note { margin: 6px 0; color: #3c434a; }
+.si-ai-stale { margin: 6px 0; color: #8a4b0f; background: #fcf0e3; border-radius: 6px; padding: 4px 8px; }
+.si-ai-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.si-ai-side { border-radius: 8px; padding: 8px 10px; position: relative; min-width: 0; }
+.si-ai-side.is-old { background: #f6f7f7; color: #50575e; }
+.si-ai-side.is-new { background: #edf7f1; border: 1px solid #b9e0c9; }
+.si-ai-tag { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--si-soft); margin-bottom: 3px; }
+.si-ai-text { max-height: 220px; overflow: auto; white-space: pre-line; }
+.si-ai-faq { margin: 0; padding: 0; list-style: none; }
+.si-ai-faq li { margin: 0 0 6px; }
+.si-ai-faq li.is-diff { background: #d7f0e0; border-radius: 4px; padding: 2px 4px; }
+.si-ai-side.is-old .si-ai-faq li.is-diff { background: #fbe3e3; text-decoration: line-through; }
+.si-ai-side span.si-lk-add, .si-ai-side span.si-lk-same { display: inline-block; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.si-ai-thumb { float: left; margin: 8px 10px 0 0; border-radius: 6px; }
+.si-ai-html { margin: 4px 0 8px; }
+.si-ai-preview { border: 1px dashed var(--si-line); border-radius: 8px; padding: 8px 14px; max-height: 420px; overflow: auto; background: #fff; }
+.si-ai-preview img { max-width: 100%; height: auto; }
+@media (max-width: 900px) { .si-ai-cmp { grid-template-columns: 1fr; } }

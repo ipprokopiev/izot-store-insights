@@ -26,7 +26,13 @@ trait SI_Admin_Seo {
 			return;
 		}
 
-		$nav = array(
+		$waiting = SI_AI_Changes::count_pending();
+		$nav     = array();
+		if ( $waiting ) {
+			/* translators: %d: number of changes */
+			$nav['si-ai-review'] = sprintf( __( 'Changes from AI (%d)', 'store-insights' ), $waiting );
+		}
+		$nav += array(
 			'si-kw-summary' => __( 'Summary', 'store-insights' ),
 			'si-kw-table'   => __( 'Keywords', 'store-insights' ),
 			'si-kw-movers'  => __( 'Rising and falling', 'store-insights' ),
@@ -35,6 +41,9 @@ trait SI_Admin_Seo {
 			'si-kw-entry'   => __( 'Entry pages', 'store-insights' ),
 			'si-guide'      => __( 'How to rank higher', 'store-insights' ),
 		);
+		if ( ! $waiting ) {
+			$nav['si-ai-review'] = __( 'Changes from AI', 'store-insights' );
+		}
 		echo '<nav class="si-subnav" aria-label="' . esc_attr__( 'Sections of the page', 'store-insights' ) . '"><ul>';
 		foreach ( $nav as $id => $label ) {
 			echo '<li><a href="#' . esc_attr( $id ) . '">' . esc_html( $label ) . '</a></li>';
@@ -57,6 +66,7 @@ trait SI_Admin_Seo {
 		echo '</section>';
 
 		self::seo_guide( $since, $days );
+		self::ai_review();
 	}
 
 	/* ---------- Summary ---------- */

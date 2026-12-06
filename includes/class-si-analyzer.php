@@ -145,7 +145,7 @@ final class SI_Analyzer {
 				$own_raw[ $ip ] = array( $ts, 'user', $user );
 			} elseif ( 200 === $st && preg_match( '#^/wp-admin/(?!admin-ajax\.php)[a-z0-9_-]+\.php#i', $req ) && ! isset( $own_raw[ $ip ] ) ) {
 				$own_raw[ $ip ] = array( $ts, 'admin', '' );
-			} elseif ( 200 === $st && preg_match( '#^/(izot-app/|wp-json/izot-insights/v1/app)#', $req ) && ! isset( $own_raw[ $ip ] ) ) {
+			} elseif ( 200 === $st && preg_match( '#^/(izot-app/|izot-mcp/|wp-json/izot-insights/v1/app)#', $req ) && ! isset( $own_raw[ $ip ] ) ) {
 				$own_raw[ $ip ] = array( $ts, 'app', '' ); // only a signed-in manager gets 200 here – e.g. your phone
 			}
 		} );
@@ -556,7 +556,7 @@ final class SI_Analyzer {
 				'title'      => __( 'Scripts, SEO and fake bots', 'store-insights' ),
 				'confidence' => 'high',
 				'why'        => '• ' . implode( "\n• ", $why ),
-				'expr'       => implode( ' or ', $parts ),
+				'expr'       => '(' . implode( ' or ', $parts ) . ') and not starts_with(http.request.uri.path, "/izot-mcp/")', // the AI connection is never blocked
 				'action'     => 'block',
 				'safe'       => __( 'These are not customers’ browsers; the real Google, Bing and Facebook are not affected, and the shop does not use xmlrpc.php.', 'store-insights' ),
 				'samples'    => array(),
@@ -590,7 +590,7 @@ final class SI_Analyzer {
 				'title'      => __( 'Heavy addresses and login attempts', 'store-insights' ),
 				'confidence' => 'medium',
 				'why'        => '• ' . implode( "\n• ", $why ),
-				'expr'       => implode( ' or ', $parts ),
+				'expr'       => '(' . implode( ' or ', $parts ) . ') and not starts_with(http.request.uri.path, "/izot-mcp/")',
 				'action'     => 'managed_challenge',
 				'safe'       => __( 'A check, not a block – a person passes with one click. Logins from your own country are not affected.', 'store-insights' ),
 				'samples'    => array(),

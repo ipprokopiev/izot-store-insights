@@ -81,6 +81,7 @@ trait SI_Admin_Settings {
 			'tracking'  => array( __( 'Tracking and geolocation', 'store-insights' ), 'dashicons-location', __( 'How the country is determined', 'store-insights' ) ),
 			'shield'    => array( __( 'Bot protection', 'store-insights' ), 'dashicons-shield-alt', __( 'Request limit and Cloudflare', 'store-insights' ) ),
 			'search'    => array( 'Google Search Console', 'dashicons-google', __( 'Keywords from Google', 'store-insights' ) ),
+			'mcp'       => array( __( 'Connect AI', 'store-insights' ), 'dashicons-admin-links', __( 'Claude or ChatGPT improves the SEO directly', 'store-insights' ) ),
 			'phone'     => array( __( 'Pair with a phone', 'store-insights' ), 'dashicons-smartphone', __( 'Open the app by scanning a QR code', 'store-insights' ) ),
 			'feeds'     => array( __( 'Product feeds', 'store-insights' ), 'dashicons-rss', __( 'Pazaruvaj, Google Shopping, Facebook', 'store-insights' ) ),
 			'upsell'    => array( __( 'Filament offer', 'store-insights' ), 'dashicons-cart', __( 'Suggest filament at checkout', 'store-insights' ) ),
@@ -136,6 +137,11 @@ trait SI_Admin_Settings {
 		}
 		if ( 'shield' === $section ) {
 			self::section_shield();
+			echo '</div></div>';
+			return;
+		}
+		if ( 'mcp' === $section ) {
+			self::section_mcp();
 			echo '</div></div>';
 			return;
 		}

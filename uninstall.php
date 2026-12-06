@@ -3,7 +3,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 global $wpdb;
-foreach ( array( 'si_visitors', 'si_sessions', 'si_pageviews', 'si_carts', 'si_keywords', 'si_blocklog', 'si_botlog', 'si_stock_alerts', 'si_botpages', 'si_push', 'si_push_msgs', 'si_events' ) as $table ) {
+foreach ( array( 'si_visitors', 'si_sessions', 'si_pageviews', 'si_carts', 'si_keywords', 'si_blocklog', 'si_botlog', 'si_stock_alerts', 'si_botpages', 'si_push', 'si_push_msgs', 'si_events', 'si_ai_changes' ) as $table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore
 }
 delete_option( 'si_settings' );
@@ -20,6 +20,7 @@ delete_option( 'si_sales_excluded' );
 delete_option( 'si_junk_cleaned' );
 delete_option( 'si_feed_key' );
 delete_option( 'si_vapid_private' );
+delete_option( 'si_mcp_keys' );
 delete_option( 'si_vapid_public' );
 delete_metadata( 'user', 0, 'si_push_prefs', '', true );
 delete_metadata( 'user', 0, '_si_pair', '', true );
