@@ -341,17 +341,18 @@ class SI_AI {
 
 	/** Adds brand, GTIN, condition, delivery and return policy to WooCommerce’s product data (JSON-LD). */
 	public static function product_schema( $markup, $product ) {
-		if ( ! SI_Settings::get( 'schema_enabled' ) || ! $product instanceof WC_Product ) {
+		if ( ! $product instanceof WC_Product ) {
 			return $markup;
 		}
-		$s = SI_Settings::all();
-		if ( empty( $markup['brand'] ) ) {
+		$s  = SI_Settings::all();
+		$on = (bool) $s['schema_enabled'];
+		if ( $on && empty( $markup['brand'] ) ) {
 			$brand = SI_Feeds::brand_of( $product );
 			if ( '' !== $brand ) {
 				$markup['brand'] = array( '@type' => 'Brand', 'name' => $brand );
 			}
 		}
-		if ( empty( $markup['gtin'] ) && method_exists( $product, 'get_global_unique_id' ) && $product->get_global_unique_id() ) {
+		if ( $on && empty( $markup['gtin'] ) && method_exists( $product, 'get_global_unique_id' ) && $product->get_global_unique_id() ) {
 			$markup['gtin'] = (string) $product->get_global_unique_id();
 		}
 		if ( empty( $markup['offers'] ) || ! is_array( $markup['offers'] ) ) {
@@ -359,7 +360,12 @@ class SI_AI {
 		}
 		$country  = substr( (string) get_option( 'woocommerce_default_country', 'BG' ), 0, 2 );
 		$currency = get_woocommerce_currency();
-		$ship     = array(
+		// One shop-wide policy: the offers only point to it (Google reads it from the Organization).
+		$policy = $s['schema_shipping'] && 'policy' === $s['schema_ship_mode'] && $product->needs_shipping();
+		if ( $policy ) {
+			self::$ship_used = true;
+		}
+		$ship     = $policy ? array( '@type' => 'OfferShippingDetails', 'hasShippingService' => array( '@id' => self::ship_policy_id() ) ) : array(
 			'@type'               => 'OfferShippingDetails',
 			'shippingRate'        => array( '@type' => 'MonetaryAmount', 'value' => (float) $s['schema_ship_cost'], 'currency' => $currency ),
 			'shippingDestination' => array( '@type' => 'DefinedRegion', 'addressCountry' => $country ),
@@ -377,19 +383,106 @@ class SI_AI {
 			'returnMethod'         => 'https://schema.org/ReturnByMail',
 			'returnFees'           => 'free' === $s['schema_return_fees'] ? 'https://schema.org/FreeReturn' : 'https://schema.org/ReturnFeesCustomerResponsibility',
 		);
+		$single = isset( $markup['offers']['@type'] );
+		if ( $single ) {
+			$markup['offers'] = array( $markup['offers'] );
+		}
 		foreach ( $markup['offers'] as $i => $offer ) {
 			if ( ! is_array( $offer ) ) {
 				continue;
 			}
-			$markup['offers'][ $i ]['itemCondition'] = 'https://schema.org/NewCondition';
-			if ( $s['schema_shipping'] && empty( $offer['shippingDetails'] ) ) {
+			if ( $on ) {
+				$markup['offers'][ $i ]['itemCondition'] = 'https://schema.org/NewCondition';
+			}
+			$same_cur = empty( $offer['priceCurrency'] ) || $offer['priceCurrency'] === $currency;
+			if ( $s['schema_shipping'] && ( $policy || 'policy' !== $s['schema_ship_mode'] ) && $same_cur && empty( $offer['shippingDetails'] ) ) {
 				$markup['offers'][ $i ]['shippingDetails'] = $ship;
 			}
 			if ( $s['schema_returns'] && empty( $offer['hasMerchantReturnPolicy'] ) ) {
 				$markup['offers'][ $i ]['hasMerchantReturnPolicy'] = $returns;
 			}
 		}
+		if ( $single ) {
+			$markup['offers'] = $markup['offers'][0];
+		}
 		return $markup;
+	}
+
+	/* ---------- Shop-wide delivery policy (Organization → hasShippingService) ---------- */
+
+	/** A product on this page points to the policy; set while WooCommerce builds the product data. */
+	private static $ship_used = false;
+	/** The policy was already put inside the Organization of the SEO plugin. */
+	private static $ship_done = false;
+
+	public static function ship_policy_id() {
+		return home_url( '/#shipping-policy' );
+	}
+
+	private static function ship_policy_on() {
+		return SI_Settings::get( 'schema_shipping' ) && 'policy' === SI_Settings::get( 'schema_ship_mode' );
+	}
+
+	/** The delivery policy as schema.org ShippingService – name, country, price (exact or “up to”), free from, times. */
+	public static function ship_policy() {
+		$s        = SI_Settings::all();
+		$country  = substr( (string) get_option( 'woocommerce_default_country', 'BG' ), 0, 2 );
+		$currency = get_woocommerce_currency();
+		$dest     = array( '@type' => 'DefinedRegion', 'addressCountry' => $country );
+		$period   = function ( $min, $max ) {
+			return array( '@type' => 'ServicePeriod', 'duration' => array( '@type' => 'QuantitativeValue', 'minValue' => (int) $min, 'maxValue' => (int) $max, 'unitCode' => 'DAY' ) );
+		};
+		$rate     = array( '@type' => 'MonetaryAmount', 'currency' => $currency );
+		$rate[ 'max' === $s['schema_ship_rate'] ? 'maxValue' : 'value' ] = (float) $s['schema_ship_cost'];
+		$cond     = array(
+			'@type'               => 'ShippingConditions',
+			'shippingDestination' => $dest,
+			'shippingRate'        => $rate,
+			'transitTime'         => $period( 1, max( 1, (int) $s['schema_transit_days'] ) ),
+		);
+		$free     = (float) $s['schema_ship_free_from'];
+		if ( $free > 0 ) {
+			$cond['orderValue'] = array( '@type' => 'MonetaryAmount', 'currency' => $currency, 'minValue' => 0, 'maxValue' => $free );
+			$conds              = array(
+				$cond,
+				array_merge( $cond, array(
+					'orderValue'   => array( '@type' => 'MonetaryAmount', 'currency' => $currency, 'minValue' => $free ),
+					'shippingRate' => array( '@type' => 'MonetaryAmount', 'currency' => $currency, 'value' => 0 ),
+				) ),
+			);
+		} else {
+			$conds = $cond;
+		}
+		$name = trim( (string) $s['schema_ship_name'] );
+		if ( '' === $name ) {
+			/* translators: %s: country */
+			$name = sprintf( __( 'Delivery in %s', 'store-insights' ), WC()->countries->countries[ $country ] ?? $country );
+		}
+		return array(
+			'@type'              => 'ShippingService',
+			'@id'                => self::ship_policy_id(),
+			'name'               => $name,
+			'handlingTime'       => $period( 0, (int) $s['schema_handling_days'] ),
+			'shippingConditions' => $conds,
+		);
+	}
+
+	/** Yoast SEO: the policy goes inside the shop’s Organization. */
+	public static function ship_policy_yoast( $org ) {
+		if ( ! self::ship_policy_on() || ! is_array( $org ) || ! empty( $org['hasShippingService'] ) ) {
+			return $org;
+		}
+		$org['hasShippingService'] = self::ship_policy();
+		self::$ship_done           = true;
+		return $org;
+	}
+
+	/** Without Yoast's Organization: the policy as its own node on the page, so the products' reference resolves. */
+	public static function ship_policy_footer() {
+		if ( self::$ship_done || ! self::$ship_used || ! self::ship_policy_on() ) {
+			return;
+		}
+		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org' ) + self::ship_policy(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 	}
 
 	/** What the product data (for Google and AI) is missing – for the check in the “AI visibility” tab. */
@@ -420,6 +513,8 @@ class SI_AI {
 		add_action( 'init', array( __CLASS__, 'serve_llms' ), 99 ); // after WooCommerce has registered products and categories
 		add_action( 'template_redirect', array( __CLASS__, 'log_ua_bot' ), 0 );
 		add_filter( 'woocommerce_structured_data_product', array( __CLASS__, 'product_schema' ), 20, 2 );
+		add_filter( 'wpseo_schema_organization', array( __CLASS__, 'ship_policy_yoast' ), 20 );
+		add_action( 'wp_footer', array( __CLASS__, 'ship_policy_footer' ), 20 ); // after WooCommerce prints the product data (priority 10)
 		foreach ( array( 'save_post_product', 'edited_product_cat', 'created_product_cat', 'update_option_si_settings' ) as $hook ) {
 			add_action( $hook, function () {
 				delete_transient( 'si_llms_txt' );

@@ -1325,3 +1325,6 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-ai-preview h2:first-child { margin-top: 6px; }
 .si-app .si-ai-art-note { margin: 8px 0 0; font-size: 12.5px; }
 @media (max-width: 700px) { .si-app .si-ai-art > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Delivery policy choice (3.3.0) */
+.si-ai-inline.si-ship-mode { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid var(--iz-line, #e4e6ea); border-radius: 10px; }

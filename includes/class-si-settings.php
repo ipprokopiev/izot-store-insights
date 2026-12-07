@@ -34,6 +34,10 @@ class SI_Settings {
 			'schema_returns'      => 0,
 			'schema_return_days'  => 14,
 			'schema_return_fees'  => 'customer',
+			'schema_ship_mode'    => 'offer', // offer: the price in every product; policy: one shop-wide delivery policy (Organization → hasShippingService)
+			'schema_ship_name'    => '',
+			'schema_ship_rate'    => 'exact', // exact price, or "up to" (maxValue)
+			'schema_ship_free_from' => 0,     // free delivery from this order value (0 = none)
 			'feeds_out_of_stock'  => 0,
 			'feeds_excluded_cats' => array(),
 			'feeds_brand'         => '',

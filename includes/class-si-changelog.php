@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.3.0' => array(
+				'title' => __( 'Delivery policy for Google', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'AI visibility → Product data: one delivery policy for the whole shop (name, price exact or “up to”, free from, preparation and delivery days). It goes into the shop’s Organization data and every product points to it – the way Google now recommends. No code in the theme is needed any more.', 'store-insights' ) ),
+					array( 'improved', __( 'Delivery and returns in the product data work even when brand and barcode are turned off.', 'store-insights' ) ),
+				),
+			),
 			'3.2.0' => array(
 				'title' => __( 'AI that sees carts, traffic and writes articles', 'store-insights' ),
 				'items' => array(
