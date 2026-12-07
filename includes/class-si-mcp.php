@@ -210,6 +210,8 @@ class SI_MCP {
 			. '3) improve with the propose_* tools. IMPORTANT: every propose_* call only creates a PROPOSAL – nothing changes in the shop until the owner approves it in WordPress. Tell the user that the changes wait for approval in IZOT Insights → Keywords → Changes from AI. '
 			. 'Rules: never invent technical values, prices, stock or delivery terms; keep facts that are already on the page; SEO title max ~60 characters with the main keyword near the start; meta description 120–155 characters; '
 			. 'keep the existing HTML structure, links and images when rewriting a description; do not keyword-stuff. Always give a short "reason" for each proposal. '
+			. 'Sales questions: carts_report (why orders are lost), product_funnel, traffic_report and ai_visibility are read only and contain no personal data of customers – use them to find the pages worth improving first and explain the numbers simply. '
+			. 'Bulk SEO: list_category_items, then propose_seo_bulk for the whole category (the owner approves all at once). Blog: propose_article – after approval it becomes a draft the owner publishes. '
 			. 'SEO plugin on the site: ' . ( $plugin ? $plugin : 'none (IZOT Insights stores the title and description itself)' ) . '.';
 	}
 
@@ -220,6 +222,7 @@ class SI_MCP {
 		$ro   = array( 'readOnlyHint' => true, 'openWorldHint' => false );
 		$prop = array( 'readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false );
 		$why  = array( 'type' => 'string', 'description' => 'Short reason shown to the owner when approving (which searches it targets, what problem it fixes).' );
+		$days = array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 365, 'default' => 30, 'description' => 'Period: the last N days.' );
 		return array(
 			array(
 				'name'        => 'seo_overview',
@@ -355,6 +358,113 @@ class SI_MCP {
 				),
 				'annotations' => $prop,
 			),
+			array(
+				'name'        => 'carts_report',
+				'title'       => 'Abandoned carts and checkout errors',
+				'description' => 'Why orders are lost, for the last N days (totals and products only – no customer names, emails or phones): carts by status with their value, the products left in carts most often, the page where customers with an abandoned cart left (checkout, cart, product, browsing) and the error messages customers saw in the cart and at the checkout with how many of them did not order. Use it to explain the losses to the owner and suggest concrete fixes; improve the product pages of the most abandoned products with the propose_* tools.',
+				'inputSchema' => array( 'type' => 'object', 'properties' => array( 'days' => $days ) ),
+				'annotations' => $ro,
+			),
+			array(
+				'name'        => 'product_funnel',
+				'title'       => 'Product funnel',
+				'description' => 'For each product: people who viewed it, added it to the cart and ordered it, with a flag: "many views, few adds" (the product page does not convince – improve the text, photos, questions and answers), "added, but not bought" (a problem with price, delivery or the checkout) or "liked – show it more". The best candidates for propose_content and propose_faq.',
+				'inputSchema' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'days'  => $days,
+						'limit' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 40 ),
+					),
+				),
+				'annotations' => $ro,
+			),
+			array(
+				'name'        => 'traffic_report',
+				'title'       => 'Traffic sources',
+				'description' => 'Where visitors come from for the last N days: visits and visitors, channels (search, ads, social, AI, direct…), sources with their orders and revenue, the landing pages that lead to orders, UTM campaigns, referring sites and the keywords from ads.',
+				'inputSchema' => array( 'type' => 'object', 'properties' => array( 'days' => $days ) ),
+				'annotations' => $ro,
+			),
+			array(
+				'name'        => 'ai_visibility',
+				'title'       => 'AI visibility',
+				'description' => 'How AI assistants see the shop: visits, orders and revenue from ChatGPT, Perplexity, Gemini, Copilot, Claude and others, the pages AI sends people to, which AI and search bots read the shop (pages read) and whether robots.txt blocks them. Use it to advise what to improve so AI recommends the shop more.',
+				'inputSchema' => array( 'type' => 'object', 'properties' => array( 'days' => $days ) ),
+				'annotations' => $ro,
+			),
+			array(
+				'name'        => 'list_category_items',
+				'title'       => 'Pages of a category',
+				'description' => 'All products of a product category (or the articles of a blog category with type "post"), each with its current SEO title, meta description, short text and the images without alt text – the input for propose_seo_bulk. Returns 50 per call; use offset for more.',
+				'inputSchema' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'category_id' => array( 'type' => 'integer', 'description' => 'Product category id (from search_content type "category"), or a blog category id with type "post".' ),
+						'type'        => array( 'type' => 'string', 'enum' => array( 'product', 'post' ), 'default' => 'product' ),
+						'offset'      => array( 'type' => 'integer', 'minimum' => 0, 'default' => 0 ),
+					),
+					'required'   => array( 'category_id' ),
+				),
+				'annotations' => $ro,
+			),
+			array(
+				'name'        => 'propose_seo_bulk',
+				'title'       => 'Propose SEO for many pages',
+				'description' => 'Propose SEO titles, meta descriptions and image alt texts for many pages at once (for example a whole category from list_category_items): up to 60 pages and 100 images per call. Every item becomes a PROPOSAL; the owner approves them all with one click. Write each one for its own page – no copy-paste texts.',
+				'inputSchema' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'items'  => array(
+							'type'     => 'array',
+							'maxItems' => 60,
+							'items'    => array(
+								'type'       => 'object',
+								'properties' => array(
+									'type'        => $obj,
+									'id'          => array( 'type' => 'integer' ),
+									'title'       => array( 'type' => 'string', 'description' => 'SEO title, max ~60 characters.' ),
+									'description' => array( 'type' => 'string', 'description' => 'Meta description, 120–155 characters.' ),
+								),
+								'required'   => array( 'type', 'id' ),
+							),
+						),
+						'images' => array(
+							'type'     => 'array',
+							'maxItems' => 100,
+							'items'    => array(
+								'type'       => 'object',
+								'properties' => array(
+									'image_id' => array( 'type' => 'integer' ),
+									'alt'      => array( 'type' => 'string', 'description' => 'What the image shows, max 125 characters.' ),
+								),
+								'required'   => array( 'image_id', 'alt' ),
+							),
+						),
+						'reason' => $why,
+					),
+				),
+				'annotations' => $prop,
+			),
+			array(
+				'name'        => 'propose_article',
+				'title'       => 'Propose a blog article',
+				'description' => 'Propose a new blog article. After the owner approves it, it is saved as a DRAFT with its SEO title and meta description – it is never published automatically; the owner reads, edits and publishes it. Write a useful, original article for the shop’s customers (a guide, comparison, how-to) around a real search need; link to the shop’s real products and categories (their URLs from search_content); use h2/h3 headings, short paragraphs and lists; never invent prices, stock, technical values or delivery terms. Blog categories are listed in seo_overview.',
+				'inputSchema' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'title'           => array( 'type' => 'string', 'description' => 'Article title (H1).' ),
+						'html'            => array( 'type' => 'string', 'description' => 'The article body as HTML (no H1), at least ~300 words.' ),
+						'excerpt'         => array( 'type' => 'string', 'description' => 'A short summary, 1–2 sentences.' ),
+						'seo_title'       => array( 'type' => 'string', 'description' => 'Max ~60 characters.' ),
+						'seo_description' => array( 'type' => 'string', 'description' => '120–155 characters.' ),
+						'categories'      => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Names of existing blog categories.' ),
+						'tags'            => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'maxItems' => 10 ),
+						'reason'          => $why,
+					),
+					'required'   => array( 'title', 'html' ),
+				),
+				'annotations' => $prop,
+			),
 		);
 	}
 
@@ -380,6 +490,20 @@ class SI_MCP {
 				return self::t_alt( $a );
 			case 'propose_related':
 				return self::t_related( $a );
+			case 'carts_report':
+				return self::t_carts( $a );
+			case 'product_funnel':
+				return self::t_funnel( $a );
+			case 'traffic_report':
+				return self::t_traffic( $a );
+			case 'ai_visibility':
+				return self::t_ai( $a );
+			case 'list_category_items':
+				return self::t_category_items( $a );
+			case 'propose_seo_bulk':
+				return self::t_seo_bulk( $a );
+			case 'propose_article':
+				return self::t_article( $a );
 		}
 		return new WP_Error( 'unknown', 'Unknown tool: ' . $name );
 	}
@@ -448,6 +572,9 @@ class SI_MCP {
 			'products'              => array( 'total' => $c['product'][1], 'with_faq' => $c['product'][0], 'with_upsells' => $l['up'], 'with_cross_sells' => $l['cross'] ),
 			'categories'            => array( 'total' => $c['term'][1], 'with_faq' => $c['term'][0] ),
 			'proposals_waiting'     => SI_AI_Changes::count_pending(),
+			'blog_categories'       => array_values( array_map( function ( $c ) {
+				return array( 'id' => (int) $c->term_id, 'name' => $c->name, 'articles' => (int) $c->count );
+			}, (array) get_categories( array( 'hide_empty' => false, 'number' => 50 ) ) ) ),
 			'top_opportunities'     => $opp,
 			'note'                  => SI_GSC::is_connected() ? '' : 'Google Search Console is not connected – keyword data is not available; improve pages from their content.',
 		);
@@ -653,10 +780,13 @@ class SI_MCP {
 	}
 
 	private static function t_proposals( $status ) {
-		$labels = array( 'meta' => 'SEO meta', 'content' => 'text', 'faq' => 'questions and answers', 'alt' => 'image alt', 'linked' => 'related products' );
+		$labels = array( 'meta' => 'SEO meta', 'content' => 'text', 'faq' => 'questions and answers', 'alt' => 'image alt', 'linked' => 'related products', 'article' => 'blog article (draft)' );
 		$out    = array();
 		foreach ( SI_AI_Changes::rows( 'history' === $status ? 'history' : 'pending', 100 ) as $r ) {
 			$it    = SI_AI_Changes::label( $r->object_type, (int) $r->object_id );
+			if ( 'article' === $r->kind && ! (int) $r->object_id ) {
+				$it[0] = (string) ( $r->new['title'] ?? '' );
+			}
 			$out[] = array( 'proposal_id' => (int) $r->id, 'status' => $r->status, 'what' => ( $labels[ $r->kind ] ?? $r->kind ) . ' / ' . $r->field, 'object' => $it[0], 'object_id' => (int) $r->object_id, 'proposed_at' => $r->created_at . ' UTC', 'decided_at' => $r->decided_at ? $r->decided_at . ' UTC' : null );
 		}
 		return $out;
@@ -678,12 +808,18 @@ class SI_MCP {
 			}
 			$r = SI_AI_Changes::propose( 'meta', $st, $id, $f, mb_substr( $v, 0, $max ), $a['reason'] ?? '', self::$key_id );
 			if ( is_wp_error( $r ) ) {
+				if ( 'same' === $r->get_error_code() ) {
+					continue;
+				}
+				if ( $done ) {
+					break; // keep the title that was already proposed
+				}
 				return $r;
 			}
 			$done[] = $r;
 		}
 		if ( ! $done ) {
-			return new WP_Error( 'empty', 'Give a title and/or a description.' );
+			return new WP_Error( 'empty', 'Nothing new: give a title and/or a description that differ from the current ones.' );
 		}
 		return array( 'proposal_ids' => $done, 'status' => 'pending', 'message' => 'SEO meta proposed – waiting for the owner’s approval in IZOT Insights → Keywords → Changes from AI.' );
 	}
@@ -736,7 +872,7 @@ class SI_MCP {
 
 	private static function t_alt( $a ) {
 		$ids = array();
-		foreach ( array_slice( (array) ( $a['items'] ?? array() ), 0, 30 ) as $it ) {
+		foreach ( array_slice( (array) ( $a['items'] ?? array() ), 0, 100 ) as $it ) {
 			$iid = absint( $it['image_id'] ?? 0 );
 			$alt = mb_substr( sanitize_text_field( (string) ( $it['alt'] ?? '' ) ), 0, 150 );
 			if ( ! $iid || ! wp_attachment_is_image( $iid ) || '' === $alt ) {
@@ -786,6 +922,407 @@ class SI_MCP {
 			return new WP_Error( 'empty', 'Nothing new to propose' . ( $bad ? ' (not existing: #' . implode( ', #', $bad ) . ')' : '' ) . '.' );
 		}
 		return array( 'proposal_ids' => $done, 'status' => 'pending', 'left_out' => $bad, 'message' => 'Related products proposed – waiting for approval.' );
+	}
+
+	/* ---------- Carts, funnel, traffic and AI visibility (read only, no personal data) ---------- */
+
+	/** [days, since as GMT mysql]. */
+	private static function since( $a ) {
+		$days = max( 1, min( 365, (int) ( $a['days'] ?? 30 ) ) );
+		return array( $days, gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) );
+	}
+
+	private static function page_name( $path ) {
+		return wp_strip_all_tags( (string) SI_Admin::page_name( (string) $path ) );
+	}
+
+	private static function t_carts( $a ) {
+		global $wpdb;
+		$t = SI_Install::tables();
+		list( $days, $since ) = self::since( $a );
+		$status = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) n, SUM(cart_total) v FROM {$t['carts']} WHERE created_at >= %s GROUP BY status", $since ) ) as $r ) { // phpcs:ignore
+			$status[ $r->status ] = array( 'carts' => (int) $r->n, 'value' => round( (float) $r->v, 2 ) );
+		}
+
+		// Products left in abandoned carts.
+		$agg = array();
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT items FROM {$t['carts']} WHERE status IN ('abandoned','lost') AND created_at >= %s ORDER BY id DESC LIMIT 2000", $since ) ) as $blob ) { // phpcs:ignore
+			$items = json_decode( (string) $blob, true );
+			foreach ( is_array( $items ) ? $items : array() as $it ) {
+				$pid = (int) ( $it['product_id'] ?? 0 );
+				if ( ! $pid || in_array( $pid, SI_Sales::excluded(), true ) ) {
+					continue;
+				}
+				if ( ! isset( $agg[ $pid ] ) ) {
+					$agg[ $pid ] = array( 'id' => $pid, 'name' => wp_strip_all_tags( (string) ( $it['name'] ?? get_the_title( $pid ) ) ), 'carts' => 0, 'units' => 0, 'value' => 0.0 );
+				}
+				$agg[ $pid ]['carts']++;
+				$agg[ $pid ]['units'] += (int) ( $it['qty'] ?? 1 );
+				$agg[ $pid ]['value'] += (float) ( $it['price'] ?? 0 ) * (int) ( $it['qty'] ?? 1 );
+			}
+		}
+		usort( $agg, function ( $x, $y ) {
+			return $y['carts'] <=> $x['carts'];
+		} );
+		$top = array();
+		foreach ( array_slice( $agg, 0, 15 ) as $p ) {
+			$pp    = wc_get_product( $p['id'] );
+			$top[] = array_merge( $p, array(
+				'value'    => round( $p['value'], 2 ),
+				'url'      => get_permalink( $p['id'] ),
+				'price'    => $pp ? (float) wc_get_price_to_display( $pp ) : null,
+				'in_stock' => $pp ? $pp->is_in_stock() : null,
+			) );
+		}
+
+		// The last page before the cart was abandoned.
+		$where = array( 'checkout' => 0, 'cart' => 0, 'product' => 0, 'browsing' => 0, 'other' => 0 );
+		$pages = array();
+		foreach ( $wpdb->get_col( $wpdb->prepare(
+			"SELECT (SELECT CONCAT(p.page_type, '|', p.path) FROM {$t['pageviews']} p
+			         WHERE p.visitor_id = c.visitor_id AND p.created_at <= DATE_ADD(COALESCE(c.abandoned_at, c.updated_at), INTERVAL 30 MINUTE)
+			         ORDER BY p.created_at DESC, p.id DESC LIMIT 1)
+			 FROM {$t['carts']} c WHERE c.status IN ('abandoned','lost') AND c.created_at >= %s ORDER BY c.id DESC LIMIT 1000",
+			$since
+		) ) as $ex ) { // phpcs:ignore
+			if ( ! $ex ) {
+				$where['other']++;
+				continue;
+			}
+			list( $type, $path ) = explode( '|', $ex, 2 );
+			$g = in_array( $type, array( 'checkout', 'cart', 'product' ), true ) ? $type : ( in_array( $type, array( 'category', 'shop', 'search', 'home' ), true ) ? 'browsing' : 'other' );
+			$where[ $g ]++;
+			$pages[ $path ] = ( $pages[ $path ] ?? 0 ) + 1;
+		}
+		arsort( $pages );
+		$last = array();
+		foreach ( array_slice( $pages, 0, 8, true ) as $path => $n ) {
+			$last[] = array( 'page' => self::page_name( $path ), 'url' => home_url( $path ), 'carts' => $n );
+		}
+
+		$errors = array();
+		foreach ( SI_Events::errors( $since, '' ) as $r ) {
+			$errors[] = array(
+				'message'          => $r->text,
+				'where'            => $r->path,
+				'times'            => (int) $r->n,
+				'people'           => (int) $r->vis,
+				'people_not_ordered' => max( 0, (int) $r->vis - (int) $r->ordered ),
+				'last_seen'        => $r->last . ' UTC',
+				'tip'              => SI_Events::advice( $r->text ),
+			);
+		}
+		return array(
+			'period_days'              => $days,
+			'currency'                 => get_woocommerce_currency(),
+			'carts_by_status'          => $status,
+			'status_meaning'           => 'abandoned: left, reminders may still go out; recovered: ordered after a reminder; lost: left for good; converted: ordered; active: still shopping.',
+			'most_abandoned_products'  => $top,
+			'where_customers_leave'    => $where,
+			'last_pages_before_leaving' => $last,
+			'checkout_errors'          => $errors,
+		);
+	}
+
+	private static function t_funnel( $a ) {
+		list( $days, $since ) = self::since( $a );
+		$f   = SI_Events::funnel( $since, '', array(), max( 1, min( 100, (int) ( $a['limit'] ?? 40 ) ) ) );
+		$tot = $f['totals'];
+		$pct = function ( $x, $y ) {
+			return $y > 0 ? round( $x / $y * 100, 1 ) : null;
+		};
+		$cart_r = $pct( $tot['add'], $tot['vis'] );
+		$buy_r  = $pct( $tot['ord'], $tot['add'] );
+		$rows   = array();
+		foreach ( $f['rows'] as $r ) {
+			$p = wc_get_product( $r['id'] );
+			if ( ! $p ) {
+				continue;
+			}
+			$cr   = $pct( $r['add'], $r['vis'] );
+			$br   = $pct( $r['orders'], $r['add'] );
+			$flag = '';
+			if ( $r['vis'] >= 20 && null !== $cart_r && null !== $cr && $cr < $cart_r * 0.5 ) {
+				$flag = 'many views, few adds';
+			} elseif ( $r['add'] >= 3 && null !== $buy_r && null !== $br && $br < $buy_r * 0.5 ) {
+				$flag = 'added, but not bought';
+			} elseif ( $r['vis'] >= 10 && null !== $cart_r && null !== $cr && $cr > $cart_r * 1.5 ) {
+				$flag = 'liked – show it more';
+			}
+			$rows[] = array(
+				'id'             => $r['id'],
+				'name'           => wp_strip_all_tags( $p->get_name() ),
+				'url'            => get_permalink( $r['id'] ),
+				'viewed_people'  => $r['vis'],
+				'added_to_cart'  => $r['add'],
+				'orders'         => $r['orders'],
+				'view_to_cart_%' => $cr,
+				'cart_to_order_%' => $br,
+				'in_stock'       => $p->is_in_stock(),
+				'flag'           => $flag,
+			);
+		}
+		return array(
+			'period_days' => $days,
+			'shop_average' => array( 'viewed_people' => $tot['vis'], 'added_to_cart' => $tot['add'], 'orders' => $tot['ord'], 'view_to_cart_%' => $cart_r, 'cart_to_order_%' => $buy_r ),
+			'products'    => $rows,
+		);
+	}
+
+	private static function t_traffic( $a ) {
+		global $wpdb;
+		$t = SI_Install::tables();
+		list( $days, $since ) = self::since( $a );
+		$ok  = "c.status IN ('converted','recovered')";
+		$tot = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, COUNT(DISTINCT visitor_id) v FROM {$t['sessions']} WHERE started_at >= %s", $since ) ); // phpcs:ignore
+		$med = function ( $m ) {
+			return wp_strip_all_tags( (string) SI_Admin::medium_label( '' === (string) $m ? '(none)' : $m ) );
+		};
+		$channels = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT medium, COUNT(*) n FROM {$t['sessions']} WHERE started_at >= %s GROUP BY medium ORDER BY n DESC LIMIT 20", $since ) ) as $r ) { // phpcs:ignore
+			$channels[] = array( 'channel' => $med( $r->medium ), 'visits' => (int) $r->n );
+		}
+		$sources = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare(
+			"SELECT s.source, s.medium, COUNT(DISTINCT s.session_id) n, COUNT(DISTINCT s.visitor_id) v,
+			        COUNT(DISTINCT CASE WHEN {$ok} THEN c.id END) orders, COALESCE(SUM(CASE WHEN {$ok} THEN c.order_total END),0) revenue
+			 FROM {$t['sessions']} s LEFT JOIN {$t['carts']} c ON c.session_id = s.session_id
+			 WHERE s.started_at >= %s GROUP BY s.source, s.medium ORDER BY n DESC LIMIT 20",
+			$since
+		) ) as $r ) { // phpcs:ignore
+			$sources[] = array( 'source' => '' === $r->source ? '(direct)' : $r->source, 'channel' => $med( $r->medium ), 'visits' => (int) $r->n, 'visitors' => (int) $r->v, 'orders' => (int) $r->orders, 'revenue' => round( (float) $r->revenue, 2 ) );
+		}
+		$landing = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare(
+			"SELECT s.landing_page p, COUNT(DISTINCT s.session_id) n,
+			        COUNT(DISTINCT CASE WHEN {$ok} THEN c.id END) orders, COALESCE(SUM(CASE WHEN {$ok} THEN c.order_total END),0) revenue
+			 FROM {$t['sessions']} s LEFT JOIN {$t['carts']} c ON c.session_id = s.session_id
+			 WHERE s.started_at >= %s AND s.landing_page <> '' GROUP BY s.landing_page ORDER BY orders DESC, n DESC LIMIT 20",
+			$since
+		) ) as $r ) { // phpcs:ignore
+			$landing[] = array( 'page' => self::page_name( $r->p ), 'url' => home_url( $r->p ), 'visits' => (int) $r->n, 'orders' => (int) $r->orders, 'revenue' => round( (float) $r->revenue, 2 ), 'conversion_%' => $r->n ? round( $r->orders / $r->n * 100, 1 ) : 0 );
+		}
+		$campaigns = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT campaign, source, COUNT(*) n FROM {$t['sessions']} WHERE started_at >= %s AND campaign <> '' GROUP BY campaign, source ORDER BY n DESC LIMIT 15", $since ) ) as $r ) { // phpcs:ignore
+			$campaigns[] = array( 'campaign' => $r->campaign, 'source' => $r->source, 'visits' => (int) $r->n );
+		}
+		$referrers = array();
+		// Only the site name – the full address can carry search terms, click ids or emails.
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT referrer, COUNT(*) n FROM {$t['sessions']} WHERE started_at >= %s AND referrer <> '' GROUP BY referrer ORDER BY n DESC LIMIT 300", $since ) ) as $r ) { // phpcs:ignore
+			$host = preg_replace( '/^www\./i', '', (string) wp_parse_url( (string) $r->referrer, PHP_URL_HOST ) );
+			if ( '' !== $host ) {
+				$referrers[ $host ] = ( $referrers[ $host ] ?? 0 ) + (int) $r->n;
+			}
+		}
+		arsort( $referrers );
+		$referrers = array_map( function ( $host, $n ) {
+			return array( 'site' => $host, 'visits' => $n );
+		}, array_keys( array_slice( $referrers, 0, 15, true ) ), array_slice( $referrers, 0, 15, true ) );
+		$keywords = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT keyword, source, COUNT(*) n FROM {$t['sessions']} WHERE started_at >= %s AND keyword <> '' GROUP BY keyword, source ORDER BY n DESC LIMIT 15", $since ) ) as $r ) { // phpcs:ignore
+			$keywords[] = array( 'keyword' => $r->keyword, 'source' => $r->source, 'visits' => (int) $r->n );
+		}
+		return array(
+			'period_days'               => $days,
+			'currency'                  => get_woocommerce_currency(),
+			'visits'                    => (int) $tot->n,
+			'visitors'                  => (int) $tot->v,
+			'channels'                  => $channels,
+			'sources'                   => $sources,
+			'landing_pages_with_orders' => $landing,
+			'utm_campaigns'             => $campaigns,
+			'referring_sites'           => $referrers,
+			'ad_keywords'               => $keywords,
+		);
+	}
+
+	private static function t_ai( $a ) {
+		global $wpdb;
+		$t = SI_Install::tables();
+		list( $days, $since ) = self::since( $a );
+		$by = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare(
+			"SELECT s.source, COUNT(DISTINCT s.visitor_id) v, COUNT(DISTINCT s.session_id) n,
+			        COUNT(DISTINCT CASE WHEN c.status IN ('converted','recovered') THEN c.id END) orders,
+			        COALESCE(SUM(CASE WHEN c.status IN ('converted','recovered') THEN c.order_total END),0) revenue
+			 FROM {$t['sessions']} s LEFT JOIN {$t['carts']} c ON c.session_id = s.session_id
+			 WHERE s.medium = 'ai' AND s.started_at >= %s GROUP BY s.source LIMIT 100",
+			$since
+		) ) as $r ) { // phpcs:ignore
+			$name = SI_AI::assistant_name( $r->source );
+			$by[ $name ] = $by[ $name ] ?? array( 'assistant' => $name, 'visits' => 0, 'visitors' => 0, 'orders' => 0, 'revenue' => 0.0 );
+			$by[ $name ]['visits']   += (int) $r->n;
+			$by[ $name ]['visitors'] += (int) $r->v;
+			$by[ $name ]['orders']   += (int) $r->orders;
+			$by[ $name ]['revenue']  += round( (float) $r->revenue, 2 );
+		}
+		usort( $by, function ( $x, $y ) {
+			return $y['visits'] <=> $x['visits'];
+		} );
+		$all   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['sessions']} WHERE started_at >= %s", $since ) ); // phpcs:ignore
+		$ai    = array_sum( array_column( $by, 'visits' ) );
+		$pages = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT landing_page p, COUNT(*) n FROM {$t['sessions']} WHERE medium = 'ai' AND started_at >= %s GROUP BY landing_page ORDER BY n DESC LIMIT 15", $since ) ) as $r ) { // phpcs:ignore
+			$pages[] = array( 'page' => self::page_name( $r->p ), 'url' => home_url( $r->p ), 'visits' => (int) $r->n );
+		}
+		// Bots: the bot log keeps 30 days.
+		$bd    = min( 30, $days );
+		$hits  = $wpdb->get_results( $wpdb->prepare( "SELECT source, SUM(hits) h, MAX(last_at) last FROM {$t['botlog']} WHERE day >= %s GROUP BY source", gmdate( 'Y-m-d', time() - $bd * DAY_IN_SECONDS ) ), OBJECT_K ); // phpcs:ignore
+		$group = array( 'ai' => 'AI search and assistants', 'ua' => 'other AI bot', 'search' => 'search engine', 'training' => 'AI training' );
+		list( $robots ) = SI_AI::robots_txt();
+		$bots = array();
+		foreach ( SI_AI::bot_catalog() as $id => $b ) {
+			if ( ! isset( $group[ $b[1] ] ) || ( 'search' === $b[1] && 0 === strpos( $id, 'google_' ) && 'google_common' !== $id ) ) {
+				continue;
+			}
+			$bots[] = array(
+				'bot'         => $b[0],
+				'kind'        => $group[ $b[1] ],
+				'pages_read'  => isset( $hits[ $id ] ) ? (int) $hits[ $id ]->h : 0,
+				'last_visit'  => isset( $hits[ $id ] ) ? $hits[ $id ]->last . ' UTC' : null,
+				'robots_txt'  => $b[2] ? SI_AI::robots_status( $b[2], $robots ) : 'allowed',
+			);
+		}
+		usort( $bots, function ( $x, $y ) {
+			return $y['pages_read'] <=> $x['pages_read'];
+		} );
+		return array(
+			'period_days'           => $days,
+			'currency'              => get_woocommerce_currency(),
+			'visits_from_ai'        => $ai,
+			'share_of_all_visits_%' => $all ? round( $ai / $all * 100, 2 ) : 0,
+			'assistants'            => array_values( $by ),
+			'pages_ai_sends_people_to' => $pages,
+			'bots_last_days'        => $bd,
+			'bots'                  => $bots,
+			'note'                  => 'robots_txt "blocked" or "partly" for an AI search bot means its assistant cannot read (and recommend) the shop – the owner must change robots.txt; you cannot.',
+		);
+	}
+
+	/* ---------- Bulk SEO and articles ---------- */
+
+	private static function t_category_items( $a ) {
+		$type = 'post' === ( $a['type'] ?? 'product' ) ? 'post' : 'product';
+		$tax  = 'post' === $type ? 'category' : 'product_cat';
+		$cid  = absint( $a['category_id'] ?? 0 );
+		$term = get_term( $cid, $tax );
+		if ( ! $term || is_wp_error( $term ) ) {
+			return new WP_Error( 'nf', ( 'post' === $type ? 'Blog category' : 'Product category' ) . ' #' . $cid . ' not found.' );
+		}
+		$per    = 50;
+		$offset = max( 0, (int) ( $a['offset'] ?? 0 ) );
+		$q      = new WP_Query( array(
+			'post_type'      => $type,
+			'post_status'    => 'publish',
+			'posts_per_page' => $per,
+			'offset'         => $offset,
+			'fields'         => 'ids',
+			'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+			'no_found_rows'  => false,
+			'tax_query'      => array( array( 'taxonomy' => $tax, 'terms' => $cid, 'include_children' => true ) ), // phpcs:ignore
+		) );
+		$items = array();
+		foreach ( $q->posts as $pid ) {
+			$imgs = array( get_post_thumbnail_id( $pid ) );
+			if ( 'product' === $type && ( $p = wc_get_product( $pid ) ) ) {
+				$imgs = array_merge( $imgs, $p->get_gallery_image_ids() );
+				$text = $p->get_short_description() ? $p->get_short_description() : $p->get_description();
+			} else {
+				preg_match_all( '/wp-image-(\d+)/', (string) get_post_field( 'post_content', $pid ), $mm );
+				$imgs = array_merge( $imgs, $mm[1] );
+				$text = get_post_field( 'post_excerpt', $pid ) ? get_post_field( 'post_excerpt', $pid ) : get_post_field( 'post_content', $pid );
+			}
+			$no_alt = array();
+			foreach ( array_slice( array_unique( array_filter( array_map( 'intval', $imgs ) ) ), 0, 12 ) as $iid ) {
+				if ( wp_attachment_is_image( $iid ) && '' === trim( (string) get_post_meta( $iid, '_wp_attachment_image_alt', true ) ) ) {
+					$no_alt[] = array( 'image_id' => $iid, 'file' => wp_basename( (string) wp_get_attachment_url( $iid ) ), 'url' => wp_get_attachment_image_url( $iid, 'medium' ) );
+				}
+			}
+			$items[] = self::item( $type, $pid ) + array(
+				'seo_title'          => SI_AI_Changes::get_meta( 'post', $pid, 'title' ),
+				'seo_description'    => SI_AI_Changes::get_meta( 'post', $pid, 'description' ),
+				'text'               => mb_substr( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( str_replace( '<', ' <', (string) $text ) ) ) ), 0, 400 ),
+				'images_without_alt' => $no_alt,
+			);
+		}
+		$out = array(
+			'category' => array(
+				'id'              => $cid,
+				'name'            => $term->name,
+				'url'             => is_wp_error( get_term_link( $term ) ) ? '' : get_term_link( $term ),
+				'seo_title'       => 'product_cat' === $tax ? SI_AI_Changes::get_meta( 'term', $cid, 'title' ) : null,
+				'seo_description' => 'product_cat' === $tax ? SI_AI_Changes::get_meta( 'term', $cid, 'description' ) : null,
+			),
+			'total'    => (int) $q->found_posts,
+			'offset'   => $offset,
+			'items'    => $items,
+			'note'     => 'An empty seo_title / seo_description means the SEO plugin builds it automatically. Propose with propose_seo_bulk (type "' . $type . '"' . ( 'product_cat' === $tax ? ', and type "category" for the category itself' : '' ) . ').',
+		);
+		if ( $offset + $per < (int) $q->found_posts ) {
+			$out['next_offset'] = $offset + $per;
+		}
+		return $out;
+	}
+
+	private static function t_seo_bulk( $a ) {
+		$ids     = array();
+		$skipped = array();
+		foreach ( array_slice( (array) ( $a['items'] ?? array() ), 0, 60 ) as $it ) {
+			$it = (array) $it;
+			$r  = self::t_meta( $it + array( 'reason' => $a['reason'] ?? '' ) );
+			if ( is_wp_error( $r ) ) {
+				$skipped[] = array( 'type' => (string) ( $it['type'] ?? '' ), 'id' => (int) ( $it['id'] ?? 0 ), 'why' => $r->get_error_message() );
+				continue;
+			}
+			$ids = array_merge( $ids, $r['proposal_ids'] );
+		}
+		$images = array_slice( (array) ( $a['images'] ?? array() ), 0, 100 );
+		if ( $images ) {
+			$r = self::t_alt( array( 'items' => $images, 'reason' => $a['reason'] ?? '' ) );
+			if ( is_wp_error( $r ) ) {
+				$skipped[] = array( 'type' => 'images', 'id' => 0, 'why' => $r->get_error_message() );
+			} else {
+				$ids = array_merge( $ids, $r['proposal_ids'] );
+			}
+		}
+		if ( ! $ids ) {
+			return new WP_Error( 'empty', 'Nothing was proposed.' . ( $skipped ? ' ' . wp_json_encode( $skipped, JSON_UNESCAPED_UNICODE ) : '' ) );
+		}
+		return array( 'proposal_ids' => $ids, 'status' => 'pending', 'skipped' => $skipped, 'message' => count( $ids ) . ' changes proposed – the owner can approve them all at once in IZOT Insights → Keywords → Changes from AI.' );
+	}
+
+	private static function t_article( $a ) {
+		$title = mb_substr( trim( sanitize_text_field( (string) ( $a['title'] ?? '' ) ) ), 0, 200 );
+		$html  = wp_kses_post( (string) ( $a['html'] ?? '' ) );
+		$text  = trim( wp_strip_all_tags( $html ) );
+		if ( mb_strlen( $title ) < 5 ) {
+			return new WP_Error( 'bad', 'Give the article a title.' );
+		}
+		if ( mb_strlen( $text ) < 800 || mb_strlen( $html ) > 150000 ) {
+			return new WP_Error( 'bad', 'The article is too short (write at least ~300 words) or too long (max 150 000 characters).' );
+		}
+		$same = get_posts( array( 'post_type' => 'post', 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'title' => $title, 'fields' => 'ids', 'posts_per_page' => 1 ) );
+		if ( $same ) {
+			return new WP_Error( 'exists', 'An article with this title already exists (#' . (int) $same[0] . '). Choose another topic or title.' );
+		}
+		$cats = array();
+		foreach ( array_slice( (array) ( $a['categories'] ?? array() ), 0, 5 ) as $c ) {
+			$term = get_term_by( 'name', sanitize_text_field( (string) $c ), 'category' );
+			if ( $term ) {
+				$cats[] = (int) $term->term_id;
+			}
+		}
+		$new = array(
+			'title'           => $title,
+			'html'            => $html,
+			'excerpt'         => mb_substr( sanitize_textarea_field( (string) ( $a['excerpt'] ?? '' ) ), 0, 500 ),
+			'seo_title'       => mb_substr( sanitize_text_field( (string) ( $a['seo_title'] ?? '' ) ), 0, 90 ),
+			'seo_description' => mb_substr( sanitize_text_field( (string) ( $a['seo_description'] ?? '' ) ), 0, 200 ),
+			'categories'      => array_values( array_unique( $cats ) ),
+			'tags'            => array_values( array_slice( array_filter( array_map( 'sanitize_text_field', array_map( 'strval', (array) ( $a['tags'] ?? array() ) ) ) ), 0, 10 ) ),
+		);
+		return self::proposed( SI_AI_Changes::propose( 'article', 'draft', 0, 'post', $new, $a['reason'] ?? '', self::$key_id ), 'Article proposed (after approval it is saved as a draft – not published)' );
 	}
 
 	/* ---------- Telling the owner ---------- */

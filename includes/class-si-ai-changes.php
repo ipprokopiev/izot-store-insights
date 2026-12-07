@@ -117,6 +117,8 @@ class SI_AI_Changes {
 				return SI_FAQ::get( 'term' === $type ? 'term' : 'product', $id );
 			case 'alt':
 				return (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
+			case 'article':
+				return null; // a new draft – nothing exists before it
 			case 'linked':
 				$p = wc_get_product( $id );
 				return $p ? array_values( array_map( 'intval', 'upsells' === $field ? $p->get_upsell_ids() : $p->get_cross_sell_ids() ) ) : array();
@@ -174,8 +176,8 @@ class SI_AI_Changes {
 		if ( wp_json_encode( $old ) === wp_json_encode( $new ) ) {
 			return new WP_Error( 'same', 'The proposed value is the same as the current one.' );
 		}
-		// A newer proposal for the same thing replaces the older one that still waits.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET status = 'replaced', decided_at = %s WHERE status = 'pending' AND kind = %s AND object_type = %s AND object_id = %d AND field = %s", current_time( 'mysql', true ), $kind, $type, $id, $field ) ); // phpcs:ignore
+		// A newer proposal for the same thing replaces the older one that still waits (articles are each their own).
+		'article' !== $kind && $wpdb->query( $wpdb->prepare( "UPDATE {$t} SET status = 'replaced', decided_at = %s WHERE status = 'pending' AND kind = %s AND object_type = %s AND object_id = %d AND field = %s", current_time( 'mysql', true ), $kind, $type, $id, $field ) ); // phpcs:ignore
 		$wpdb->insert( $t, array(
 			'kind'        => $kind,
 			'object_type' => $type,
@@ -240,6 +242,16 @@ class SI_AI_Changes {
 		if ( ! $r || 'pending' !== $r->status || ! self::can_edit( $r->object_type, (int) $r->object_id ) ) {
 			return false;
 		}
+		if ( 'article' === $r->kind ) {
+			$pid = self::create_draft( (array) $r->new );
+			if ( ! $pid ) {
+				return false;
+			}
+			global $wpdb;
+			$wpdb->update( self::table(), array( 'object_id' => $pid ), array( 'id' => $id ) );
+			self::decide( $id, 'applied' );
+			return true;
+		}
 		$now = self::current( $r->kind, $r->object_type, (int) $r->object_id, $r->field );
 		if ( ! self::write( $r->kind, $r->object_type, (int) $r->object_id, $r->field, $r->new ) ) {
 			return false;
@@ -262,6 +274,14 @@ class SI_AI_Changes {
 		if ( ! $r || 'applied' !== $r->status || ! self::can_edit( $r->object_type, (int) $r->object_id ) ) {
 			return false;
 		}
+		if ( 'article' === $r->kind ) {
+			// Only a draft nobody published goes to the trash; a published article stays.
+			if ( 'draft' !== get_post_status( (int) $r->object_id ) || ! wp_trash_post( (int) $r->object_id ) ) {
+				return false;
+			}
+			self::decide( $id, 'reverted' );
+			return true;
+		}
 		if ( ! self::write( $r->kind, $r->object_type, (int) $r->object_id, $r->field, $r->old ) ) {
 			return false;
 		}
@@ -269,7 +289,33 @@ class SI_AI_Changes {
 		return true;
 	}
 
+	/** Saves an approved article as a draft with its SEO title and description. Returns the post id or 0. */
+	private static function create_draft( $a ) {
+		$pid = wp_insert_post( array(
+			'post_type'     => 'post',
+			'post_status'   => 'draft',
+			'post_title'    => (string) ( $a['title'] ?? '' ),
+			'post_content'  => wp_kses_post( (string) ( $a['html'] ?? '' ) ),
+			'post_excerpt'  => (string) ( $a['excerpt'] ?? '' ),
+			'post_author'   => get_current_user_id(),
+			'post_category' => array_map( 'intval', (array) ( $a['categories'] ?? array() ) ),
+			'tags_input'    => (array) ( $a['tags'] ?? array() ),
+		), true );
+		if ( is_wp_error( $pid ) || ! $pid ) {
+			return 0;
+		}
+		foreach ( array( 'title' => 'seo_title', 'description' => 'seo_description' ) as $field => $key ) {
+			if ( ! empty( $a[ $key ] ) ) {
+				self::set_meta( 'post', $pid, $field, (string) $a[ $key ] );
+			}
+		}
+		return (int) $pid;
+	}
+
 	private static function can_edit( $type, $id ) {
+		if ( 'draft' === $type ) {
+			return $id ? current_user_can( 'edit_post', $id ) : current_user_can( 'edit_posts' );
+		}
 		if ( 'term' === $type ) {
 			return current_user_can( 'manage_product_terms' );
 		}
@@ -278,6 +324,12 @@ class SI_AI_Changes {
 
 	/** Name and edit link of the thing a change touches. */
 	public static function label( $type, $id ) {
+		if ( 'draft' === $type && ( ! $id || ! get_post( $id ) ) ) {
+			return array( __( 'New article', 'store-insights' ), '', '' );
+		}
+		if ( 'draft' === $type ) {
+			return array( wp_strip_all_tags( get_the_title( $id ) ), get_edit_post_link( $id, 'raw' ), get_preview_post_link( $id ) );
+		}
 		if ( 'term' === $type ) {
 			$t = get_term( $id, 'product_cat' );
 			return $t && ! is_wp_error( $t ) ? array( $t->name, get_edit_term_link( $id, 'product_cat' ), get_term_link( $t ) ) : array( '#' . $id, '', '' );

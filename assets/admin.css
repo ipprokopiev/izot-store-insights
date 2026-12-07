@@ -1315,3 +1315,13 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .si-ai-html summary { cursor: pointer; margin-top: 8px; font-weight: 600; color: var(--iz-brand-text); }
 .si-app .si-ai-preview { margin-top: 8px; border-radius: 10px; border-color: var(--iz-line-strong); }
 @media (max-width: 782px) { .si-app .si-ai-one { margin-left: 0; width: 100%; } }
+
+/* Changes from AI – article draft card (3.2.0) */
+.si-app .si-ai-art { display: grid; gap: 6px; margin: 10px 0 4px; }
+.si-app .si-ai-art > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--iz-line); }
+.si-app .si-ai-art dt { color: var(--iz-soft); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.si-app .si-ai-art dd { margin: 0; }
+.si-app .si-ai-art .si-ai-len { margin-left: 8px; }
+.si-app .si-ai-preview h2:first-child { margin-top: 6px; }
+.si-app .si-ai-art-note { margin: 8px 0 0; font-size: 12.5px; }
+@media (max-width: 700px) { .si-app .si-ai-art > div { grid-template-columns: 1fr; gap: 2px; } }

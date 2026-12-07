@@ -19,6 +19,10 @@ trait SI_Admin_Mcp {
 			__( 'Check the SEO titles and meta descriptions of the best-selling products and propose better ones.', 'store-insights' ),
 			__( 'Add questions and answers to the five most visited products.', 'store-insights' ),
 			__( 'Write alt texts for the product images that have none.', 'store-insights' ),
+			__( 'Why are customers leaving their carts? Look at the abandoned carts and the checkout errors and tell me what to fix first.', 'store-insights' ),
+			__( 'Which traffic sources and pages bring orders, and how visible is the shop for ChatGPT and other AI assistants?', 'store-insights' ),
+			__( 'Write SEO titles, meta descriptions and image alt texts for all products in one category.', 'store-insights' ),
+			__( 'Write a blog article that helps customers choose between our most popular products.', 'store-insights' ),
 		);
 	}
 
@@ -171,12 +175,13 @@ trait SI_Admin_Mcp {
 			'alt/alt'                   => __( 'Image alt text', 'store-insights' ),
 			'linked/upsells'            => __( 'Up-sells', 'store-insights' ),
 			'linked/cross_sells'        => __( 'Cross-sells', 'store-insights' ),
+			'article/post'              => __( 'New blog article (draft)', 'store-insights' ),
 		);
 		return $m[ $r->kind . '/' . $r->field ] ?? $r->kind;
 	}
 
 	private static function ai_kind_icon( $r ) {
-		$m = array( 'meta' => 'dashicons-search', 'content' => 'dashicons-editor-paragraph', 'faq' => 'dashicons-editor-help', 'alt' => 'dashicons-format-image', 'linked' => 'dashicons-admin-links' );
+		$m = array( 'meta' => 'dashicons-search', 'content' => 'dashicons-editor-paragraph', 'faq' => 'dashicons-editor-help', 'alt' => 'dashicons-format-image', 'linked' => 'dashicons-admin-links', 'article' => 'dashicons-welcome-write-blog' );
 		return $m[ $r->kind ] ?? 'dashicons-lightbulb';
 	}
 
@@ -237,12 +242,34 @@ trait SI_Admin_Mcp {
 					return $out ? $out : '<em class="si-muted">—</em>';
 				};
 				return '<div class="si-ai-cmp">' . $box( $before, $names( $r->old, $r->new ), 'is-old' ) . $box( $after, $names( $r->new, $r->old ), 'is-new' ) . '</div>';
+			case 'article':
+				$n     = (array) $r->new;
+				$plain = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( str_replace( '<', ' <', (string) ( $n['html'] ?? '' ) ) ) ) );
+				$cats  = array_filter( array_map( function ( $c ) {
+					$t = get_term( (int) $c, 'category' );
+					return $t && ! is_wp_error( $t ) ? $t->name : '';
+				}, (array) ( $n['categories'] ?? array() ) ) );
+				$row   = function ( $label, $html ) {
+					return '' === $html ? '' : '<div><dt>' . esc_html( $label ) . '</dt><dd>' . $html . '</dd></div>';
+				};
+				$out   = '<dl class="si-ai-art">';
+				$out  .= $row( __( 'SEO title', 'store-insights' ), empty( $n['seo_title'] ) ? '' : '<span class="si-ai-val">' . esc_html( $n['seo_title'] ) . '</span>' . self::ai_len( $n['seo_title'], 'title' ) );
+				$out  .= $row( __( 'Meta description', 'store-insights' ), empty( $n['seo_description'] ) ? '' : '<span class="si-ai-val">' . esc_html( $n['seo_description'] ) . '</span>' . self::ai_len( $n['seo_description'], 'description' ) );
+				$out  .= $row( __( 'Summary', 'store-insights' ), empty( $n['excerpt'] ) ? '' : esc_html( $n['excerpt'] ) );
+				$out  .= $row( __( 'Categories', 'store-insights' ), $cats ? esc_html( implode( ', ', $cats ) ) : '' );
+				$out  .= $row( __( 'Tags', 'store-insights' ), empty( $n['tags'] ) ? '' : esc_html( implode( ', ', (array) $n['tags'] ) ) );
+				/* translators: %d: words */
+				$out  .= $row( __( 'Length', 'store-insights' ), esc_html( sprintf( __( '%d words', 'store-insights' ), $plain ? count( preg_split( '/\s+/u', $plain ) ) : 0 ) ) );
+				$out  .= '</dl>';
+				$out  .= '<details class="si-ai-html"><summary>' . esc_html__( 'Read the article', 'store-insights' ) . '</summary><div class="si-ai-preview"><h2>' . esc_html( $n['title'] ?? '' ) . '</h2>' . wp_kses_post( (string) ( $n['html'] ?? '' ) ) . '</div></details>';
+				$out  .= '<p class="si-muted si-ai-art-note">' . esc_html__( 'Approving saves it as a draft in Posts – it is not published. Read it, add an image and publish it yourself.', 'store-insights' ) . '</p>';
+				return $out;
 		}
 		return '';
 	}
 
 	private static function ai_review() {
-		$pending = SI_AI_Changes::rows( 'pending' );
+		$pending = SI_AI_Changes::rows( 'pending', SI_AI_Changes::MAX_PENDING );
 		$done    = get_transient( 'si_ai_done_' . get_current_user_id() );
 		echo '<section id="si-ai-review" class="si-kw-section si-ai-review"><div class="si-kw-head"><h2>' . esc_html__( 'Changes from AI', 'store-insights' ) . '</h2>';
 		echo '<p class="si-muted">' . esc_html__( 'What the connected AI assistant proposes. Nothing is changed in the shop until you approve it; approved changes can be reverted below.', 'store-insights' ) . '</p></div>';
@@ -259,12 +286,15 @@ trait SI_Admin_Mcp {
 			echo '<div class="si-ai-bar"><label class="si-ai-all"><input type="checkbox" checked data-si-ai-all> <span>' . esc_html( sprintf( /* translators: %d: number */ _n( '%d change waits', '%d changes wait', count( $pending ), 'store-insights' ), count( $pending ) ) ) . '</span> <span class="si-muted si-ai-picked"></span></label> <button type="submit" name="do" value="approve" class="button button-primary">' . esc_html__( 'Approve the selected', 'store-insights' ) . '</button> <button type="submit" name="do" value="reject" class="button si-btn-danger">' . esc_html__( 'Reject the selected', 'store-insights' ) . '</button></div>';
 			$by = array();
 			foreach ( $pending as $r ) {
-				$by[ $r->object_type . ':' . $r->object_id ][] = $r;
+				$by[ 'article' === $r->kind ? 'article:' . $r->id : $r->object_type . ':' . $r->object_id ][] = $r;
 			}
 			$keys = SI_MCP::keys();
 			foreach ( $by as $group ) {
 				$f = $group[0];
 				list( $name, $edit, $view ) = SI_AI_Changes::label( $f->object_type, (int) $f->object_id );
+				if ( 'article' === $f->kind ) {
+					$name = (string) ( $f->new['title'] ?? $name );
+				}
 				echo '<div class="si-ai-group"><div class="si-ai-group-head"><h3>' . esc_html( $name ) . '</h3><span class="si-ai-links">' . ( $view ? '<a href="' . esc_url( $view ) . '" target="_blank" rel="noopener">' . esc_html__( 'View', 'store-insights' ) . ' ↗</a>' : '' ) . ( $edit ? '<a href="' . esc_url( $edit ) . '">' . esc_html__( 'Edit', 'store-insights' ) . '</a>' : '' ) . '</span></div>';
 				foreach ( $group as $r ) {
 					$stale = SI_AI_Changes::stale( $r );
@@ -293,6 +323,10 @@ trait SI_Admin_Mcp {
 			$rows = array();
 			foreach ( $hist as $r ) {
 				list( $name, , $view ) = SI_AI_Changes::label( $r->object_type, (int) $r->object_id );
+				if ( 'article' === $r->kind && ( ! (int) $r->object_id || 'reverted' === $r->status ) ) {
+					$name = (string) ( $r->new['title'] ?? $name );
+					$view = 'reverted' === $r->status ? '' : $view;
+				}
 				$rows[] = array(
 					esc_html( wp_date( 'j M, H:i', self::gmt_ts( $r->decided_at ) ) ),
 					( $view ? '<a href="' . esc_url( $view ) . '" target="_blank" rel="noopener">' . esc_html( $name ) . '</a>' : esc_html( $name ) ) . '<br><span class="si-muted">' . esc_html( self::ai_kind_label( $r ) ) . '</span>',

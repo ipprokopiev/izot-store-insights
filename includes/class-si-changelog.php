@@ -9,6 +9,15 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.2.0' => array(
+				'title' => __( 'AI that sees carts, traffic and writes articles', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Connect AI – carts and funnel: the AI sees the abandoned carts, the products left most often, where customers leave, the checkout errors and the product funnel (viewed → added → ordered) – without names, emails or phones of customers.', 'store-insights' ) ),
+					array( 'new', __( 'Connect AI – traffic and AI visibility: traffic sources with their orders, the landing pages that sell, campaigns, visits and orders from ChatGPT and other assistants, and which AI bots read the shop.', 'store-insights' ) ),
+					array( 'new', __( 'Connect AI – bulk SEO: SEO titles, meta descriptions and image alt texts for a whole category in one go, approved all at once.', 'store-insights' ) ),
+					array( 'new', __( 'Connect AI – blog articles: the AI proposes an article with its SEO title and description; after approval it is saved as a draft that you publish yourself.', 'store-insights' ) ),
+				),
+			),
 			'3.1.1' => array(
 				'title' => __( 'New look of Connect AI', 'store-insights' ),
 				'items' => array(
