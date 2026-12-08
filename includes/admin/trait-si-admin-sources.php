@@ -180,18 +180,34 @@ trait SI_Admin_Sources {
 			 GROUP BY source, medium ORDER BY revenue DESC, carts DESC LIMIT 30",
 			$since
 		) );
-		$out = array();
+		$cost   = SI_Profit::configured();
+		$profit = $cost ? SI_Profit::by_source( $since, self::fc() ) : array();
+		$part   = false;
+		$out    = array();
 		foreach ( $rows as $r ) {
-			$out[] = array(
+			$row = array(
 				esc_html( '(direct)' === $r->source ? __( 'Direct', 'store-insights' ) : $r->source ),
 				esc_html( self::medium_label( $r->medium ) ),
 				self::n( $r->carts ),
 				self::n( $r->orders ),
 				wc_price( $r->revenue ),
 			);
+			if ( $cost ) {
+				$p     = $profit[ $r->source . '|' . $r->medium ] ?? null;
+				$part  = $part || ( $p && $p[1] );
+				$row[] = $p ? wc_price( $p[0] ) . ( $p[1] ? ' *' : '' ) : '<span class="si-muted">—</span>';
+			}
+			$out[] = $row;
 		}
 		echo __( '<h2>Which source brings orders</h2>', 'store-insights' );
-		self::table( array( __( 'Source', 'store-insights' ), __( 'Channel', 'store-insights' ), __( 'Carts', 'store-insights' ), __( 'Orders', 'store-insights' ), __( 'Revenue', 'store-insights' ) ), $out );
+		$head = array( __( 'Source', 'store-insights' ), __( 'Channel', 'store-insights' ), __( 'Carts', 'store-insights' ), __( 'Orders', 'store-insights' ), __( 'Revenue', 'store-insights' ) );
+		if ( $cost ) {
+			$head[] = __( 'Gross profit', 'store-insights' );
+		}
+		self::table( $head, $out );
+		if ( $part ) {
+			echo '<p class="si-muted">' . esc_html__( '* Some orders contain products without a cost price – only the products with a known cost are counted. Revenue includes VAT and shipping; profit does not.', 'store-insights' ) . '</p>';
+		}
 
 		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT campaign, source, COUNT(*) sessions FROM {$t['sessions']}

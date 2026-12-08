@@ -101,6 +101,7 @@ class SI_Admin {
 		add_action( 'admin_post_si_ai_decide', array( __CLASS__, 'ai_decide' ) );
 		add_action( 'admin_post_si_sales_exclude', array( __CLASS__, 'sales_exclude' ) );
 		add_action( 'admin_post_si_sales_settings', array( __CLASS__, 'sales_settings' ) );
+		add_action( 'admin_post_si_cost_rules', array( __CLASS__, 'cost_rules' ) );
 		add_action( 'admin_post_si_stock_settings', array( __CLASS__, 'stock_settings' ) );
 		add_action( 'admin_post_si_check_updates', array( __CLASS__, 'check_updates' ) );
 		add_action( 'wp_dashboard_setup', array( __CLASS__, 'dashboard_setup' ) );

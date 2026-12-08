@@ -89,9 +89,10 @@ class SI_App_API {
 	public static function push_prefs( WP_REST_Request $req ) {
 		$in  = (array) $req->get_param( 'prefs' );
 		$out = array();
-		foreach ( array( 'order', 'cart', 'stock', 'alert' ) as $k ) {
+		foreach ( array( 'order', 'cart', 'stock', 'alert', 'digest' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
+		$out['ai'] = SI_Push::prefs( get_current_user_id() )['ai']; // not in the app yet – keep it
 		$out['cart_min'] = max( 0, (float) ( $in['cart_min'] ?? 50 ) );
 		update_user_meta( get_current_user_id(), 'si_push_prefs', $out );
 		return self::push_state();

@@ -222,7 +222,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 			'nDenied' => __( 'The browser blocks notifications for this site. Allow them in the site settings (the icon to the left of the address) and try again.', 'store-insights' ),
 			'nIos' => __( 'On iPhone notifications work only from the installed app: add it to the Home Screen first (Share → Add to Home Screen) and open it from there.', 'store-insights' ),
 			'nNo' => __( 'This browser does not support notifications. Use Chrome on Android or a computer.', 'store-insights' ),
-			'nWhat' => __( 'Notify me about', 'store-insights' ), 'nOrder' => __( 'New order', 'store-insights' ), 'nCart' => __( 'Abandoned cart over', 'store-insights' ), 'nStock' => __( 'Product running low or out of stock', 'store-insights' ), 'nAlert' => __( 'New “Notify me” request', 'store-insights' ),
+			'nWhat' => __( 'Notify me about', 'store-insights' ), 'nOrder' => __( 'New order', 'store-insights' ), 'nCart' => __( 'Abandoned cart over', 'store-insights' ), 'nStock' => __( 'Product running low or out of stock', 'store-insights' ), 'nAlert' => __( 'New “Notify me” request', 'store-insights' ), 'nDigest' => __( 'Weekly report (Monday morning)', 'store-insights' ),
 			'nOthers' => __( 'Other devices with notifications:', 'store-insights' ),
 			'install' => __( 'Install the app', 'store-insights' ),
 			'installHow' => __( 'How to install', 'store-insights' ), 'hideInstall' => __( 'Do not show again', 'store-insights' ), 'close' => __( 'Close', 'store-insights' ),

@@ -87,7 +87,7 @@ class SI_Push {
 
 	public static function prefs( $user_id ) {
 		$p = get_user_meta( $user_id, 'si_push_prefs', true );
-		return wp_parse_args( is_array( $p ) ? $p : array(), array( 'order' => 1, 'cart' => 1, 'cart_min' => 50, 'stock' => 1, 'alert' => 1, 'ai' => 1 ) );
+		return wp_parse_args( is_array( $p ) ? $p : array(), array( 'order' => 1, 'cart' => 1, 'cart_min' => 50, 'stock' => 1, 'alert' => 1, 'ai' => 1, 'digest' => 1 ) );
 	}
 
 	/* ---------- Devices ---------- */
@@ -131,7 +131,7 @@ class SI_Push {
 
 	/**
 	 * Queues a notification for every subscribed device of every shop manager who wants this kind of event.
-	 * $kind: order | cart | stock | alert. $check (optional) decides per user (e.g. the cart threshold).
+	 * $kind: order | cart | stock | alert | ai | digest. $check (optional) decides per user (e.g. the cart threshold).
 	 */
 	public static function notify( $kind, $title, $body, $url, $tag = '', $check = null ) {
 		global $wpdb;

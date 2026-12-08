@@ -106,6 +106,8 @@ class SI_Recovery {
 			SI_Cart::clean_junk();
 		}
 		SI_Stock_Alerts::process();
+		SI_Reviews::process();
+		SI_Digest::maybe_send();
 		$ip_days = max( 1, (int) SI_Settings::get( 'ip_retention_days' ) );
 		$wpdb->query( $wpdb->prepare(
 			"UPDATE {$t['sessions']} SET ip = '' WHERE ip <> '' AND started_at < %s LIMIT 5000",

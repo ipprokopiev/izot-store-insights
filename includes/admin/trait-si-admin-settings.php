@@ -86,6 +86,8 @@ trait SI_Admin_Settings {
 			'feeds'     => array( __( 'Product feeds', 'store-insights' ), 'dashicons-rss', __( 'Pazaruvaj, Google Shopping, Facebook', 'store-insights' ) ),
 			'upsell'    => array( __( 'Filament offer', 'store-insights' ), 'dashicons-cart', __( 'Suggest filament at checkout', 'store-insights' ) ),
 			'stock'     => array( __( 'Back-in-stock alerts', 'store-insights' ), 'dashicons-bell', __( 'Notify customers when a product is back', 'store-insights' ) ),
+			'reviews'   => array( __( 'Review requests', 'store-insights' ), 'dashicons-star-filled', __( 'Ask customers to rate what they bought', 'store-insights' ) ),
+			'digest'    => array( __( 'Weekly report', 'store-insights' ), 'dashicons-chart-bar', __( 'The week in numbers, every Monday', 'store-insights' ) ),
 			'updates'   => array( __( 'Updates', 'store-insights' ), 'dashicons-update', __( 'New versions without manual uploads', 'store-insights' ) ),
 			'changelog' => array( __( 'What’s new', 'store-insights' ), 'dashicons-megaphone', __( 'Changelog', 'store-insights' ) ),
 		);
@@ -172,6 +174,14 @@ trait SI_Admin_Settings {
 
 		if ( 'emails' === $section ) {
 			self::test_form( $s );
+		}
+		if ( 'reviews' === $section || 'digest' === $section ) {
+			$act = 'reviews' === $section ? 'si_review_test' : 'si_digest_test';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-test"><input type="hidden" name="action" value="' . esc_attr( $act ) . '">';
+			wp_nonce_field( $act );
+			echo '<p>' . esc_html( 'reviews' === $section ? __( 'Sends the email for your latest order to your address.', 'store-insights' ) : __( 'Sends this week’s report to your email and phone now.', 'store-insights' ) ) . ' ';
+			submit_button( __( 'Send a test', 'store-insights' ), 'secondary', 'submit', false );
+			echo '</p></form>';
 		}
 		if ( 'updates' === $section && si_update_url() ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-test"><input type="hidden" name="action" value="si_check_updates">';
@@ -777,6 +787,40 @@ trait SI_Admin_Settings {
 		<?php
 	}
 
+	private static function section_reviews( $s ) {
+		if ( ! SI_Reviews::wc_reviews_on() ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Product reviews are switched off in WooCommerce. Switch them on in WooCommerce → Settings → Products → “Enable product reviews”, otherwise no requests are sent.', 'store-insights' ) . '</p></div>';
+		}
+		echo '<div class="si-callout"><p>' . esc_html__( 'Some days after an order is marked “Completed”, the customer gets one email with the products and a button to rate each of them. More reviews mean more trust and star ratings in Google.', 'store-insights' ) . '</p></div>';
+		printf(
+			'<p class="si-muted">%s</p>',
+			esc_html( sprintf( /* translators: 1: emails sent, 2: reviews received */ __( 'Last 30 days: %1$s requests sent, %2$s product reviews received.', 'store-insights' ), number_format_i18n( SI_Reviews::sent_count() ), number_format_i18n( SI_Reviews::received_count() ) ) )
+		);
+		?>
+		<table class="form-table" role="presentation">
+			<tr><th scope="row"><?php esc_html_e( 'Review requests', 'store-insights' ); ?></th><td><label><input type="checkbox" name="si[review_enabled]" value="1" <?php checked( $s['review_enabled'] ); ?>> <?php esc_html_e( 'Send a review request after a completed order', 'store-insights' ); ?></label><p class="description"><?php esc_html_e( 'Only orders completed after you switch it on. Once per order, at most once every 14 days per customer, never for products the customer has already reviewed or to customers who unsubscribed.', 'store-insights' ); ?></p></td></tr>
+			<tr><th scope="row"><label for="si-rv-days"><?php esc_html_e( 'Send after', 'store-insights' ); ?></label></th><td><input id="si-rv-days" type="number" min="1" max="60" name="si[review_days]" value="<?php echo (int) $s['review_days']; ?>" class="small-text"> <?php esc_html_e( 'days from “Completed”', 'store-insights' ); ?><p class="description"><?php esc_html_e( 'Give the customer time to receive and try the product. Emails are not sent in the quiet hours of the cart reminders.', 'store-insights' ); ?></p></td></tr>
+			<tr><th scope="row"><label for="si-rv-subj"><?php esc_html_e( 'Email subject', 'store-insights' ); ?></label></th><td><input id="si-rv-subj" type="text" name="si[review_subject]" value="<?php echo esc_attr( $s['review_subject'] ); ?>" class="large-text"></td></tr>
+			<tr><th scope="row"><label for="si-rv-head"><?php esc_html_e( 'Heading in the email', 'store-insights' ); ?></label></th><td><input id="si-rv-head" type="text" name="si[review_heading]" value="<?php echo esc_attr( $s['review_heading'] ); ?>" class="large-text"></td></tr>
+			<tr><th scope="row"><label for="si-rv-body"><?php esc_html_e( 'Text', 'store-insights' ); ?></label></th><td><textarea id="si-rv-body" name="si[review_body]" rows="9" class="large-text"><?php echo esc_textarea( $s['review_body'] ); ?></textarea><p class="description"><?php esc_html_e( 'You can use:', 'store-insights' ); ?> <code>{greeting}</code> <code>{first_name}</code> <code>{site_name}</code> <code>{order_number}</code> <code>{product_name}</code> <code>{review_items}</code> – <?php esc_html_e( 'the products with a button for each. The unsubscribe link is added automatically.', 'store-insights' ); ?></p></td></tr>
+			<tr><th scope="row"><label for="si-rv-btn"><?php esc_html_e( 'Button text', 'store-insights' ); ?></label></th><td><input id="si-rv-btn" type="text" name="si[review_button]" value="<?php echo esc_attr( $s['review_button'] ); ?>" class="regular-text"><p class="description"><?php esc_html_e( 'The sender and the button colour come from “Sender and design”.', 'store-insights' ); ?></p></td></tr>
+		</table>
+		<?php
+	}
+
+	private static function section_digest( $s ) {
+		echo '<div class="si-callout"><p>' . esc_html__( 'Once a week you get the most important numbers for the last 7 days (revenue, orders, profit – or visitors while no cost prices are entered) compared with the week before, and up to three things worth your attention: products running out or sold at a loss, falling sales, new missing pages, changes from AI waiting for approval, more visits from AI assistants, abandoned carts.', 'store-insights' ) . '</p></div>';
+		$days = array( 1 => __( 'Monday', 'store-insights' ), 2 => __( 'Tuesday', 'store-insights' ), 3 => __( 'Wednesday', 'store-insights' ), 4 => __( 'Thursday', 'store-insights' ), 5 => __( 'Friday', 'store-insights' ), 6 => __( 'Saturday', 'store-insights' ), 7 => __( 'Sunday', 'store-insights' ) );
+		?>
+		<table class="form-table" role="presentation">
+			<tr><th scope="row"><?php esc_html_e( 'By email', 'store-insights' ); ?></th><td><label><input type="checkbox" name="si[digest_email]" value="1" <?php checked( $s['digest_email'] ); ?>> <?php esc_html_e( 'Send the weekly report by email', 'store-insights' ); ?></label></td></tr>
+			<tr><th scope="row"><label for="si-dg-to"><?php esc_html_e( 'To', 'store-insights' ); ?></label></th><td><input id="si-dg-to" type="email" name="si[digest_to]" value="<?php echo esc_attr( $s['digest_to'] ); ?>" class="regular-text" placeholder="<?php echo esc_attr( is_email( $s['admin_notify_email'] ) ? $s['admin_notify_email'] : get_option( 'admin_email' ) ); ?>"></td></tr>
+			<tr><th scope="row"><?php esc_html_e( 'When', 'store-insights' ); ?></th><td><select name="si[digest_day]" aria-label="<?php esc_attr_e( 'Day', 'store-insights' ); ?>"><?php foreach ( $days as $k => $label ) { echo '<option value="' . (int) $k . '"' . selected( (int) $s['digest_day'], $k, false ) . '>' . esc_html( $label ) . '</option>'; } ?></select> <?php echo self::hour_select( 'si[digest_hour]', (int) $s['digest_hour'] ); // phpcs:ignore ?><p class="description"><?php esc_html_e( 'Site time. The report covers the 7 full days before that day.', 'store-insights' ); ?></p></td></tr>
+			<tr><th scope="row"><?php esc_html_e( 'On the phone', 'store-insights' ); ?></th><td><p class="description"><?php esc_html_e( 'A short notification goes to every phone with notifications on in the IZOT Insights app. Each person switches it off in the app: Notifications → “Weekly report”.', 'store-insights' ); ?></p></td></tr>
+		</table>
+		<?php
+	}
+
 	private static function section_updates( $s ) {
 		$up     = $GLOBALS['si_updater'] ?? null;
 		$url    = si_update_url();
@@ -988,6 +1032,22 @@ trait SI_Admin_Settings {
 			if ( ! empty( $GLOBALS['si_updater'] ) ) {
 				delete_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $out['update_url'] ) );
 			}
+		} elseif ( 'reviews' === $section ) {
+			$on = empty( $in['review_enabled'] ) ? 0 : 1;
+			if ( $on && ! $out['review_enabled'] ) {
+				$out['review_enabled_at'] = time();
+			}
+			$out['review_enabled'] = $on;
+			$out['review_days']    = min( 60, max( 1, absint( $in['review_days'] ?? $d['review_days'] ) ) );
+			$out['review_subject'] = sanitize_text_field( $in['review_subject'] ?? $d['review_subject'] );
+			$out['review_heading'] = sanitize_text_field( $in['review_heading'] ?? $d['review_heading'] );
+			$out['review_body']    = wp_kses_post( $in['review_body'] ?? $d['review_body'] );
+			$out['review_button']  = sanitize_text_field( $in['review_button'] ?? $d['review_button'] );
+		} elseif ( 'digest' === $section ) {
+			$out['digest_email'] = empty( $in['digest_email'] ) ? 0 : 1;
+			$out['digest_to']    = sanitize_email( $in['digest_to'] ?? '' );
+			$out['digest_day']   = min( 7, max( 1, absint( $in['digest_day'] ?? 1 ) ) );
+			$out['digest_hour']  = min( 23, absint( $in['digest_hour'] ?? 9 ) );
 		} elseif ( 'sending' === $section ) {
 			$out['from_name']    = sanitize_text_field( $in['from_name'] ?? '' );
 			$out['from_email']   = sanitize_email( $in['from_email'] ?? '' );

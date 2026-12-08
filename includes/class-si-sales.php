@@ -173,7 +173,7 @@ class SI_Sales {
 		$rows = $wpdb->get_results( $wpdb->prepare(
 			// GROUP BY the expression, not the alias “id”: MySQL would take the joined orders table’s ID column first
 			// and group by order instead of by product.
-			"SELECT {$key} id, SUM(l.product_qty) qty, COUNT(DISTINCT l.order_id) orders, SUM(l.product_net_revenue) revenue {$base} GROUP BY {$key}", // phpcs:ignore
+			"SELECT {$key} id, MAX(l.product_id) parent, SUM(l.product_qty) qty, COUNT(DISTINCT l.order_id) orders, SUM(l.product_net_revenue) revenue {$base} GROUP BY {$key}", // phpcs:ignore
 			$from,
 			$to
 		), OBJECT_K );
@@ -218,7 +218,7 @@ class SI_Sales {
 				}
 				$id = 'variation' === $by && $vid ? $vid : $pid;
 				if ( ! isset( $rows[ $id ] ) ) {
-					$rows[ $id ] = (object) array( 'id' => $id, 'qty' => 0, 'orders' => 0, 'revenue' => 0.0, '_o' => array() );
+					$rows[ $id ] = (object) array( 'id' => $id, 'parent' => $pid, 'qty' => 0, 'orders' => 0, 'revenue' => 0.0, '_o' => array() );
 				}
 				$rows[ $id ]->qty     += (float) $item->get_quantity();
 				$rows[ $id ]->revenue += (float) $item->get_total();

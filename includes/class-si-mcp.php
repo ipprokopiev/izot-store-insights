@@ -210,7 +210,7 @@ class SI_MCP {
 			. '3) improve with the propose_* tools. IMPORTANT: every propose_* call only creates a PROPOSAL – nothing changes in the shop until the owner approves it in WordPress. Tell the user that the changes wait for approval in IZOT Insights → Keywords → Changes from AI. '
 			. 'Rules: never invent technical values, prices, stock or delivery terms; keep facts that are already on the page; SEO title max ~60 characters with the main keyword near the start; meta description 120–155 characters; '
 			. 'keep the existing HTML structure, links and images when rewriting a description; do not keyword-stuff. Always give a short "reason" for each proposal. '
-			. 'Sales questions: carts_report (why orders are lost), product_funnel, traffic_report and ai_visibility are read only and contain no personal data of customers – use them to find the pages worth improving first and explain the numbers simply. '
+			. 'Sales questions: carts_report (why orders are lost), product_funnel, traffic_report, profit_report and ai_visibility are read only and contain no personal data of customers – use them to find the pages worth improving first and explain the numbers simply. '
 			. 'Bulk SEO: list_category_items, then propose_seo_bulk for the whole category (the owner approves all at once). Blog: propose_article – after approval it becomes a draft the owner publishes. '
 			. 'SEO plugin on the site: ' . ( $plugin ? $plugin : 'none (IZOT Insights stores the title and description itself)' ) . '.';
 	}
@@ -386,6 +386,13 @@ class SI_MCP {
 				'annotations' => $ro,
 			),
 			array(
+				'name'        => 'profit_report',
+				'title'       => 'Profit',
+				'description' => 'Gross profit for the last N days: net revenue (without VAT and shipping) minus the cost price of the products, the margin, how much of the revenue has a known cost price, the most and least profitable products (including those sold at a loss), best sellers without a cost price, and the profit per traffic source. Read only. Use it to say which products and channels are worth promoting.',
+				'inputSchema' => array( 'type' => 'object', 'properties' => array( 'days' => $days ) ),
+				'annotations' => $ro,
+			),
+			array(
 				'name'        => 'ai_visibility',
 				'title'       => 'AI visibility',
 				'description' => 'How AI assistants see the shop: visits, orders and revenue from ChatGPT, Perplexity, Gemini, Copilot, Claude and others, the pages AI sends people to, which AI and search bots read the shop (pages read) and whether robots.txt blocks them. Use it to advise what to improve so AI recommends the shop more.',
@@ -498,6 +505,8 @@ class SI_MCP {
 				return self::t_traffic( $a );
 			case 'ai_visibility':
 				return self::t_ai( $a );
+			case 'profit_report':
+				return self::t_profit( $a );
 			case 'list_category_items':
 				return self::t_category_items( $a );
 			case 'propose_seo_bulk':
@@ -1134,6 +1143,69 @@ class SI_MCP {
 			'utm_campaigns'             => $campaigns,
 			'referring_sites'           => $referrers,
 			'ad_keywords'               => $keywords,
+		);
+	}
+
+	private static function t_profit( $a ) {
+		list( $days, $since ) = self::since( $a );
+		if ( ! SI_Profit::configured() ) {
+			return array( 'period_days' => $days, 'cost_prices' => 'none', 'note' => 'No cost prices are entered yet, so profit cannot be calculated. The owner enters them in each product (Product data → General → “Cost price”) or as a percent of the price per category in IZOT Insights → Sales → “Cost prices and profit”.' );
+		}
+		$to  = gmdate( 'Y-m-d H:i:s', time() + 60 );
+		$pf  = SI_Profit::period( $since, $to );
+		$agg = SI_Sales::aggregate( $since, $to, 'product' );
+		$name = function ( $id ) {
+			$p = wc_get_product( $id );
+			return $p ? wp_strip_all_tags( $p->get_name() ) : 'Deleted product #' . (int) $id;
+		};
+		$items   = array();
+		$missing = array();
+		foreach ( $pf['parents'] as $id => $p ) {
+			$r = $agg['rows'][ $id ] ?? null;
+			if ( ! $r ) {
+				continue;
+			}
+			if ( $p[2] > 0 ) {
+				$missing[] = array( 'id' => (int) $id, 'product' => $name( $id ), 'revenue' => round( (float) $r->revenue, 2 ), 'units' => (float) $r->qty );
+				continue;
+			}
+			$items[] = array( 'id' => (int) $id, 'product' => $name( $id ), 'units' => (float) $r->qty, 'revenue' => round( (float) $r->revenue, 2 ), 'cost' => round( $p[0], 2 ), 'profit' => round( $p[1], 2 ), 'margin_%' => (float) $r->revenue > 0 ? round( $p[1] / (float) $r->revenue * 100, 1 ) : null );
+		}
+		$top = $items;
+		usort( $top, function ( $x, $y ) {
+			return $y['profit'] <=> $x['profit'];
+		} );
+		$low = array_filter( $items, function ( $i ) {
+			return null !== $i['margin_%'];
+		} );
+		usort( $low, function ( $x, $y ) {
+			return $x['margin_%'] <=> $y['margin_%'];
+		} );
+		usort( $missing, function ( $x, $y ) {
+			return $y['revenue'] <=> $x['revenue'];
+		} );
+		global $wpdb;
+		$t       = SI_Install::tables();
+		$by      = SI_Profit::by_source( $since );
+		$sources = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT source, medium, COUNT(*) orders, SUM(order_total) revenue FROM {$t['carts']} WHERE created_at >= %s AND status IN ('converted','recovered') GROUP BY source, medium ORDER BY revenue DESC LIMIT 15", $since ) ) as $r ) { // phpcs:ignore
+			$p         = $by[ $r->source . '|' . $r->medium ] ?? array( 0, 0 );
+			$sources[] = array( 'source' => '' === $r->source ? '(direct)' : $r->source, 'channel' => $r->medium, 'orders' => (int) $r->orders, 'order_value_with_vat_and_shipping' => round( (float) $r->revenue, 2 ), 'gross_profit' => round( $p[0], 2 ), 'orders_with_products_without_cost' => (int) $p[1] );
+		}
+		return array(
+			'period_days'                  => $days,
+			'currency'                     => get_woocommerce_currency(),
+			'net_revenue'                  => round( $pf['revenue'], 2 ),
+			'cost_of_products'             => round( $pf['cost'], 2 ),
+			'gross_profit'                 => round( $pf['profit'], 2 ),
+			'margin_%'                     => $pf['revenue_known'] > 0 ? round( $pf['profit'] / $pf['revenue_known'] * 100, 1 ) : null,
+			'revenue_with_known_cost_%'    => round( SI_Profit::coverage( $pf ), 1 ),
+			'revenue_with_estimated_cost'  => round( $pf['by_rule'], 2 ),
+			'most_profitable'              => array_slice( $top, 0, 15 ),
+			'lowest_margin'                => array_slice( $low, 0, 10 ),
+			'best_sellers_without_cost'    => array_slice( $missing, 0, 10 ),
+			'profit_by_source'             => $sources,
+			'note'                         => 'Gross profit = net revenue minus the current cost price of the products. Shipping, payment fees and ad spend are not subtracted. Products without a cost price are left out of profit and margin. Estimated cost comes from a “percent of the price” rule.',
 		);
 	}
 

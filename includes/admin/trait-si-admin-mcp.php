@@ -23,6 +23,7 @@ trait SI_Admin_Mcp {
 			__( 'Which traffic sources and pages bring orders, and how visible is the shop for ChatGPT and other AI assistants?', 'store-insights' ),
 			__( 'Write SEO titles, meta descriptions and image alt texts for all products in one category.', 'store-insights' ),
 			__( 'Write a blog article that helps customers choose between our most popular products.', 'store-insights' ),
+			__( 'Which products and traffic sources bring the most profit, and which ones do we sell at a loss?', 'store-insights' ),
 		);
 	}
 

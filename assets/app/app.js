@@ -725,7 +725,8 @@
 			h += '<label><input type="checkbox" data-pref="order"' + (p.order ? ' checked' : '') + '> ' + esc(T.nOrder) + '</label>';
 			h += '<label><input type="checkbox" data-pref="cart"' + (p.cart ? ' checked' : '') + '> ' + esc(T.nCart) + ' <input type="number" inputmode="decimal" min="0" step="1" class="nmin" data-pref="cart_min" value="' + esc(p.cart_min) + '"> ' + esc(st.currency) + '</label>';
 			h += '<label><input type="checkbox" data-pref="stock"' + (p.stock ? ' checked' : '') + '> ' + esc(T.nStock) + '</label>';
-			h += '<label><input type="checkbox" data-pref="alert"' + (p.alert ? ' checked' : '') + '> ' + esc(T.nAlert) + '</label></div>';
+			h += '<label><input type="checkbox" data-pref="alert"' + (p.alert ? ' checked' : '') + '> ' + esc(T.nAlert) + '</label>';
+			h += '<label><input type="checkbox" data-pref="digest"' + (p.digest ? ' checked' : '') + '> ' + esc(T.nDigest) + '</label></div>';
 			var others = st.devices - (on ? 1 : 0);
 			if (others > 0) h += '<p class="muted small">' + esc(T.nOthers) + ' ' + num(others) + '</p>';
 			if (st.devices > 0) h += '<button class="btn ghost wide" data-n="test">' + esc(T.nTest) + '</button><p class="nmsg muted small" aria-live="polite"></p>';

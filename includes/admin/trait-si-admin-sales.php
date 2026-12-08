@@ -59,12 +59,20 @@ trait SI_Admin_Sales {
 			return gmdate( 'Y-m-d H:i:s', $ts );
 		};
 		$by    = isset( $_GET['by'] ) && 'variation' === $_GET['by'] ? 'variation' : 'product';
-		$sort  = isset( $_GET['sort'] ) && 'revenue' === $_GET['sort'] ? 'revenue' : 'qty';
+		$sort  = isset( $_GET['sort'] ) && in_array( $_GET['sort'], array( 'revenue', 'profit' ), true ) ? sanitize_key( $_GET['sort'] ) : 'qty';
 		$cc    = self::cc_codes();
 		$cur   = SI_Sales::aggregate( $g( $from ), $g( $to ), $by, $cc );
 		$prev  = SI_Sales::aggregate( $g( $from - $len ), $g( $from ), $by, $cc );
 		$ct    = $cur['totals'];
 		$pt    = $prev['totals'];
+		$cost  = SI_Profit::configured();
+		$same  = 'variation' === $by; // the rows are already per variation – no second query
+		$pf    = $cost ? SI_Profit::period( $g( $from ), $g( $to ), $cc, $same ? $cur : null ) : null;
+		$ppf   = $cost ? SI_Profit::period( $g( $from - $len ), $g( $from ), $cc, $same ? $prev : null ) : null;
+		$prof  = $pf ? ( 'variation' === $by ? $pf['rows'] : $pf['parents'] ) : array();
+		if ( ! $cost && 'profit' === $sort ) {
+			$sort = 'revenue';
+		}
 
 		if ( 'orders' === $cur['source'] ) {
 			echo __( '<p class="si-note">The WooCommerce Analytics tables are missing, so orders are read directly (up to 5000 for the period). For faster work enable WooCommerce → Analytics.</p>', 'store-insights' );
@@ -77,7 +85,9 @@ trait SI_Admin_Sales {
 			array( __( 'Units sold', 'store-insights' ), self::n( $ct['qty'] ), '', self::delta( $ct['qty'], $pt['qty'] ), null, __( 'Sum of the quantities in orders with status “Processing” and “Completed”', 'store-insights' ) . ( SI_Settings::get( 'sales_onhold' ) ? __( ' and “On hold”', 'store-insights' ) : '' ) . '.' ),
 			array( __( 'Orders', 'store-insights' ), self::n( $ct['orders'] ), '', self::delta( $ct['orders'], $pt['orders'] ), null, __( 'Orders that contain at least one of the shown (not excluded) products.', 'store-insights' ) ),
 			array( __( 'Net revenue', 'store-insights' ), wc_price( $ct['revenue'] ), '', self::delta( $ct['revenue'], $pt['revenue'] ), null, __( 'Excluding VAT and shipping, after discounts. Excluded products are not counted.', 'store-insights' ) ),
-			array( __( 'Products sold', 'store-insights' ), self::n( $ct['products'] ), 'variation' === $by ? __( 'variations', 'store-insights' ) : __( 'different products', 'store-insights' ) ),
+			$pf
+				? array( __( 'Gross profit', 'store-insights' ), wc_price( $pf['profit'] ), $pf['revenue_known'] > 0 ? sprintf( /* translators: %s: margin in percent */ __( 'margin %s%%', 'store-insights' ), number_format_i18n( $pf['profit'] / $pf['revenue_known'] * 100, 1 ) ) : '', self::delta( $pf['profit'], $ppf['profit'] ), null, sprintf( /* translators: %s: percent */ __( 'Net revenue minus the cost price of the products. Shipping, payment fees and ads are not subtracted. Cost price is known for %s%% of the revenue.', 'store-insights' ), number_format_i18n( SI_Profit::coverage( $pf ) ) ) )
+				: array( __( 'Products sold', 'store-insights' ), self::n( $ct['products'] ), 'variation' === $by ? __( 'variations', 'store-insights' ) : __( 'different products', 'store-insights' ) ),
 		) );
 
 		// Управление: подредба, групиране, изключени.
@@ -88,16 +98,25 @@ trait SI_Admin_Sales {
 		echo __( '<div class="si-segment si-segment-sm" role="group" aria-label="Sorting"><span class="si-seg-label">Sort by</span>', 'store-insights' );
 		printf( __( '<a href="%s" class="%s">units</a>', 'store-insights' ), $link( array( 'sort' => 'qty' ) ), 'qty' === $sort ? 'is-current' : '' ); // phpcs:ignore
 		printf( __( '<a href="%s" class="%s">revenue</a>', 'store-insights' ), $link( array( 'sort' => 'revenue' ) ), 'revenue' === $sort ? 'is-current' : '' ); // phpcs:ignore
+		if ( $cost ) {
+			printf( __( '<a href="%s" class="%s">profit</a>', 'store-insights' ), $link( array( 'sort' => 'profit' ) ), 'profit' === $sort ? 'is-current' : '' ); // phpcs:ignore
+		}
 		echo __( '</div><div class="si-segment si-segment-sm" role="group" aria-label="Grouping"><span class="si-seg-label">Show</span>', 'store-insights' );
 		printf( __( '<a href="%s" class="%s">products</a>', 'store-insights' ), $link( array( 'by' => 'product' ) ), 'product' === $by ? 'is-current' : '' ); // phpcs:ignore
 		printf( __( '<a href="%s" class="%s">variations separately</a>', 'store-insights' ), $link( array( 'by' => 'variation' ) ), 'variation' === $by ? 'is-current' : '' ); // phpcs:ignore
 		echo '</div></div>';
 
 		self::exclusions_panel();
+		self::cost_panel( $pf, $by );
 
 		// Таблица
 		$rows = array_values( (array) $cur['rows'] );
-		usort( $rows, function ( $a, $b ) use ( $sort ) {
+		usort( $rows, function ( $a, $b ) use ( $sort, $prof ) {
+			if ( 'profit' === $sort ) {
+				$pa = isset( $prof[ $a->id ] ) && empty( $prof[ $a->id ][2] ) ? $prof[ $a->id ][1] : -INF; // unknown cost goes last
+				$pb = isset( $prof[ $b->id ] ) && empty( $prof[ $b->id ][2] ) ? $prof[ $b->id ][1] : -INF;
+				return $pb <=> $pa ?: (float) $b->revenue <=> (float) $a->revenue;
+			}
 			return 'revenue' === $sort ? ( (float) $b->revenue <=> (float) $a->revenue ) : ( (float) $b->qty <=> (float) $a->qty ?: (float) $b->revenue <=> (float) $a->revenue );
 		} );
 		$per   = self::per_page( 30 );
@@ -110,6 +129,14 @@ trait SI_Admin_Sales {
 			$was   = isset( $prev['rows'][ $r->id ] ) ? (float) $prev['rows'][ $r->id ]->qty : 0;
 			$d     = self::delta( (float) $r->qty, $was );
 			$share = $ct['revenue'] > 0 ? (float) $r->revenue / $top * 100 : 0;
+			$money = '';
+			if ( $cost ) {
+				$pr    = $prof[ $r->id ] ?? null;
+				$full  = $pr && empty( $pr[2] ); // every variation of the product has a cost price
+				$money = $full
+					? '<span class="' . ( $pr[1] < 0 ? 'si-error' : '' ) . '">' . wc_price( $pr[1] ) . '</span><br><span class="si-muted">' . esc_html( (float) $r->revenue > 0 ? number_format_i18n( $pr[1] / (float) $r->revenue * 100, 1 ) . '%' : '' ) . '</span>'
+					: '<a class="si-muted" href="' . esc_url( (string) get_edit_post_link( (int) ( wp_get_post_parent_id( $r->id ) ? wp_get_post_parent_id( $r->id ) : $r->id ) ) ) . '" title="' . esc_attr__( 'Add the cost price in the product', 'store-insights' ) . '">' . esc_html__( 'no cost price', 'store-insights' ) . '</a>';
+			}
 			$out[] = array(
 				'<span class="si-rank">' . ( ( $paged - 1 ) * $per + $i + 1 ) . '</span>',
 				'<span class="si-prod">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" width="36" height="36" loading="lazy">' : '<span class="si-prod-noimg" aria-hidden="true"></span>' )
@@ -117,6 +144,7 @@ trait SI_Admin_Sales {
 				'<strong>' . esc_html( self::n( $r->qty ) ) . '</strong>',
 				esc_html( self::n( $r->orders ) ),
 				wc_price( $r->revenue ),
+				$money,
 				'<span class="si-nowrap"><span class="si-meter"><span style="width:' . esc_attr( min( 100, round( $share, 1 ) ) ) . '%"></span></span> ' . esc_html( number_format_i18n( $share, 1 ) ) . '%</span>',
 				null === $d ? ( $was ? '' : __( '<span class="si-new-tag">new</span>', 'store-insights' ) ) : sprintf( '<span class="si-delta %s">%s %s%%</span>', $d >= 0 ? 'is-up' : 'is-down', $d >= 0 ? '&#9650;' : '&#9660;', esc_html( number_format_i18n( abs( $d ) ) ) ),
 				'<a class="si-hide-prod" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=si_sales_exclude&op=add&id=' . (int) $r->id ), 'si_sales_exclude' ) ) . __( '" title="Exclude from statistics"><span class="dashicons dashicons-hidden" aria-hidden="true"></span><span class="screen-reader-text">Exclude ', 'store-insights' ) . esc_html( $name ) . '</span></a>',
@@ -125,7 +153,16 @@ trait SI_Admin_Sales {
 		self::stock_panel();
 
 		echo __( '<h2>Best-selling ', 'store-insights' ) . ( 'variation' === $by ? __( 'products and variations', 'store-insights' ) : __( 'products', 'store-insights' ) ) . '</h2>';
-		self::table( array( '#', __( 'Product', 'store-insights' ), __( 'Sold', 'store-insights' ), __( 'Orders', 'store-insights' ), __( 'Net revenue', 'store-insights' ), __( 'Share of revenue', 'store-insights' ), __( 'Units vs. the previous period', 'store-insights' ), '' ), $out, __( 'No sales in this period.', 'store-insights' ) );
+		$head = array( '#', __( 'Product', 'store-insights' ), __( 'Sold', 'store-insights' ), __( 'Orders', 'store-insights' ), __( 'Net revenue', 'store-insights' ), __( 'Profit and margin', 'store-insights' ), __( 'Share of revenue', 'store-insights' ), __( 'Units vs. the previous period', 'store-insights' ), '' );
+		if ( ! $cost ) {
+			unset( $head[5] );
+			$head = array_values( $head );
+			foreach ( $out as $k => $row ) {
+				unset( $row[5] );
+				$out[ $k ] = array_values( $row );
+			}
+		}
+		self::table( $head, $out, __( 'No sales in this period.', 'store-insights' ) );
 		self::pager( $total, $paged, $per );
 		self::repeat_panel( gmdate( 'Y-m-d H:i:s', $from ) );
 	}
@@ -202,6 +239,98 @@ trait SI_Admin_Sales {
 		$s['stock_cover'] = min( 365, max( 1, absint( $_POST['stock_cover'] ?? 30 ) ) );
 		SI_Settings::update( $s );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : self::url( array( 'tab' => 'sales' ) ) );
+		exit;
+	}
+
+	/** Cost prices: what is missing and the “cost = X% of the price” rules. */
+	private static function cost_panel( $pf, $by ) {
+		$rules = SI_Profit::rules();
+		$open  = ! empty( $_GET['cost'] );
+		echo '<details class="si-panel si-excl si-cost"' . ( $open ? ' open' : '' ) . '><summary><span class="dashicons dashicons-money-alt" aria-hidden="true"></span> ' . esc_html__( 'Cost prices and profit', 'store-insights' );
+		if ( $pf ) {
+			echo ' <span class="si-chip-num">' . esc_html( number_format_i18n( SI_Profit::coverage( $pf ) ) ) . '%</span><span class="si-muted"> ' . esc_html__( '– share of the revenue with a known cost price', 'store-insights' ) . '</span>';
+		} else {
+			echo '<span class="si-muted"> ' . esc_html__( '– enter what the products cost you to see the profit', 'store-insights' ) . '</span>';
+		}
+		echo '</summary>';
+		echo '<p>' . ( SI_Profit::native()
+			? esc_html__( 'The cost price is taken from the WooCommerce field “Cost of goods” in each product.', 'store-insights' )
+			: esc_html__( 'Enter the exact cost price in each product: Product data → General → “Cost price” (for variations – in each variation). Without VAT.', 'store-insights' ) )
+			. ' ' . esc_html__( 'For products without it, a rule below can estimate it as a percent of the price.', 'store-insights' ) . '</p>';
+
+		// The best sellers without a cost price – where to start.
+		if ( $pf ) {
+			$missing = array_filter( $pf['parents'], function ( $p ) {
+				return $p[2] > 0;
+			} );
+			uasort( $missing, function ( $a, $b ) {
+				return $b[2] <=> $a[2];
+			} );
+			if ( $missing ) {
+				echo '<h3>' . esc_html__( 'Selling products without a cost price', 'store-insights' ) . '</h3><ul class="si-excl-list">';
+				foreach ( array_slice( $missing, 0, 10, true ) as $id => $p ) {
+					list( $name, , $edit ) = self::product_label( $id );
+					printf( '<li><span>%s <span class="si-muted">%s</span></span><a href="%s">%s</a></li>', esc_html( $name ), wp_kses_post( wc_price( $p[2] ) ), esc_url( (string) $edit ), esc_html__( 'Add the cost price', 'store-insights' ) );
+				}
+				echo '</ul>';
+			}
+			if ( $pf['by_rule'] > 0 ) {
+				echo '<p class="si-muted">' . esc_html( sprintf( /* translators: %s: amount */ __( '%s of the revenue uses an estimated cost price from a rule.', 'store-insights' ), html_entity_decode( wp_strip_all_tags( wc_price( $pf['by_rule'] ) ) ) ) ) . '</p>';
+			}
+		}
+
+		echo '<h3>' . esc_html__( 'Estimate: cost = percent of the price', 'store-insights' ) . '</h3>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="si_cost_rules">';
+		wp_nonce_field( 'si_cost_rules' );
+		echo '<table class="si-cost-rules"><tbody>';
+		printf(
+			'<tr><th scope="row">%s</th><td><input type="number" name="rules[0]" min="0" max="99" step="0.1" value="%s" class="small-text"> %%</td></tr>',
+			esc_html__( 'Whole shop', 'store-insights' ),
+			esc_attr( isset( $rules[0] ) ? $rules[0] : '' )
+		);
+		foreach ( $rules as $term => $pct ) {
+			if ( ! $term ) {
+				continue;
+			}
+			$tm = get_term( $term, 'product_cat' );
+			if ( ! $tm || is_wp_error( $tm ) ) {
+				continue;
+			}
+			printf( '<tr><th scope="row">%s</th><td><input type="number" name="rules[%d]" min="0" max="99" step="0.1" value="%s" class="small-text"> %%</td></tr>', esc_html( $tm->name ), (int) $term, esc_attr( $pct ) );
+		}
+		echo '<tr><th scope="row">';
+		wp_dropdown_categories( array(
+			'taxonomy'         => 'product_cat',
+			'name'             => 'new_cat',
+			'hide_empty'       => false,
+			'hierarchical'     => true,
+			'show_option_none' => __( '+ Category…', 'store-insights' ),
+			'option_none_value' => 0,
+		) );
+		echo '</th><td><input type="number" name="new_pct" min="0" max="99" step="0.1" class="small-text"> %</td></tr>';
+		echo '</tbody></table>';
+		echo '<p class="si-muted">' . esc_html__( 'Example: 60 = a product sold for 10 (without VAT) cost you 6. The category closest to the product wins; empty or 0 removes a rule. The exact cost price in the product always comes first.', 'store-insights' ) . '</p>';
+		echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Save', 'store-insights' ) . '</button></p></form></details>';
+	}
+
+	public static function cost_rules() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission.', 'store-insights' ) );
+		}
+		check_admin_referer( 'si_cost_rules' );
+		$rules = array();
+		foreach ( (array) ( $_POST['rules'] ?? array() ) as $term => $pct ) {
+			$rules[ absint( $term ) ] = (float) wc_format_decimal( sanitize_text_field( wp_unslash( $pct ) ) );
+		}
+		$new = absint( $_POST['new_cat'] ?? 0 );
+		if ( $new > 0 && term_exists( $new, 'product_cat' ) ) {
+			$rules[ $new ] = (float) wc_format_decimal( sanitize_text_field( wp_unslash( $_POST['new_pct'] ?? '' ) ) );
+		}
+		SI_Profit::set_rules( array_filter( $rules, function ( $p ) {
+			return $p > 0 && $p < 100;
+		} ) );
+		$back = wp_get_referer() ? wp_get_referer() : self::url( array( 'tab' => 'sales' ) );
+		wp_safe_redirect( add_query_arg( 'cost', 1, $back ) );
 		exit;
 	}
 

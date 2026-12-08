@@ -9,6 +9,15 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.4.0' => array(
+				'title' => __( 'Profit, review requests and a weekly report', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Profit: a “Cost price” field in every product and variation (or WooCommerce’s own cost of goods), and rules “cost = X% of the price” per category. Sales shows gross profit, margin per product and sorting by profit; Sources shows the profit of every traffic source.', 'store-insights' ) ),
+					array( 'new', __( 'Settings → Review requests: some days after an order is completed, the customer gets an email with a “Rate” button for each product.', 'store-insights' ) ),
+					array( 'new', __( 'Settings → Weekly report: every Monday the week in three numbers and up to three things worth your attention – by email and on the phone.', 'store-insights' ) ),
+					array( 'new', __( 'Connect AI – profit: the AI sees the most and least profitable products and the profit per traffic source.', 'store-insights' ) ),
+				),
+			),
 			'3.3.0' => array(
 				'title' => __( 'Delivery policy for Google', 'store-insights' ),
 				'items' => array(

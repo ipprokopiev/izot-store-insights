@@ -59,6 +59,27 @@ class SI_Settings {
 			'bis_radius'          => 14,
 			'update_url'          => 'https://github.com/ipprokopiev/izot-store-insights',
 			'update_token'        => '', // GitHub token for a private repository (Contents: Read)
+			// Review requests after a completed order (texts are for customers – in the shop's language)
+			'review_enabled'      => 0,
+			'review_enabled_at'   => 0,  // only orders completed after this moment get a request
+			'review_days'         => 7,  // days after the order is completed
+			'review_subject'      => 'Как ви се струва {product_name}?',
+			'review_heading'      => 'Вашето мнение е важно за нас',
+			'review_body'         => "{greeting}
+
+Надяваме се, че поръчка №{order_number} от {site_name} ви е харесала. Ще ни помогнете много, ако оцените продуктите – отнема по-малко от минута и помага на другите клиенти да изберат.
+
+{review_items}
+
+Благодарим ви!",
+			'review_button'       => 'Оценете',
+
+			// Weekly report for the owner
+			'digest_email'        => 1,
+			'digest_to'           => '', // empty = the address for shop notifications / the site admin
+			'digest_day'          => 1,  // 1 = Monday … 7 = Sunday
+			'digest_hour'         => 9,
+
 			'stock_days'          => 30, // средни продажби за последните X дни
 			'stock_lead'          => 7,  // дни за доставка от доставчика
 			'stock_cover'         => 30, // за колко дни напред да стигне зареждането
