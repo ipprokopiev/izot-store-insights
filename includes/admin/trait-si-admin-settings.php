@@ -642,6 +642,11 @@ trait SI_Admin_Settings {
 				__( 'Google Merchant Center format – free listings in Google Shopping and Images, Google Ads, and catalogs for Facebook and Instagram.', 'store-insights' ),
 				__( 'Google: Merchant Center → Products → Add products → “Add from a file” → enter a link → paste the address, daily. Facebook: Commerce Manager → Catalog → Data sources → Data feed → scheduled feed → paste the address.', 'store-insights' ),
 			),
+			'reviews'   => array(
+				__( 'Product reviews for Google', 'store-insights' ),
+				__( 'The approved reviews of your products with their stars, for the star ratings under your products in Google Shopping and ads. Matched to the products by the same SKU, barcode and brand as the Google feed. Only reviews with stars and text; the name is shortened to first name and initial.', 'store-insights' ),
+				__( 'Merchant Center → Marketing → Product reviews → Add product reviews → “Add product reviews from a file” → “Enter a link to your file” → paste the address, every 24 hours, no username or password. Google shows stars once there are about 50 reviews in total.', 'store-insights' ),
+			),
 		);
 		?>
 		<div class="si-callout"><p><?php esc_html_e( 'A feed is a file at a fixed address on your site that comparison sites read by themselves – prices and stock are always current, with nothing to upload by hand. Each variation (e.g. every colour) is a separate offer. The links carry UTM tags, so in “Sources” you will see how many visitors and orders each site brings.', 'store-insights' ); ?></p></div>
@@ -655,8 +660,11 @@ trait SI_Admin_Settings {
 					<?php if ( ! empty( $st['time'] ) ) : ?>
 						<p class="si-feed-stat">
 							<?php
-							/* translators: 1: number of offers, 2: time ago, 3: file size */
-							echo esc_html( sprintf( __( '%1$s offers · updated %2$s ago · %3$s', 'store-insights' ), self::n( $st['offers'] ), human_time_diff( $st['time'] ), size_format( (int) $st['size'] ) ) );
+							echo esc_html( 'reviews' === $type
+								/* translators: 1: number of reviews, 2: time ago, 3: file size */
+								? sprintf( __( '%1$s reviews · updated %2$s ago · %3$s', 'store-insights' ), self::n( $st['offers'] ), human_time_diff( $st['time'] ), size_format( (int) $st['size'] ) )
+								/* translators: 1: number of offers, 2: time ago, 3: file size */
+								: sprintf( __( '%1$s offers · updated %2$s ago · %3$s', 'store-insights' ), self::n( $st['offers'] ), human_time_diff( $st['time'] ), size_format( (int) $st['size'] ) ) );
 							if ( 'google' === $type && ! empty( $st['no_gtin'] ) ) {
 								/* translators: %s: number of offers */
 								echo '<br><span class="si-muted">' . esc_html( sprintf( __( '%s offers without a GTIN/EAN barcode – Google shows products with a barcode more often. Fill it in on the product (Inventory → GTIN).', 'store-insights' ), self::n( $st['no_gtin'] ) ) ) . '</span>';

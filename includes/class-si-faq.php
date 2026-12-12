@@ -353,8 +353,14 @@ class SI_FAQ {
 	}
 	/* ---------- Bulk: batches for an AI assistant ---------- */
 
-	/** Products / categories without questions and answers. Best sellers (or the largest categories) first. */
-	public static function missing( $kind, $limit ) {
+	/**
+	 * Products / categories without questions and answers – or, with $below > 0, with fewer than $below questions.
+	 * Best sellers (or the largest categories) first.
+	 */
+	public static function missing( $kind, $limit, $below = 0 ) {
+		if ( $below > 0 ) {
+			return self::fewer( $kind, $limit, $below );
+		}
 		if ( 'term' === $kind ) {
 			$terms = get_terms( array(
 				'taxonomy'   => 'product_cat',
@@ -385,6 +391,55 @@ class SI_FAQ {
 		) );
 	}
 
+	/** Items with fewer than $below questions (none included), in the same order as missing(). */
+	private static function fewer( $kind, $limit, $below ) {
+		$out = array();
+		if ( 'term' === $kind ) {
+			$terms = get_terms( array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+			) );
+			foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+				if ( count( self::get( 'term', $t->term_id ) ) < $below ) {
+					$out[] = $t;
+					if ( count( $out ) >= $limit ) {
+						break;
+					}
+				}
+			}
+			return $out;
+		}
+		$ids = get_posts( array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore
+				'relation' => 'OR',
+				'sales'    => array( 'key' => 'total_sales', 'type' => 'NUMERIC', 'compare' => 'EXISTS' ),
+				array( 'key' => 'total_sales', 'compare' => 'NOT EXISTS' ),
+			),
+			'orderby'        => array( 'sales' => 'DESC', 'ID' => 'DESC' ),
+		) );
+		foreach ( $ids as $id ) {
+			if ( count( self::get( 'product', $id ) ) < $below ) {
+				$out[] = get_post( $id );
+				if ( count( $out ) >= $limit ) {
+					break;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** How many items have fewer than $below questions. */
+	public static function count_below( $kind, $below ) {
+		return count( self::fewer( $kind, PHP_INT_MAX, $below ) );
+	}
+
 	/** How many have / do not have questions and answers. */
 	public static function counts() {
 		global $wpdb;
@@ -402,7 +457,7 @@ class SI_FAQ {
 	}
 
 	/** One JSON with up to $limit items without questions, ready for ChatGPT / Claude / Gemini. */
-	public static function batch( $kind, $limit ) {
+	public static function batch( $kind, $limit, $below = 0 ) {
 		$asked = array();
 		if ( SI_GSC::is_connected() ) {
 			foreach ( self::suggestions( gmdate( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ), gmdate( 'Y-m-d', time() + DAY_IN_SECONDS ), 1000 ) as $sg ) {
@@ -410,7 +465,10 @@ class SI_FAQ {
 			}
 		}
 		$items = array();
-		foreach ( self::missing( $kind, $limit ) as $obj ) {
+		$have = function ( $k, $id ) use ( $below ) {
+			return $below > 0 ? array_column( self::get( $k, $id ), 'q' ) : array();
+		};
+		foreach ( self::missing( $kind, $limit, $below ) as $obj ) {
 			if ( 'term' === $kind ) {
 				$link    = get_term_link( $obj );
 				$items[] = array(
@@ -420,6 +478,7 @@ class SI_FAQ {
 					'url'                  => is_wp_error( $link ) ? '' : $link,
 					'about'                => trim( mb_substr( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $obj->description ) ), 0, 500 ) ),
 					'questions_people_ask' => array_slice( $asked[ 'term:' . $obj->term_id ] ?? array(), 0, 10 ),
+					'existing_questions'   => $have( 'term', $obj->term_id ),
 					'faq'                  => array(),
 				);
 			} else {
@@ -441,6 +500,7 @@ class SI_FAQ {
 					'about'                => trim( mb_substr( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $p->get_short_description() ? $p->get_short_description() : $p->get_description() ) ), 0, 500 ) ),
 					'attributes'           => $attrs,
 					'questions_people_ask' => array_slice( $asked[ 'product:' . $p->get_id() ] ?? array(), 0, 10 ),
+					'existing_questions'   => $have( 'product', $p->get_id() ),
 					'faq'                  => array(),
 				);
 			}
@@ -449,7 +509,8 @@ class SI_FAQ {
 			'format'       => 'izot-faq-batch',
 			'version'      => 1,
 			'shop'         => get_bloginfo( 'name' ),
-			'instructions' => __( 'For EACH item in “items” fill in “faq” with 4–6 questions that buyers really ask about it, with short, accurate answers (2–4 sentences, no advertising, no invented facts – if you are not sure about a technical value, give general advice instead). Use “questions_people_ask” first – these are real Google searches. Keep “id” and “type” of every item unchanged. Reply only with this JSON, in the same structure, in Bulgarian.', 'store-insights' ),
+			'instructions' => __( 'For EACH item in “items” fill in “faq” with 4–6 questions that buyers really ask about it, with short, accurate answers (2–4 sentences, no advertising, no invented facts – if you are not sure about a technical value, give general advice instead). Use “questions_people_ask” first – these are real Google searches. Keep “id” and “type” of every item unchanged. Reply only with this JSON, in the same structure, in Bulgarian.', 'store-insights' )
+				. ( $below > 0 ? ' ' . __( '“existing_questions” are already on the page: write only NEW questions that are not among them (not even reworded), so that the item has at least 6 in total. Do not repeat the existing ones in “faq”.', 'store-insights' ) : '' ),
 			'example'      => array( array( 'q' => __( 'Example question that buyers ask?', 'store-insights' ), 'a' => __( 'A short, accurate answer in 2–4 sentences.', 'store-insights' ) ) ),
 			'items'        => $items,
 		);

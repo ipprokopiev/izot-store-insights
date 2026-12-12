@@ -200,6 +200,8 @@ trait SI_Admin_Ai {
 		$c     = SI_FAQ::counts();
 		$size  = (int) get_user_meta( get_current_user_id(), 'si_faq_batch_size', true );
 		$size  = in_array( $size, array( 10, 20, 50 ), true ) ? $size : 20;
+		$below = (int) get_user_meta( get_current_user_id(), 'si_faq_batch_below', true );
+		$below = in_array( $below, array( 3, 5, 8, 10 ), true ) ? $below : 0;
 		$res   = get_transient( 'si_faq_import_' . get_current_user_id() );
 		$kinds = array( 'product' => __( 'Products', 'store-insights' ), 'term' => __( 'Categories', 'store-insights' ) );
 		echo '<section id="si-ai-bulk" class="si-kw-section"><div class="si-kw-head"><h2>' . esc_html__( 'Fill in many at once with AI', 'store-insights' ) . '</h2>';
@@ -222,16 +224,27 @@ trait SI_Admin_Ai {
 			/* translators: 1: with questions, 2: all */
 			echo '<p class="si-bulk-num"><b>' . esc_html( self::n( $left ) ) . '</b> ' . esc_html__( 'without questions', 'store-insights' ) . ' <span class="si-muted">· ' . esc_html( sprintf( __( '%1$s of %2$s done', 'store-insights' ), self::n( $with ), self::n( $all ) ) ) . '</span></p>';
 			echo '<div class="si-progress" role="progressbar" aria-valuenow="' . (int) $pct . '" aria-valuemin="0" aria-valuemax="100"><i style="width:' . (int) $pct . '%"></i></div>';
-			if ( $left ) {
+			if ( ! $left ) {
+				echo '<p class="si-ok">✓ ' . esc_html__( 'All have questions – you can still add more to those with few.', 'store-insights' ) . '</p>';
+			}
+			if ( $all ) {
 				echo '<form method="get" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-bulk-dl"><input type="hidden" name="action" value="si_faq_batch"><input type="hidden" name="kind" value="' . esc_attr( $k ) . '">';
 				wp_nonce_field( 'si_faq_batch', '_wpnonce', false );
 				echo '<label>' . esc_html__( 'Batch of', 'store-insights' ) . ' <select name="size">';
 				foreach ( array( 10, 20, 50 ) as $n ) {
 					echo '<option value="' . (int) $n . '"' . selected( $size, $n, false ) . '>' . (int) $n . '</option>';
 				}
+				echo '</select></label> <label>' . esc_html__( 'with', 'store-insights' ) . ' <select name="below">';
+				echo '<option value="0"' . selected( $below, 0, false ) . '>' . esc_html__( 'no questions', 'store-insights' ) . '</option>';
+				foreach ( array( 3, 5, 8, 10 ) as $n ) {
+					/* translators: %d: number of questions */
+					echo '<option value="' . (int) $n . '"' . selected( $below, $n, false ) . '>' . esc_html( sprintf( __( 'fewer than %d questions', 'store-insights' ), $n ) ) . '</option>';
+				}
 				echo '</select></label> <button type="submit" class="button button-primary"><span class="dashicons dashicons-download" aria-hidden="true"></span> ' . esc_html__( 'Download the next batch', 'store-insights' ) . '</button></form>';
-			} else {
-				echo '<p class="si-ok">✓ ' . esc_html__( 'All done', 'store-insights' ) . '</p>';
+				if ( $below ) {
+					/* translators: 1: number of items, 2: number of questions */
+					echo '<p class="si-muted">' . esc_html( sprintf( __( '%1$s with fewer than %2$d questions. The file lists the questions they already have, so the AI writes only new ones – upload the reply without “Replace”.', 'store-insights' ), self::n( SI_FAQ::count_below( $k, $below ) ), $below ) ) . '</p>';
+				}
 			}
 			echo '</div>';
 		}
@@ -255,8 +268,11 @@ trait SI_Admin_Ai {
 		$kind = isset( $_GET['kind'] ) && 'term' === $_GET['kind'] ? 'term' : 'product';
 		$size = isset( $_GET['size'] ) ? absint( $_GET['size'] ) : 20;
 		$size = in_array( $size, array( 10, 20, 50 ), true ) ? $size : 20;
+		$below = isset( $_GET['below'] ) ? absint( $_GET['below'] ) : 0;
+		$below = in_array( $below, array( 3, 5, 8, 10 ), true ) ? $below : 0;
 		update_user_meta( get_current_user_id(), 'si_faq_batch_size', $size );
-		$data = SI_FAQ::batch( $kind, $size );
+		update_user_meta( get_current_user_id(), 'si_faq_batch_below', $below );
+		$data = SI_FAQ::batch( $kind, $size, $below );
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="faq-' . ( 'term' === $kind ? 'categories' : 'products' ) . '-' . count( $data['items'] ) . '-' . gmdate( 'Y-m-d-His' ) . '.json"' );

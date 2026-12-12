@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.5.0' => array(
+				'title' => __( 'Product reviews for Google', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Settings → Product feeds → Product reviews for Google: a feed with the approved reviews and their stars for Google Merchant Center, matched to the products of the Google feed – for star ratings in Google Shopping and ads.', 'store-insights' ) ),
+					array( 'improved', __( 'AI visibility → Fill in many at once with AI: download products or categories with fewer than 3, 5, 8 or 10 questions too. The file lists the questions they already have, so the AI adds only new ones.', 'store-insights' ) ),
+				),
+			),
 			'3.4.0' => array(
 				'title' => __( 'Profit, review requests and a weekly report', 'store-insights' ),
 				'items' => array(

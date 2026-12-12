@@ -6,6 +6,8 @@ defined( 'ABSPATH' ) || exit;
  *
  *  - pazaruvaj: the XML format of the Árukereső / Compari / Pazaruvaj group (<Products><Product>…).
  *  - google:    Google Merchant Center RSS 2.0 with g: fields – also accepted by Facebook/Instagram catalogs.
+ *  - reviews:   Google Merchant Center product reviews (Product Reviews Feed 2.3) – the approved reviews of the shop,
+ *               matched to the products by the same SKU / GTIN / brand as the google feed.
  *
  * Every variation is a separate offer (grouped by the parent product). The file is generated into uploads,
  * refreshed by cron (and on demand), and served from there – reading the feed does not load the shop.
@@ -13,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class SI_Feeds {
 
-	const TYPES = array( 'pazaruvaj', 'google' );
+	const TYPES = array( 'pazaruvaj', 'google', 'reviews' );
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'serve' ), 99 ); // after WooCommerce has registered products and categories
@@ -254,8 +256,12 @@ class SI_Feeds {
 			return false;
 		}
 		wc_set_time_limit( 300 );
-		list( $offers, $skipped ) = self::offers( $type );
-		$xml  = 'google' === $type ? self::xml_google( $offers ) : self::xml_pazaruvaj( $offers );
+		if ( 'reviews' === $type ) {
+			list( $xml, $offers, $skipped ) = self::xml_reviews();
+		} else {
+			list( $offers, $skipped ) = self::offers( $type );
+			$xml = 'google' === $type ? self::xml_google( $offers ) : self::xml_pazaruvaj( $offers );
+		}
 		$file = self::path( $type );
 		wp_mkdir_p( dirname( $file ) );
 		if ( ! file_exists( dirname( $file ) . '/index.html' ) ) {
@@ -269,14 +275,113 @@ class SI_Feeds {
 			'skipped_count' => count( $skipped ),
 			'size'    => $ok ? filesize( $file ) : 0,
 			'no_gtin' => count( array_filter( $offers, function ( $o ) {
-				return '' === $o['gtin'];
+				return '' === ( $o['gtin'] ?? '' );
 			} ) ),
 			'ok'      => $ok,
 		), false );
 		return $ok;
 	}
 
-	private static function x( $s ) {
+	/* ---------- Product reviews (Google) ---------- */
+
+	/** Identifiers of a product as in the google feed: [ [sku/id, gtin, mpn], … ] for every offer, plus the brand. */
+	private static function review_ids( WC_Product $p, $s ) {
+		$items = $p->is_type( 'variable' ) ? array_slice( array_filter( array_map( 'wc_get_product', $p->get_visible_children() ) ), 0, 50 ) : array( $p );
+		$out   = array();
+		foreach ( $items as $item ) {
+			$gtin  = method_exists( $item, 'get_global_unique_id' ) ? (string) $item->get_global_unique_id() : '';
+			$out[] = array( $item->get_sku() ? $item->get_sku() : (string) $item->get_id(), $gtin, (string) $item->get_sku() );
+		}
+		if ( ! $out ) {
+			$out[] = array( $p->get_sku() ? $p->get_sku() : (string) $p->get_id(), method_exists( $p, 'get_global_unique_id' ) ? (string) $p->get_global_unique_id() : '', (string) $p->get_sku() );
+		}
+		return array( $out, self::brand( $p, $s ) );
+	}
+
+	/** Public name of the reviewer, shortened to the first name and an initial (“Ivan P.”). */
+	private static function reviewer( $name ) {
+		$parts = preg_split( '/\s+/u', trim( wp_strip_all_tags( (string) $name ) ) );
+		if ( ! $parts || '' === $parts[0] ) {
+			return '';
+		}
+		return $parts[0] . ( isset( $parts[1] ) && '' !== $parts[1] ? ' ' . mb_substr( $parts[1], 0, 1 ) . '.' : '' );
+	}
+
+	/** @return array [ xml, reviews (for the count), skipped ] */
+	private static function xml_reviews() {
+		$s        = SI_Settings::all();
+		$excluded = array_flip( array_map( 'absint', (array) $s['feeds_excluded_cats'] ) );
+		$comments = get_comments( array(
+			'post_type' => 'product',
+			'type'      => 'review',
+			'status'    => 'approve',
+			'parent'    => 0,
+			'number'    => 5000,
+			'orderby'   => 'comment_date_gmt',
+			'order'     => 'DESC',
+		) );
+		$products = array();
+		$reviews  = array();
+		$skipped  = array();
+		$body     = '';
+		foreach ( $comments as $c ) {
+			$pid    = (int) $c->comment_post_ID;
+			$rating = (int) get_comment_meta( $c->comment_ID, 'rating', true );
+			$text   = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $c->comment_content ) ) );
+			if ( $rating < 1 || $rating > 5 || '' === $text ) {
+				continue; // Google needs a rating and a text
+			}
+			if ( ! isset( $products[ $pid ] ) ) {
+				$p = wc_get_product( $pid );
+				$products[ $pid ] = ( $p && 'publish' === $p->get_status() && ! array_intersect_key( array_flip( $p->get_category_ids() ), $excluded ) ) ? array( $p, self::review_ids( $p, $s ) ) : false;
+			}
+			if ( ! $products[ $pid ] ) {
+				continue;
+			}
+			list( $p, $ids ) = $products[ $pid ];
+			$name = self::reviewer( $c->comment_author );
+			$ts   = mysql2date( 'Y-m-d\TH:i:s\Z', $c->comment_date_gmt, false );
+
+			$out  = "<review>\n";
+			$out .= '<review_id>' . (int) $c->comment_ID . "</review_id>\n";
+			$out .= '<reviewer>' . ( '' === $name ? '<name is_anonymous="true">' . self::x( __( 'Customer', 'store-insights' ) ) . '</name>' : '<name>' . self::x( $name ) . '</name>' ) . "</reviewer>\n";
+			$out .= '<review_timestamp>' . self::x( $ts ) . "</review_timestamp>\n";
+			$out .= '<content>' . self::x( mb_substr( $text, 0, 10000 ) ) . "</content>\n";
+			$out .= '<review_url type="group">' . self::x( get_comment_link( $c ) ) . "</review_url>\n";
+			$out .= '<ratings><overall min="1" max="5">' . $rating . "</overall></ratings>\n";
+			$out .= "<products><product><product_ids>\n";
+			$gtins = array_unique( array_filter( array_column( $ids[0], 1 ) ) );
+			$mpns  = array_unique( array_filter( array_column( $ids[0], 2 ) ) );
+			$skus  = array_unique( array_filter( array_column( $ids[0], 0 ) ) );
+			if ( $gtins ) {
+				$out .= '<gtins><gtin>' . implode( '</gtin><gtin>', array_map( array( __CLASS__, 'x' ), $gtins ) ) . "</gtin></gtins>\n";
+			}
+			if ( $mpns ) {
+				$out .= '<mpns><mpn>' . implode( '</mpn><mpn>', array_map( array( __CLASS__, 'x' ), $mpns ) ) . "</mpn></mpns>\n";
+			}
+			$out .= '<skus><sku>' . implode( '</sku><sku>', array_map( array( __CLASS__, 'x' ), $skus ) ) . "</sku></skus>\n";
+			if ( '' !== $ids[1] ) {
+				$out .= '<brands><brand>' . self::x( $ids[1] ) . "</brand></brands>\n";
+			}
+			$out .= "</product_ids>\n";
+			$out .= '<product_name>' . self::x( wp_strip_all_tags( $p->get_name() ) ) . "</product_name>\n";
+			$out .= '<product_url>' . self::x( $p->get_permalink() ) . "</product_url>\n";
+			$out .= "</product></products>\n";
+			$out .= "<is_spam>false</is_spam>\n";
+			$out .= "</review>\n";
+			$body     .= $out;
+			$reviews[] = array( 'id' => (int) $c->comment_ID );
+		}
+		$icon = get_site_icon_url( 32 );
+		$xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+			. '<feed xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.google.com/shopping/reviews/schema/product/2.3/product_reviews.xsd">' . "\n"
+			. "<version>2.3</version>\n"
+			. '<publisher><name>' . self::x( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) . '</name>' . ( $icon ? '<favicon>' . self::x( $icon ) . '</favicon>' : '' ) . "</publisher>\n"
+			. "<reviews>\n" . $body . "</reviews>\n</feed>\n";
+		return array( $xml, $reviews, $skipped );
+	}
+
+	public static function x( $s ) {
 		return htmlspecialchars( (string) $s, ENT_XML1 | ENT_QUOTES, 'UTF-8' );
 	}
 

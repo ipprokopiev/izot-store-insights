@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.4.0\n"
+"Project-Id-Version: IZOT Insights 3.5.0\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8874,3 +8874,51 @@ msgstr "Без повече такива имейли, моля"
 #: added in 3.4.0
 msgid "Rate"
 msgstr "Оценете"
+
+#: added in 3.5.0
+msgid "Product reviews for Google"
+msgstr "Отзиви за продуктите за Google"
+
+#: added in 3.5.0
+msgid "The approved reviews of your products with their stars, for the star ratings under your products in Google Shopping and ads. Matched to the products by the same SKU, barcode and brand as the Google feed. Only reviews with stars and text; the name is shortened to first name and initial."
+msgstr "Одобрените отзиви за продуктите ви със звездите им – за звездичките под продуктите в Google Shopping и рекламите. Свързват се с продуктите по същите SKU, баркод и марка като във фийда за Google. Само отзиви със звезди и текст; името се съкращава до първо име и инициал."
+
+#: added in 3.5.0
+msgid "Merchant Center → Marketing → Product reviews → Add product reviews → “Add product reviews from a file” → “Enter a link to your file” → paste the address, every 24 hours, no username or password. Google shows stars once there are about 50 reviews in total."
+msgstr "Merchant Center → Маркетинг → Отзиви за продукти → Add product reviews → „Add product reviews from a file“ → „Enter a link to your file“ → поставете адреса, на всеки 24 часа, без потребителско име и парола. Google показва звезди, след като общо има около 50 отзива."
+
+#: added in 3.5.0
+msgid "%1$s reviews · updated %2$s ago · %3$s"
+msgstr "%1$s отзива · обновен преди %2$s · %3$s"
+
+#: added in 3.5.0
+msgid "Settings → Product feeds → Product reviews for Google: a feed with the approved reviews and their stars for Google Merchant Center, matched to the products of the Google feed – for star ratings in Google Shopping and ads."
+msgstr "Настройки → Продуктови фийдове → Отзиви за продуктите за Google: фийд с одобрените отзиви и звездите им за Google Merchant Center, свързан с продуктите от фийда за Google – за звездички в Google Shopping и рекламите."
+
+#: added in 3.5.0
+msgid "“existing_questions” are already on the page: write only NEW questions that are not among them (not even reworded), so that the item has at least 6 in total. Do not repeat the existing ones in “faq”."
+msgstr "„existing_questions“ вече са на страницата: напиши само НОВИ въпроси, които ги няма сред тях (дори преформулирани), така че общо да станат поне 6. Не повтаряй съществуващите във „faq“."
+
+#: added in 3.5.0
+msgid "All have questions – you can still add more to those with few."
+msgstr "Всички имат въпроси – можете да добавите още към тези с малко."
+
+#: added in 3.5.0
+msgid "with"
+msgstr "с"
+
+#: added in 3.5.0
+msgid "no questions"
+msgstr "без въпроси"
+
+#: added in 3.5.0
+msgid "fewer than %d questions"
+msgstr "по-малко от %d въпроса"
+
+#: added in 3.5.0
+msgid "%1$s with fewer than %2$d questions. The file lists the questions they already have, so the AI writes only new ones – upload the reply without “Replace”."
+msgstr "%1$s с по-малко от %2$d въпроса. Файлът съдържа въпросите, които вече имат, за да пише AI само нови – качете отговора без отметка „Замени съществуващите въпроси“."
+
+#: added in 3.5.0
+msgid "AI visibility → Fill in many at once with AI: download products or categories with fewer than 3, 5, 8 or 10 questions too. The file lists the questions they already have, so the AI adds only new ones."
+msgstr "AI видимост → Попълване с AI наведнъж: изтегляне и на продукти или категории с по-малко от 3, 5, 8 или 10 въпроса. Файлът съдържа въпросите, които вече имат, така че AI добавя само нови."
