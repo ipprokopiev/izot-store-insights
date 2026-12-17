@@ -66,45 +66,8 @@ class SI_Admin {
 	}
 
 	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_filter( 'custom_menu_order', '__return_true' );
-		add_filter( 'menu_order', array( __CLASS__, 'menu_order' ), 99 );
-		add_action( 'admin_footer', array( __CLASS__, 'menu_font_script' ) );
-		add_action( 'admin_head', array( __CLASS__, 'menu_style' ) );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'admin_post_si_save_settings', array( __CLASS__, 'save_settings' ) );
-		add_action( 'admin_post_si_test_email', array( __CLASS__, 'test_email' ) );
-		add_action( 'wp_ajax_si_preview', array( __CLASS__, 'preview' ) );
-		add_action( 'admin_post_si_gsc_sync', array( __CLASS__, 'gsc_sync' ) );
-		add_action( 'admin_post_si_save_block', array( __CLASS__, 'save_block' ) );
-		add_action( 'admin_post_si_block_action', array( __CLASS__, 'block_action' ) );
-		add_action( 'admin_post_si_bots_refresh', array( __CLASS__, 'bots_refresh' ) );
-		add_action( 'admin_post_si_save_journey', array( __CLASS__, 'save_journey' ) );
-		add_action( 'admin_post_si_dismiss', array( __CLASS__, 'dismiss' ) );
-		add_action( 'admin_post_si_seo_draft', array( __CLASS__, 'seo_draft' ) );
-		add_action( 'admin_post_si_clean_junk', array( __CLASS__, 'clean_junk' ) );
-		add_action( 'admin_post_si_save_ai', array( __CLASS__, 'save_ai' ) );
-		add_action( 'admin_post_si_alert_delete', array( __CLASS__, 'alert_delete' ) );
-		add_action( 'admin_post_si_faq_batch', array( __CLASS__, 'faq_batch' ) );
-		add_action( 'admin_post_si_faq_batch_upload', array( __CLASS__, 'faq_batch_upload' ) );
-		add_action( 'admin_post_si_seo_brief', array( __CLASS__, 'seo_brief' ) );
-		add_action( 'admin_post_si_seo_brief_upload', array( __CLASS__, 'seo_brief_upload' ) );
-		add_action( 'admin_post_si_linked_batch', array( __CLASS__, 'linked_batch' ) );
-		add_action( 'admin_post_si_linked_upload', array( __CLASS__, 'linked_upload' ) );
-		add_action( 'admin_post_si_linked_apply', array( __CLASS__, 'linked_apply' ) );
-		add_action( 'admin_post_si_linked_cancel', array( __CLASS__, 'linked_cancel' ) );
-		add_action( 'wp_ajax_si_pair_new', array( __CLASS__, 'pair_ajax_new' ) );
-		add_action( 'wp_ajax_si_pair_status', array( __CLASS__, 'pair_ajax_status' ) );
-		add_action( 'admin_post_si_pair_revoke', array( __CLASS__, 'pair_revoke' ) );
-		add_action( 'admin_post_si_mcp_create', array( __CLASS__, 'mcp_create' ) );
-		add_action( 'admin_post_si_mcp_revoke', array( __CLASS__, 'mcp_revoke' ) );
-		add_action( 'admin_post_si_ai_decide', array( __CLASS__, 'ai_decide' ) );
-		add_action( 'admin_post_si_sales_exclude', array( __CLASS__, 'sales_exclude' ) );
-		add_action( 'admin_post_si_sales_settings', array( __CLASS__, 'sales_settings' ) );
-		add_action( 'admin_post_si_cost_rules', array( __CLASS__, 'cost_rules' ) );
-		add_action( 'admin_post_si_stock_settings', array( __CLASS__, 'stock_settings' ) );
-		add_action( 'admin_post_si_check_updates', array( __CLASS__, 'check_updates' ) );
-		add_action( 'wp_dashboard_setup', array( __CLASS__, 'dashboard_setup' ) );
+		require_once __DIR__ . '/class-si-admin-hooks.php';
+		SI_Admin_Hooks::init();
 	}
 
 	const CC_META = 'si_cc_filter';
@@ -114,6 +77,7 @@ class SI_Admin {
 	private static function tabs() {
 		return array(
 			'overview' => array( __( 'Overview', 'store-insights' ), 'dashicons-chart-area' ),
+			'graphs'   => array( 0 === strpos( get_user_locale(), 'bg' ) ? 'Графики' : 'Charts', 'dashicons-chart-line' ),
 			'live'     => array( __( 'Live', 'store-insights' ), 'dashicons-visibility' ),
 			'sales'    => array( __( 'Sales', 'store-insights' ), 'dashicons-chart-bar' ),
 			'carts'    => array( __( 'Carts', 'store-insights' ), 'dashicons-cart' ),
@@ -127,6 +91,10 @@ class SI_Admin {
 			'transfer' => array( __( 'Transfer', 'store-insights' ), 'dashicons-migrate' ),
 			'settings' => array( __( 'Settings', 'store-insights' ), 'dashicons-admin-generic' ),
 		);
+	}
+
+	private static function tab_graphs( $days ) {
+		echo '<div class="si-panel"><div class="iz-graphs" id="iz-graphs"></div></div>';
 	}
 
 	public static function render() {

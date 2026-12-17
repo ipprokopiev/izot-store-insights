@@ -14,7 +14,7 @@ class SI_GSC {
 
 	public static function init() {
 		add_action( 'si_gsc_cron', array( __CLASS__, 'sync' ) );
-		add_action( 'init', array( __CLASS__, 'schedule' ) );
+		add_action( 'admin_init', array( __CLASS__, 'schedule' ) );
 	}
 
 	public static function schedule() {

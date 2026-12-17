@@ -9,6 +9,26 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.5.3' => array(
+				'title' => __( 'Faster pages and checkout', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Fewer database queries on every page: the main settings load together with the WordPress options, the filament offer and the bot check look things up only where needed, and the visit counter reads one row instead of all options.', 'store-insights' ) ),
+					array( 'improved', __( 'Faster checkout: phone notifications are sent after the customer already has the response.', 'store-insights' ) ),
+					array( 'improved', __( 'New database indexes for orders, abandoned carts, events, blocked addresses and page views – faster reports and cron.', 'store-insights' ) ),
+				),
+			),
+			'3.5.2' => array(
+				'title' => __( 'Less database work', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Shared charts on mobile and desktop, batched order checks, fewer checkout writes and cached dashboard totals (one minute) and country lists (15 minutes).', 'store-insights' ) ),
+				),
+			),
+			'3.5.1' => array(
+				'title' => __( 'Lower memory use', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Admin screens and reports load on demand. Order checks run in the existing background job instead of the first admin request after an update.', 'store-insights' ) ),
+				),
+			),
 			'3.5.0' => array(
 				'title' => __( 'Product reviews for Google', 'store-insights' ),
 				'items' => array(

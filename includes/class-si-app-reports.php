@@ -26,7 +26,7 @@ class SI_App_Reports {
 			'methods'             => 'GET',
 			'callback'            => array( __CLASS__, 'report' ),
 			'permission_callback' => $can,
-			'args'                => array( 'period' => array( 'default' => 'today', 'enum' => array( 'today', '7', '30', 'month', 'year' ) ) ),
+			'args'                => array( 'period' => array( 'default' => 'today', 'enum' => SI_App::PERIODS ) ),
 		) );
 		register_rest_route( SI_App_API::NS, '/app/security', array(
 			'methods'             => 'POST',
@@ -142,6 +142,13 @@ class SI_App_Reports {
 				$pstart = $start->modify( '-1 month' );
 				$title  = wp_date( 'F Y', $now );
 				break;
+			case '24h':
+				$start = $nowdt->setTime( (int) $nowdt->format( 'G' ), 0 )->sub( new DateInterval( 'PT23H' ) );
+				$pstart = $start->sub( new DateInterval( 'PT24H' ) );
+				$title = __( '24 hours', 'store-insights' );
+				break;
+			case '90':
+			case '365':
 			case '7':
 			case '30':
 				$days   = (int) $period;

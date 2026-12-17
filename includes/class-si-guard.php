@@ -86,12 +86,12 @@ class SI_Guard {
 	 * Verdict for a request: null = let through, otherwise the reason (fake_bot | tool | seo | custom | rate).
 	 * $ua and $ip can be passed to test (admin "Check" form); then the DNS check is also done for the test.
 	 */
-	public static function verdict( $ua = null, $ip = null ) {
+	public static function verdict( $ua = null, $ip = null, $check_ban = true ) {
 		$s  = SI_Settings::all();
 		$ua = null === $ua ? self::ua() : (string) $ua;
 		$ip = null === $ip ? SI_Geo::client_ip() : trim( (string) $ip );
 
-		if ( $ip && self::banned( $ip ) ) {
+		if ( $check_ban && $ip && self::banned( $ip ) ) {
 			return 'rate';
 		}
 		if ( ! empty( $s['guard_fake_bots'] ) && $ip && self::is_fake_crawler( $ua, $ip ) ) {
@@ -234,11 +234,12 @@ class SI_Guard {
 		if ( self::exempt( $ip ) ) {
 			return;
 		}
-		$v = self::verdict( null, $ip );
+		// A temporary ban (rate limit) closes only the cart and the checkout – browsing stays open,
+		// so the ban is looked up only there.
+		$v = self::verdict( null, $ip, function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) );
 		if ( ! $v ) {
 			return;
 		}
-		// A temporary ban (rate limit) closes only the cart and the checkout – browsing stays open.
 		if ( 'rate' === $v && ! ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) ) ) {
 			return;
 		}

@@ -229,11 +229,17 @@ final class SI_Limiter {
 		}
 		global $wpdb;
 		$bucket = (int) floor( time() / 60 );
-		$wpdb->query( $wpdb->prepare(
+		$affected = $wpdb->query( $wpdb->prepare(
 			'INSERT INTO ' . self::t_hits() . ' (ip, bucket, hits) VALUES (%s, %d, 1) ON DUPLICATE KEY UPDATE hits = hits + 1',
 			$ip,
 			$bucket
 		) );
+
+		// A new (IP, minute) row has exactly one hit. An increment affects two rows
+		// in MySQL's ON DUPLICATE KEY accounting, so only that path needs a read.
+		if ( 1 === $affected ) {
+			return;
+		}
 
 		// 3) Limits are checked on every 10th request in the minute, not on every request.
 		$minute = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT hits FROM ' . self::t_hits() . ' WHERE ip = %s AND bucket = %d', $ip, $bucket ) );

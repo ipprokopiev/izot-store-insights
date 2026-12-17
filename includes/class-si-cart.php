@@ -209,11 +209,15 @@ class SI_Cart {
 		if ( ! $vid ) {
 			return;
 		}
-		$row = self::open_row( $vid );
+		global $wpdb;
+		$table = SI_Install::tables()['carts'];
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT id, email, first_name, phone FROM {$table} WHERE visitor_id = %s AND status IN ('active','abandoned') ORDER BY id DESC LIMIT 1",
+			$vid
+		) );
 		if ( ! $row ) {
 			return;
 		}
-		global $wpdb;
 		$data = array( 'email' => mb_substr( $email, 0, 191 ) );
 		if ( $first ) {
 			$data['first_name'] = mb_substr( $first, 0, 100 );
@@ -221,7 +225,10 @@ class SI_Cart {
 		if ( $phone ) {
 			$data['phone'] = $phone;
 		}
-		$wpdb->update( SI_Install::tables()['carts'], $data, array( 'id' => $row->id ) );
+		$changes = array_diff_assoc( $data, (array) $row );
+		if ( $changes ) {
+			$wpdb->update( $table, $changes, array( 'id' => $row->id ) );
+		}
 	}
 
 	/* ---------- Поръчки ---------- */
@@ -383,6 +390,25 @@ class SI_Cart {
 		}
 	}
 
+	/** Read only the statuses. Always confirm changes and missing orders through WooCommerce. */
+	private static function stored_statuses( $rows ) {
+		global $wpdb;
+		if ( has_filter( 'woocommerce_order_get_status' ) || ! apply_filters( 'si_bulk_order_check', true ) ) {
+			return array();
+		}
+		$ids = array_unique( array_map( 'intval', wp_list_pluck( $rows, 'order_id' ) ) );
+		$list = implode( ',', $ids );
+		$sql = SI_Sales::hpos()
+			? "SELECT id, status FROM {$wpdb->prefix}wc_orders WHERE type = 'shop_order' AND id IN ({$list})"
+			: "SELECT ID AS id, post_status AS status FROM {$wpdb->posts} WHERE post_type = 'shop_order' AND ID IN ({$list})";
+		$found = $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs only.
+		$out = array();
+		foreach ( (array) $found as $item ) {
+			$out[ (int) $item->id ] = preg_replace( '/^wc-/', '', (string) $item->status );
+		}
+		return $out;
+	}
+
 	/**
 	 * Проверява на порции поръчките, свързани с колички (за изтрити преди обновяването или директно от базата).
 	 * Помни докъде е стигнала и продължава при следващото пускане.
@@ -392,7 +418,7 @@ class SI_Cart {
 		$t      = SI_Install::tables();
 		$cursor = (int) get_option( 'si_order_sync_cursor', 0 );
 		$rows   = $wpdb->get_results( $wpdb->prepare(
-			"SELECT id, order_id, status FROM {$t['carts']} WHERE order_id > 0 AND id > %d ORDER BY id ASC LIMIT %d",
+			"SELECT id, order_id, status FROM {$t['carts']} WHERE order_id > 0 AND status IN ('converted','recovered','void') AND id > %d ORDER BY id ASC LIMIT %d",
 			$cursor,
 			$limit
 		) );
@@ -400,7 +426,13 @@ class SI_Cart {
 			update_option( 'si_order_sync_cursor', 0, false ); // следващия път – отначало
 			return 0;
 		}
+		$statuses = self::stored_statuses( $rows );
 		foreach ( $rows as $r ) {
+			$id = (int) $r->order_id;
+			if ( isset( $statuses[ $id ] ) && '' !== $statuses[ $id ] &&
+				( 'void' === $r->status ) === in_array( $statuses[ $id ], self::DEAD_STATUSES, true ) ) {
+				continue;
+			}
 			$order = wc_get_order( (int) $r->order_id );
 			$dead  = ! $order || in_array( $order->get_status(), self::DEAD_STATUSES, true );
 			if ( $dead && in_array( $r->status, array( 'converted', 'recovered' ), true ) ) {

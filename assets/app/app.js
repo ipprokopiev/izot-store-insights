@@ -4,8 +4,7 @@
 	var C = window.IZOT_APP || {}, T = C.i18n || {};
 	var root = document.getElementById('app');
 	var period = store('period') || 'today';
-	var metric = store('metric') || 'total';
-	var perfView = store('perfView') || 'sales';
+	var graphState = {}, lastHome = 0;
 	var installEvt = window.__izotInstall || null, liveTimer = null, seq = 0;
 	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!window.__izotInstalled; }
 	var ccInfo = (function () { try { return JSON.parse(store('cc') || 'null'); } catch (e) { return null; } })();
@@ -186,122 +185,11 @@
 	function stockLi(x) {
 		return '<li><a href="#/product/' + x.id + '" class="withimg">' + img(x.img) + '<div><div class="l1"><b>' + esc(x.name) + '</b>' + stockTag(x) + '</div><div class="l2"><span>' + num(x.stock) + ' ' + esc(T.pcs) + (x.status !== 'out' && x.days ? ' · ' + num(x.days) + ' ' + esc(T.daysLeft) : '') + (x.reorder ? ' · ' + esc(T.reorder) + ' ' + num(x.reorder) : '') + '</span></div></div></a></li>';
 	}
-	function bars(chart) {
-		var v = chart.values || [], max = Math.max.apply(null, v.concat([1])), w = 100 / Math.max(v.length, 1);
-		var out = '<svg class="bars" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="' + esc(T.sales) + '">';
-		v.forEach(function (x, i) {
-			var h = x > 0 ? Math.max(1.5, x / max * 38) : 0.6;
-			out += '<rect x="' + (i * w + w * 0.15).toFixed(2) + '" y="' + (40 - h).toFixed(2) + '" width="' + (w * 0.7).toFixed(2) + '" height="' + h.toFixed(2) + '" rx="0.8" class="' + (x > 0 ? 'on' : 'off') + '"><title>' + esc(chart.labels[i]) + '</title></rect>';
-		});
-		return out + '</svg><div class="bars-axis"><span>' + esc(chart.labels[0] || '') + '</span><span>' + esc(chart.labels[chart.labels.length - 1] || '') + '</span></div>';
-	}
-
-	/* ---------- performance card (like the WooCommerce app) ---------- */
-	function money(v, cur) {
-		try { return new Intl.NumberFormat(C.locale, { style: 'currency', currency: cur || C.currency, maximumFractionDigits: 2 }).format(v); } catch (e) { return num(v); }
-	}
-	function compact(v, cur) {
-		try { return new Intl.NumberFormat(C.locale, { style: 'currency', currency: cur || C.currency, notation: 'compact', maximumFractionDigits: 1 }).format(v); } catch (e) { return num(v); }
-	}
-	function niceMax(v) {
-		if (v <= 0) return 1;
-		var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
-		return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
-	}
-	/** Smooth line through the points (like the chart on the computer). */
-	function smooth(pts) {
-		if (!pts.length) return '';
-		var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
-		for (var i = 0; i < pts.length - 1; i++) {
-			var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-			var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-			c1[1] = Math.min(100, Math.max(0, c1[1])); c2[1] = Math.min(100, Math.max(0, c2[1]));
-			d += ' C' + c1[0].toFixed(2) + ' ' + c1[1].toFixed(2) + ' ' + c2[0].toFixed(2) + ' ' + c2[1].toFixed(2) + ' ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
-		}
-		return d;
-	}
-	/** Traffic: visitors and page views as lines (left scale), orders as bars (right scale), revenue in the tooltip. */
-	function trafficBody(s, tr) {
-		var n = tr.visitors.length;
-		var lmax = niceMax(Math.max.apply(null, tr.views.concat(tr.visitors, [0])));
-		var rmax = Math.max(1, Math.ceil(Math.max.apply(null, tr.orders.concat([0]))));
-		var x = function (i) { return (i + 0.5) / Math.max(n, 1) * 100; };
-		var line = function (arr) { return smooth(arr.map(function (v, i) { return [x(i), 100 - v / lmax * 100]; })); };
-		var bw = Math.min(8, 100 / Math.max(n, 1) * 0.55), bars = '';
-		tr.orders.forEach(function (o, i) { if (o > 0) { var hh = o / rmax * 100; bars += '<rect class="tb" x="' + (x(i) - bw / 2).toFixed(2) + '" y="' + (100 - hh).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + hh.toFixed(2) + '" rx="0.6"/>'; } });
-		var vis = tr.visitors.map(function (v, i) { return [x(i), 100 - v / lmax * 100]; });
-		var area = n ? smooth(vis) + ' L ' + x(n - 1).toFixed(2) + ' 100 L ' + x(0).toFixed(2) + ' 100 Z' : '';
-		var T4 = tr.totals, h = '';
-		h += '<div class="tstats"><div><i class="k-v"></i><span>' + esc(T.visitors) + '</span><b>' + num(T4.visitors) + '</b></div><div><i class="k-p"></i><span>' + esc(T.views) + '</span><b>' + num(T4.views) + '</b></div><div><i class="k-o"></i><span>' + esc(T.orders) + '</span><b>' + num(T4.orders) + '</b></div><div class="nr"><span>' + esc(T.revenue) + '</span><b>' + esc(T4.revenue) + '</b></div></div>';
-		// About 4 date labels (longer ones like “22 Oct” would overlap), always including the last point.
-		var step = Math.max(1, Math.ceil(n / 4)), xl = '';
-		s.chart.labels.forEach(function (l, i) { if ((n - 1 - i) % step === 0) xl += '<span style="left:' + x(i) + '%">' + esc(l) + '</span>'; });
-		h += '<div class="lc lc-tr" data-chart><div class="lc-y"><span>' + num(lmax) + '</span><span>' + num(lmax / 2) + '</span><span>0</span></div>';
-		h += '<div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="0" y1="100" x2="100" y2="100"/>' + bars + (n ? '<path class="area tv-a" d="' + area + '"/><path class="ln tp" d="' + line(tr.views) + '"/><path class="ln tv" d="' + line(tr.visitors) + '"/>' : '') + '</svg><i class="lc-cursor" hidden></i><div class="lc-tip" hidden></div></div>';
-		h += '<div class="lc-y lc-y2"><span>' + num(rmax) + '</span><span>' + (rmax % 2 ? '' : num(rmax / 2)) + '</span><span>0</span></div>';
-		h += '<div class="lc-x">' + xl + '</div></div>';
-		lastChart = { mode: 'traffic', n: n, tr: tr, tips: s.chart.tips, cur: s.chart.currency, x: x };
-		return h;
-	}
-	function perfCard(s, tr) {
-		var m = s.metrics[metric] ? metric : 'total', vals = s.chart.series[m] || [], max = niceMax(Math.max.apply(null, vals.concat([0])));
-		var view = perfView === 'traffic' && tr ? 'traffic' : 'sales';
-		var h = '<section class="card perf"><div class="perf-head"><h2>' + esc(T.performance) + '</h2>' + (tr ? '<div class="view-switch" role="tablist">' + [['sales', T.sales], ['traffic', T.vTraffic]].map(function (v) {
-			return '<button role="tab" data-view="' + v[0] + '" aria-selected="' + (v[0] === view) + '">' + esc(v[1]) + '</button>';
-		}).join('') + '</div>' : '') + '</div>';
-		h += '<button class="perf-period" data-act="period"><span>' + esc(s.title) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg></button>';
-		if (view === 'traffic') return h + trafficBody(s, tr) + '</section>';
-		h += '<div class="metric-switch" role="tablist">' + [['total', T.mTotal], ['gross', T.mGross], ['net', T.mNet]].map(function (x) {
-			return '<button role="tab" data-metric="' + x[0] + '" aria-selected="' + (x[0] === m) + '">' + esc(x[1]) + '</button>';
-		}).join('') + '</div>';
-		h += '<div class="perf-big">' + esc(s.metrics[m].value) + ' ' + delta(s.metrics[m].d) + '</div>';
-		h += '<div class="perf-row"><div><b>' + num(s.orders) + '</b>' + delta(s.orders_d) + '<span>' + esc(T.paidOrders) + '</span></div><div><b>' + num(s.visitors) + '</b><span>' + esc(T.visitors) + '</span></div><div><b>' + (s.conversion === null || s.conversion === undefined ? '—' : String(s.conversion).replace('.', ',') + '%') + '</b><span>' + esc(T.conversion) + '</span></div></div>';
-		// chart: y axis labels, line + area, x axis labels (about 6)
-		var n = vals.length, pts = vals.map(function (v, i) { return [n > 1 ? i / (n - 1) * 100 : 50, 100 - v / max * 100]; });
-		var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join(' ');
-		var area = n ? line + ' L ' + pts[n - 1][0].toFixed(2) + ' 100 L ' + pts[0][0].toFixed(2) + ' 100 Z' : '';
-		var step = Math.max(1, Math.ceil(n / 6)), xl = '';
-		s.chart.labels.forEach(function (l, i) { if (i % step === 0 || i === n - 1 && (n - 1) % step > step / 2) xl += '<span style="left:' + (n > 1 ? i / (n - 1) * 100 : 50) + '%">' + esc(l) + '</span>'; });
-		h += '<div class="lc" data-chart><div class="lc-y"><span>' + esc(compact(max, s.chart.currency)) + '</span><span>' + esc(compact(max / 2, s.chart.currency)) + '</span><span>' + esc(compact(0, s.chart.currency)) + '</span></div>';
-		h += '<div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="0" y1="100" x2="100" y2="100"/>' + (n ? '<path class="area" d="' + area + '"/><path class="ln" d="' + line + '"/>' : '') + '</svg><i class="lc-cursor" hidden></i><i class="lc-dot" hidden></i><div class="lc-tip" hidden></div></div>';
-		h += '<div class="lc-x">' + xl + '</div></div></section>';
-		lastChart = { mode: 'sales', vals: vals, max: max, tips: s.chart.tips, cur: s.chart.currency };
-		return h;
-	}
-	var lastChart = null;
-	function bindChart() {
-		var el = root.querySelector('[data-chart] .lc-plot');
-		if (!el || !lastChart || !(lastChart.mode === 'traffic' ? lastChart.n : lastChart.vals.length)) return;
-		var cur = el.querySelector('.lc-cursor'), dot = el.querySelector('.lc-dot'), tip = el.querySelector('.lc-tip');
-		function show(clientX) {
-			if (lastChart.mode === 'traffic') {
-				var rr = el.getBoundingClientRect(), L = lastChart, tr = L.tr;
-				var k = Math.min(L.n - 1, Math.max(0, Math.floor((clientX - rr.left) / rr.width * L.n))), xx = L.x(k);
-				cur.hidden = tip.hidden = false;
-				cur.style.left = xx + '%';
-				tip.innerHTML = '<span>' + esc(L.tips[k]) + '</span><em class="k-v"></em> ' + num(tr.visitors[k]) + ' · <em class="k-p"></em> ' + num(tr.views[k]) + ' · <em class="k-o"></em> ' + num(tr.orders[k]) + (tr.orders[k] ? '<b>' + esc(money(tr.revenue[k], L.cur)) + '</b>' : '');
-				tip.style.left = Math.min(Math.max(xx, 24), 76) + '%';
-				return;
-			}
-			var r = el.getBoundingClientRect(), n = lastChart.vals.length;
-			var i = n > 1 ? Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * (n - 1)) : 0;
-			var x = n > 1 ? i / (n - 1) * 100 : 50, y = 100 - lastChart.vals[i] / lastChart.max * 100;
-			cur.hidden = dot.hidden = tip.hidden = false;
-			cur.style.left = dot.style.left = x + '%'; dot.style.top = y + '%';
-			tip.innerHTML = '<span>' + esc(lastChart.tips[i]) + '</span><b>' + esc(money(lastChart.vals[i], lastChart.cur)) + '</b>';
-			tip.style.left = Math.min(Math.max(x, 18), 82) + '%';
-		}
-		function hide() { cur.hidden = dot.hidden = tip.hidden = true; }
-		el.addEventListener('pointerdown', function (e) { el.setPointerCapture && el.setPointerCapture(e.pointerId); show(e.clientX); });
-		el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) show(e.clientX); });
-		el.addEventListener('pointerup', function () { setTimeout(hide, 2200); });
-		el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
-	}
 	function openPeriod() {
 		closeSheet();
 		var wrap = document.createElement('div');
 		wrap.className = 'sheet-wrap';
-		var opts = [['today', T.today], ['7', T.p7], ['30', T.p30], ['month', T.pMonth], ['year', T.pYear]];
+		var opts = [['today', T.today], ['24h', '24 h'], ['7', T.p7], ['30', T.p30], ['90', /^bg/i.test(C.locale) ? '90 дни' : '90 days'], ['365', /^bg/i.test(C.locale) ? '365 дни' : '365 days'], ['month', T.pMonth], ['year', T.pYear]];
 		wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T.period) + '"><div class="grab"></div><h2>' + esc(T.period) + '</h2><div class="periods">' + opts.map(function (o) {
 			return '<button data-period="' + o[0] + '" class="' + (o[0] === period ? 'on' : '') + '">' + esc(o[1]) + (o[0] === period ? ' <span>✓</span>' : '') + '</button>';
 		}).join('') + '</div></div>';
@@ -315,10 +203,11 @@
 
 	/* ---------- screens ---------- */
 	function home() {
+		lastHome = Date.now();
 		load('home_' + period, '', { period: period }, function (d, note) {
 			var s = d.sales, c = d.carts, v = d.visitors, h = '';
 			if (!standalone() && !store('installHidden')) h += '<div class="installbar"><button class="install" data-act="install">⬇ ' + esc(T.install) + '</button><button class="install-x" data-act="hideinstall" aria-label="' + esc(T.hideInstall) + '" title="' + esc(T.hideInstall) + '">✕</button></div>';
-			h += perfCard(s, d.traffic);
+			h += '<section class="card"><div class="iz-graphs" id="iz-graphs"></div></section>';
 			h += '<section class="card"><h2>' + esc(T.latest) + ' <a class="more" href="#/orders">' + esc(T.all) + ' ›</a></h2>' + (s.latest.length ? '<ul class="list">' + s.latest.slice(0, 5).map(orderLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noOrders) + '</p>') + '</section>';
 			h += '<section class="card"><h2>' + esc(T.carts) + ' <a class="more" href="#/carts">' + esc(T.all) + ' ›</a></h2><div class="row3"><div><b>' + num(c.count) + '</b><span>' + esc(T.carts) + '</span></div><div><b>' + esc(c.value) + '</b><span>' + esc(T.cartValue) + '</span></div><div><b>' + num(c.recovered) + '</b><span>' + esc(T.recovered) + ' · ' + esc(c.recovered_value) + '</span></div></div>';
 			h += c.list.length ? '<ul class="list carts">' + c.list.slice(0, 5).map(cartLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noCarts) + '</p>';
@@ -329,7 +218,11 @@
 			if (v.sources.length) h += '<h3>' + esc(T.sources) + '</h3><ul class="src">' + v.sources.map(function (x) { return '<li><span>' + esc(x.name) + '</span><i style="width:' + Math.round(x.n / maxS * 100) + '%"></i><b>' + num(x.n) + '</b></li>'; }).join('') + '</ul>';
 			h += '</section><footer class="foot"><span>' + esc(T.updated) + ' ' + esc(d.generated) + '</span><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
 			frame('home', '', h, { note: note, right: '<a href="#/live" class="online' + (v.online ? '' : ' zero') + '"><i></i>' + num(v.online) + '</a>' });
-			bindChart();
+			window.IZOTGraphs(root.querySelector('#iz-graphs'), {
+				locale: C.locale, period: period, data: d, state: graphState,
+				request: function (group, p) { return api('/charts', {group: group, period: p}); },
+				change: function (p) { period = p; store('period', p); go(); }
+			});
 		}, 'home', '');
 	}
 
@@ -591,7 +484,7 @@
 
 	/* ---------- country picker (shared with the admin) ---------- */
 	function clearFiltered() {
-		try { Object.keys(localStorage).forEach(function (k) { if (/^izot_c_(home_|live|orders_|carts_)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+		try { Object.keys(localStorage).forEach(function (k) { if (k.startsWith(CP) && /^(home_|live|orders_|carts_|rep_)/.test(k.slice(CP.length))) localStorage.removeItem(k); }); } catch (e) {}
 	}
 	function saveCC(codes) {
 		return api('/countries', null, { codes: codes }).then(function (d) {
@@ -775,9 +668,7 @@
 	root.addEventListener('click', function (e) {
 		var b = e.target.closest('button');
 		if (!b) return;
-		if (b.dataset.metric) { metric = b.dataset.metric; store('metric', metric); home(); }
-		else if (b.dataset.view) { perfView = b.dataset.view; store('perfView', perfView); home(); }
-		else if (b.dataset.act === 'period') { openPeriod(); }
+		if (b.dataset.act === 'period') { openPeriod(); }
 		else if (b.dataset.act === 'refresh') { go(); }
 		else if (b.dataset.act === 'reset') { resetAll(); }
 		else if (b.dataset.act === 'notify') { openNotify(); }
@@ -817,7 +708,7 @@
 		});
 	}
 	document.addEventListener('visibilitychange', function () { if (!document.hidden && ['home', 'live'].indexOf(route().name) > -1) go(); });
-	setInterval(function () { if (!document.hidden && route().name === 'home') home(); }, 60000);
+	setInterval(function () { if (!document.hidden && !root.classList.contains('busy') && Date.now() - lastHome >= (['90','365','year'].includes(period) ? 295000 : 55000) && route().name === 'home' && (!graphState.view || ['sales','traffic'].includes(graphState.view))) home(); }, 60000);
 	if ('serviceWorker' in navigator && C.sw) navigator.serviceWorker.register(C.sw, { scope: C.scope }).catch(function () {});
 	if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/home');
 	try { go(); } catch (e) { crashed(e); }

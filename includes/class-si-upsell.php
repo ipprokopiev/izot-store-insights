@@ -135,7 +135,7 @@ class SI_Upsell {
 		}
 		check_admin_referer( 'si_save_upsell' );
 		$in = isset( $_POST['fu'] ) && is_array( $_POST['fu'] ) ? wp_unslash( $_POST['fu'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised below
-		update_option( self::OPTION, self::sanitize( $in ), false );
+		update_option( self::OPTION, self::sanitize( $in ), true );
 		if ( ! empty( $_POST['fu_reset_stats'] ) ) {
 			delete_option( self::STATS );
 		}
@@ -171,6 +171,10 @@ class SI_Upsell {
 	}
 
 	public static function enqueue() {
+		// Only the cart and the checkout show the offer – no settings read or category lookups anywhere else.
+		if ( ! function_exists( 'is_cart' ) || ! ( is_cart() || is_checkout() ) ) {
+			return;
+		}
 		$s = self::get();
 		if ( ! $s['enabled'] || ! self::user_eligible( $s ) ) {
 			return;

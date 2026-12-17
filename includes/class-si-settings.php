@@ -254,7 +254,7 @@ class SI_Settings {
 	}
 
 	public static function update( $settings ) {
-		update_option( self::OPTION, $settings, false );
+		update_option( self::OPTION, $settings, true ); // read on every request
 		self::$cache = null;
 	}
 }

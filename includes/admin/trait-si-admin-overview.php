@@ -90,7 +90,7 @@ trait SI_Admin_Overview {
 		) );
 		$orders = $wpdb->get_results( $wpdb->prepare(
 			"SELECT DATE(DATE_ADD(updated_at, INTERVAL %d SECOND)) d, COUNT(*) v, SUM(order_total) r FROM {$t['carts']}
-			 WHERE status IN ('converted','recovered') AND updated_at >= %s GROUP BY d",
+			 WHERE " . self::fc() . "status IN ('converted','recovered') AND updated_at >= %s GROUP BY d",
 			$offset, $since
 		) );
 

@@ -91,7 +91,8 @@ if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 // Адресът трябва да е от същия сайт.
 $si_url   = isset( $_POST['url'] ) && is_string( $_POST['url'] ) ? $_POST['url'] : '';
 $si_parts = parse_url( $si_url );
-$si_home  = strtolower( (string) parse_url( (string) get_option( 'home' ), PHP_URL_HOST ) );
+// One row instead of get_option(), which would load all autoloaded options of the site.
+$si_home  = strtolower( (string) parse_url( defined( 'WP_HOME' ) ? (string) WP_HOME : (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'home' LIMIT 1" ), PHP_URL_HOST ) );
 if ( empty( $si_parts['host'] ) || strtolower( $si_parts['host'] ) !== $si_home ) {
 	si_fast_done();
 }

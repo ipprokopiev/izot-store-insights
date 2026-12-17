@@ -85,11 +85,11 @@ trait SI_Admin_Filters {
 	}
 
 	private static function toolbar( $tab, $days ) {
-		if ( ! in_array( $tab, array( 'overview', 'live', 'audience', 'pages', 'products', 'sales', 'sources', 'seo', 'ai', 'carts' ), true ) ) {
+		if ( ! in_array( $tab, array( 'overview', 'graphs', 'live', 'audience', 'pages', 'products', 'sales', 'sources', 'seo', 'ai', 'carts' ), true ) ) {
 			return;
 		}
 		echo '<div class="si-toolbar">';
-		if ( 'live' !== $tab ) {
+		if ( 'live' !== $tab && 'graphs' !== $tab ) {
 			echo __( '<div class="si-segment" role="group" aria-label="Period">', 'store-insights' );
 			$custom = 'sales' === $tab ? self::custom_range() : null;
 			foreach ( array( 0 => __( 'Today', 'store-insights' ), 1 => __( '24 hours', 'store-insights' ), 7 => __( '7 days', 'store-insights' ), 30 => __( '30 days', 'store-insights' ), 90 => __( '90 days', 'store-insights' ), 365 => __( 'year', 'store-insights' ) ) as $d => $label ) {
@@ -137,10 +137,16 @@ trait SI_Admin_Filters {
 		$codes = self::cc_codes();
 
 		// Държавите с посещения през последната година (без текущия филтър).
-		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT country, COUNT(DISTINCT visitor_id) v FROM {$t['sessions']} AS x WHERE x.started_at >= %s GROUP BY country ORDER BY v DESC LIMIT 250",
-			self::since( 365 )
-		) );
+		$rows = get_transient( 'si_countries_365' );
+		if ( ! is_array( $rows ) ) {
+			$rows = $wpdb->get_results( $wpdb->prepare(
+				"SELECT country, COUNT(DISTINCT visitor_id) v FROM {$t['sessions']} AS x WHERE x.started_at >= %s GROUP BY country ORDER BY v DESC LIMIT 250",
+				self::since( 365 )
+			) );
+			if ( is_array( $rows ) && ! $wpdb->last_error ) {
+				set_transient( 'si_countries_365', $rows, 15 * MINUTE_IN_SECONDS );
+			}
+		}
 		$options = array();
 		foreach ( $rows as $r ) {
 			$options[ '' === $r->country ? '--' : $r->country ] = (int) $r->v;

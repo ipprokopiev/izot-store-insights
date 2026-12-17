@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.5.0\n"
+"Project-Id-Version: IZOT Insights 3.5.3\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8922,3 +8922,35 @@ msgstr "%1$s с по-малко от %2$d въпроса. Файлът съдъ�
 #: added in 3.5.0
 msgid "AI visibility → Fill in many at once with AI: download products or categories with fewer than 3, 5, 8 or 10 questions too. The file lists the questions they already have, so the AI adds only new ones."
 msgstr "AI видимост → Попълване с AI наведнъж: изтегляне и на продукти или категории с по-малко от 3, 5, 8 или 10 въпроса. Файлът съдържа въпросите, които вече имат, така че AI добавя само нови."
+
+#: added in 3.5.2
+msgid "Less database work"
+msgstr "По-малко работа за базата данни"
+
+#: added in 3.5.2
+msgid "Shared charts on mobile and desktop, batched order checks, fewer checkout writes and cached dashboard totals (one minute) and country lists (15 minutes)."
+msgstr "Общи графики за телефона и компютъра, проверка на поръчките на порции, по-малко записи при поръчка и кеширани обобщения на таблото (за една минута) и списъци с държави (за 15 минути)."
+
+#: added in 3.5.2
+msgid "Lower memory use"
+msgstr "По-малко използвана памет"
+
+#: added in 3.5.2
+msgid "Admin screens and reports load on demand. Order checks run in the existing background job instead of the first admin request after an update."
+msgstr "Екраните в админа и отчетите се зареждат, когато потрябват. Проверката на поръчките върви във фоновата задача, а не при първото отваряне на админа след обновяване."
+
+#: added in 3.5.3
+msgid "Faster pages and checkout"
+msgstr "По-бързи страници и поръчване"
+
+#: added in 3.5.3
+msgid "Fewer database queries on every page: the main settings load together with the WordPress options, the filament offer and the bot check look things up only where needed, and the visit counter reads one row instead of all options."
+msgstr "По-малко заявки към базата на всяка страница: основните настройки се зареждат заедно с тези на WordPress, предложението за филамент и проверката за ботове търсят данни само където трябва, а броячът на посещенията чете един ред вместо всички настройки."
+
+#: added in 3.5.3
+msgid "Faster checkout: phone notifications are sent after the customer already has the response."
+msgstr "По-бързо поръчване: известията към телефона се изпращат, след като клиентът вече е получил отговора."
+
+#: added in 3.5.3
+msgid "New database indexes for orders, abandoned carts, events, blocked addresses and page views – faster reports and cron."
+msgstr "Нови индекси в базата за поръчките, изоставените колички, събитията, блокираните адреси и прегледите на страници – по-бързи отчети и фонови задачи."

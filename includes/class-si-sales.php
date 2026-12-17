@@ -78,10 +78,18 @@ class SI_Sales {
 	public static function forecast( $days = 30, $lead = 7, $cover = 30 ) {
 		// Вариациите, чиято наличност се следи от основния продукт, се събират към него.
 		$merged = array();
+		$managed = array();
+		$stocks = array();
 		foreach ( self::velocity_map( $days ) as $id => $per_day ) {
 			$p = wc_get_product( $id );
 			if ( $p && $p->is_type( 'variation' ) && 'parent' === $p->managing_stock() ) {
 				$id = $p->get_parent_id();
+			} else {
+				// Reuse the product we just loaded. Retain objects only for tracked stock.
+				$stocks[ $id ] = self::stock_of( $p );
+				if ( null !== $stocks[ $id ] ) {
+					$managed[ $id ] = $p;
+				}
 			}
 			$merged[ $id ] = ( $merged[ $id ] ?? 0 ) + $per_day;
 		}
@@ -90,8 +98,14 @@ class SI_Sales {
 			if ( $per_day <= 0 ) {
 				continue;
 			}
-			$p     = wc_get_product( $id );
-			$stock = self::stock_of( $p );
+			if ( array_key_exists( $id, $stocks ) ) {
+				$stock = $stocks[ $id ];
+				$p = $managed[ $id ] ?? null;
+			} else {
+				// Parent with sales only through its variations.
+				$p = wc_get_product( $id );
+				$stock = self::stock_of( $p );
+			}
 			if ( null === $stock ) {
 				continue; // без следена наличност няма как да се прогнозира
 			}

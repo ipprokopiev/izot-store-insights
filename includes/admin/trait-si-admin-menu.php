@@ -168,6 +168,15 @@ trait SI_Admin_Menu {
 			wp_add_inline_script( 'si-charts', 'window.SI_I18N = ' . wp_json_encode( self::js_i18n() ) . ';', 'before' );
 		}
 		if ( 'toplevel_page_' . self::SLUG === $hook ) {
+			if ( isset( $_GET['tab'] ) && 'graphs' === $_GET['tab'] ) {
+				wp_enqueue_style( 'si-graphs', SI_URL . 'assets/graphs.css', array(), SI_VERSION );
+				wp_enqueue_script( 'si-graphs', SI_URL . 'assets/graphs.js', array(), SI_VERSION, true );
+				wp_localize_script( 'si-graphs', 'IZOT_GRAPHS', array(
+					'url' => rest_url( 'izot-insights/v1/app/charts' ),
+					'nonce' => wp_create_nonce( 'wp_rest' ),
+					'locale' => str_replace( '_', '-', get_user_locale() ),
+				) );
+			}
 			wp_enqueue_style( 'si-admin', SI_URL . 'assets/admin.css', array(), SI_VERSION );
 			wp_enqueue_script( 'si-admin', SI_URL . 'assets/admin.js', array( 'jquery', 'wp-color-picker' ), SI_VERSION, true );
 			if ( isset( $_GET['section'] ) && 'upsell' === $_GET['section'] ) { // phpcs:ignore WordPress.Security.NonceVerification

@@ -22,7 +22,7 @@ class SI_Push {
 		add_action( 'woocommerce_product_set_stock', array( __CLASS__, 'on_set_stock' ) );
 		add_action( 'woocommerce_variation_set_stock', array( __CLASS__, 'on_set_stock' ) );
 		add_action( 'si_stock_alert_created', array( __CLASS__, 'on_alert' ), 10, 3 );
-		add_action( 'shutdown', array( __CLASS__, 'flush' ) );
+		add_action( 'shutdown', array( __CLASS__, 'flush' ), 999 ); // last, after WooCommerce has saved the session
 		add_action( 'si_push_flush', array( __CLASS__, 'flush' ) );
 	}
 
@@ -171,6 +171,15 @@ class SI_Push {
 			return;
 		}
 		self::$pending = false;
+		// At the end of a visitor's request (e.g. the checkout) send only after the response has gone out.
+		// Direct calls (the app's "Test"), cron and WP-CLI send straight away, as before.
+		if ( doing_action( 'shutdown' ) && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) && ( ! is_admin() || wp_doing_ajax() ) ) {
+			if ( function_exists( 'fastcgi_finish_request' ) ) {
+				fastcgi_finish_request();
+			} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+				litespeed_finish_request();
+			}
+		}
 		$t    = SI_Install::tables();
 		$subs = $wpdb->get_results( "SELECT DISTINCT p.id, p.endpoint FROM {$t['push']} p JOIN {$t['push_msgs']} m ON m.sub_id = p.id WHERE m.sent = 0 AND p.fails < 5 LIMIT 50" ); // phpcs:ignore
 		foreach ( $subs as $s ) {

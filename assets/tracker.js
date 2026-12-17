@@ -25,6 +25,9 @@
 	setC('si_vid', vid, 63072000); // 2 години
 	setC('si_sid', sid, 1800);     // сесия = 30 мин. без активност
 
+	// Mirror SI_Tracker::is_bot even on cached pages. Preserve cart cookies above.
+	if (/bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|scrapy|preview/i.test(navigator.userAgent || '')) return;
+
 	var d = new FormData();
 	d.append('action', 'si_track');
 	d.append('vid', vid);

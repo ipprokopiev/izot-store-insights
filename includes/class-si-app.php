@@ -74,7 +74,7 @@ class SI_App {
 		header( 'Content-Type: application/javascript; charset=utf-8' );
 		header( 'Service-Worker-Allowed: ' . wp_parse_url( self::url(), PHP_URL_PATH ) );
 		$cache  = 'izot-app-' . SI_VERSION;
-		$assets = array( SI_URL . 'assets/app/app.css?ver=' . SI_VERSION, SI_URL . 'assets/app/app.js?ver=' . SI_VERSION, SI_URL . 'assets/app/icon-192.png' );
+		$assets = array( SI_URL . 'assets/app/app.css?ver=' . SI_VERSION, SI_URL . 'assets/app/app.js?ver=' . SI_VERSION, SI_URL . 'assets/app/icon-192.png', SI_URL . 'assets/graphs.js?ver=' . SI_VERSION, SI_URL . 'assets/graphs.css?ver=' . SI_VERSION );
 		?>
 const CACHE = <?php echo wp_json_encode( $cache ); ?>;
 const SHELL = <?php echo wp_json_encode( $assets, JSON_UNESCAPED_SLASHES ); ?>;
@@ -170,6 +170,7 @@ self.addEventListener('fetch', e => {
 <link rel="manifest" href="<?php echo esc_url( self::url( 'manifest.webmanifest' ) ); ?>">
 <link rel="icon" href="<?php echo esc_url( SI_URL . 'assets/app/icon-192.png' ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( SI_URL . 'assets/app/apple-touch-icon.png' ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( SI_URL . 'assets/graphs.css?ver=' . SI_VERSION ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( SI_URL . 'assets/app/app.css?ver=' . SI_VERSION ); ?>">
 <script data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket>
 /* Chrome fires “can be installed” once, early – keep it for the app script that loads a moment later. */
@@ -180,6 +181,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 <body>
 <div id="app" aria-live="polite"></div>
 <script data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket>window.IZOT_APP = <?php echo wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script src="<?php echo esc_url( SI_URL . 'assets/graphs.js?ver=' . SI_VERSION ); ?>" defer data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket></script>
 <script src="<?php echo esc_url( SI_URL . 'assets/app/app.js?ver=' . SI_VERSION ); ?>" defer data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket></script>
 <noscript><p style="font:16px sans-serif;padding:40px;text-align:center"><?php esc_html_e( 'The app needs JavaScript.', 'store-insights' ); ?></p></noscript>
 </body>
@@ -371,7 +373,13 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 	public static function countries() {
 		global $wpdb;
 		$t    = SI_Install::tables();
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT country, COUNT(DISTINCT visitor_id) n FROM {$t['sessions']} WHERE started_at >= %s GROUP BY country ORDER BY n DESC LIMIT 120", gmdate( 'Y-m-d H:i:s', time() - 90 * DAY_IN_SECONDS ) ) );
+		$rows = get_transient( 'si_countries_90' );
+		if ( ! is_array( $rows ) ) {
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT country, COUNT(DISTINCT visitor_id) n FROM {$t['sessions']} WHERE started_at >= %s GROUP BY country ORDER BY n DESC LIMIT 120", gmdate( 'Y-m-d H:i:s', time() - 90 * DAY_IN_SECONDS ) ) );
+			if ( is_array( $rows ) && ! $wpdb->last_error ) {
+				set_transient( 'si_countries_90', $rows, 15 * MINUTE_IN_SECONDS );
+			}
+		}
 		$out  = array();
 		$sel  = self::cc();
 		foreach ( $rows as $r ) {
@@ -411,13 +419,24 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 
 	public static function rest() {
 		SI_App_API::routes();
+		register_rest_route( 'izot-insights/v1', '/app/charts', array(
+			'methods' => 'GET',
+			'permission_callback' => static function () { return current_user_can( 'manage_woocommerce' ); },
+			'callback' => static function ( $req ) {
+				return rest_ensure_response( self::performance( $req->get_param( 'period' ), $req->get_param( 'group' ) ) );
+			},
+			'args' => array(
+				'period' => array( 'default' => 'today', 'enum' => self::PERIODS ),
+				'group' => array( 'default' => 'main', 'enum' => array( 'main', 'audience', 'seo', 'funnel' ) ),
+			),
+		) );
 		register_rest_route( 'izot-insights/v1', '/app', array(
 			'methods'             => 'GET',
 			'callback'            => array( __CLASS__, 'data' ),
 			'permission_callback' => function () {
 				return current_user_can( 'manage_woocommerce' );
 			},
-			'args'                => array( 'period' => array( 'default' => 'today', 'enum' => array( 'today', '7', '30', 'month', 'year' ) ) ),
+			'args'                => array( 'period' => array( 'default' => 'today', 'enum' => self::PERIODS ) ),
 		) );
 	}
 
@@ -429,10 +448,43 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		return human_time_diff( (int) $ts );
 	}
 
-	public static function data( WP_REST_Request $req ) {
+
+	const PERIODS = array( 'today', '24h', '7', '30', '90', '365', 'month', 'year' );
+
+	// Fixed bounds and stable IDs allow streaming even with multiple billing countries.
+	private static function order_stream( $from, $to, $paid ) {
+		$countries = self::cc() ?: array( '' );
+		foreach ( $countries as $country ) {
+			if ( '--' === $country ) {
+				continue;
+			}
+			$args = array( 'type' => 'shop_order', 'status' => $paid, 'date_created' => $from . '...' . $to,
+				'limit' => 80, 'page' => 1, 'orderby' => 'ID', 'order' => 'ASC' );
+			if ( $country ) {
+				$args['billing_country'] = $country;
+			}
+			$last = null;
+			do {
+				$batch = wc_get_orders( $args );
+				if ( $batch ) {
+					$first = $batch[0]->get_id();
+					if ( $first === $last ) {
+						throw new RuntimeException( 'WooCommerce returned the same page of orders twice.' );
+					}
+					$last = $first;
+				}
+				yield from $batch;
+				$args['page']++;
+			} while ( count( $batch ) === $args['limit'] );
+		}
+	}
+
+	private static function performance( $period, $group = 'main' ) {
 		global $wpdb;
-		$t      = SI_Install::tables();
-		$period = (string) $req->get_param( 'period' );
+		$t = SI_Install::tables();
+		if ( ! in_array( $period, self::PERIODS, true ) ) {
+			$period = 'today';
+		}
 		$now    = time();
 		$tz     = wp_timezone();
 		$today  = new DateTimeImmutable( 'today', $tz );
@@ -455,6 +507,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 				$title = wp_date( 'F Y', $now );
 				break;
 			case '7':
+			case '90':
+			case '365':
 			case '30':
 				$days  = (int) $period;
 				$start = $today->modify( '-' . ( $days - 1 ) . ' days' );
@@ -464,47 +518,69 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 				/* translators: %d: number of days */
 				$title = sprintf( __( 'Last %d days', 'store-insights' ), $days );
 				break;
+			case '24h':
+				$start = $nowdt->setTime( (int) $nowdt->format( 'G' ), 0 )->sub( new DateInterval( 'PT23H' ) );
+				$pstart = $start->sub( new DateInterval( 'PT24H' ) );
+				$unit = 'hour';
+				$n = 24;
+				$title = __( '24 hours', 'store-insights' );
+				break;
 			default:
 				$period = 'today';
 				$start = $today;
 				$pstart = $today->modify( '-1 day' );
 				$unit  = 'hour';
-				$n     = (int) $nowdt->format( 'G' ) + 1;
+				$n = 1 + (int) floor( ( $now - $today->getTimestamp() ) / HOUR_IN_SECONDS );
 				$title = __( 'Today', 'store-insights' );
 		}
 		$from = $start->getTimestamp();
-		$prev = array( $pstart->getTimestamp(), $pstart->getTimestamp() + ( $now - $from ) ); // the same length, up to the same moment
+		$prev = array( $pstart->getTimestamp(), min( $from, $pstart->getTimestamp() + ( $now - $from ) ) ); // the same length, up to the same moment
 		$g    = function ( $ts ) {
 			return gmdate( 'Y-m-d H:i:s', $ts );
 		};
 		$paid = array( 'processing', 'completed', 'on-hold' );
+
+		$key = 'si_graph_' . md5( wp_json_encode( array( SI_VERSION, $period, $group, $from, $n, self::cc(), get_current_user_id(), get_user_locale(), get_woocommerce_currency(), $tz->getName() ) ) );
+		$cached = get_transient( $key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+		if ( 'main' !== $group ) {
+			$result = SI_Graphs::extra( $group, $start, $today );
+			if ( ! $wpdb->last_error ) {
+				set_transient( $key, $result, 5 * MINUTE_IN_SECONDS );
+			}
+			return $result;
+		}
 
 		// 1. Sales and orders (real WooCommerce orders; HPOS-compatible).
 		// Total = what customers paid (with shipping and VAT) minus refunds;
 		// Gross = products before discounts; Net = products after discounts and refunds, without VAT and shipping.
 		$money3 = function ( WC_Order $o ) {
 			$refunded = (float) $o->get_total_refunded();
-			$ref_net  = max( 0, $refunded - (float) $o->get_total_tax_refunded() - (float) $o->get_total_shipping_refunded() );
+			$subtotal = (float) $o->get_subtotal();
+			$ref_net  = $refunded > 0 ? max( 0, $refunded - (float) $o->get_total_tax_refunded() - (float) $o->get_total_shipping_refunded() ) : 0;
 			return array(
 				'total' => max( 0, (float) $o->get_total() - $refunded ),
-				'gross' => (float) $o->get_subtotal(),
-				'net'   => max( 0, (float) $o->get_subtotal() - (float) $o->get_discount_total() - $ref_net ),
+				'gross' => $subtotal,
+				'net'   => max( 0, $subtotal - (float) $o->get_discount_total() - $ref_net ),
 			);
 		};
-		$orders = self::orders( array( 'type' => 'shop_order', 'status' => $paid, 'date_created' => $from . '...' . $now, 'limit' => -1 ) );
-		$old    = self::orders( array( 'type' => 'shop_order', 'status' => $paid, 'date_created' => $prev[0] . '...' . $prev[1], 'limit' => -1 ) );
+		$order_count = 0;
+		$old_count = 0;
 		$sum    = array( 'total' => 0.0, 'gross' => 0.0, 'net' => 0.0 );
 		$osum   = $sum;
 		$series = array( 'total' => array_fill( 0, $n, 0.0 ), 'gross' => array_fill( 0, $n, 0.0 ), 'net' => array_fill( 0, $n, 0.0 ) );
 		$items  = 0;
 		$day0   = $start->format( 'Y-m-d' );
 		$ocount = array_fill( 0, $n, 0 );
-		foreach ( $orders as $o ) {
+		foreach ( self::order_stream( $from, $now, $paid ) as $o ) {
+			$order_count++;
 			$m      = $money3( $o );
 			$items += (int) $o->get_item_count();
-			$d      = $o->get_date_created() ? $o->get_date_created()->setTimezone( $tz ) : null;
+			$d      = $o->get_date_created() ? ( clone $o->get_date_created() )->setTimezone( $tz ) : null;
 			if ( 'hour' === $unit ) {
-				$i = $d ? (int) $d->format( 'G' ) : -1;
+				$i = $d ? (int) floor( ( $d->getTimestamp() - $from ) / HOUR_IN_SECONDS ) : -1;
 			} elseif ( 'month' === $unit ) {
 				$i = $d ? (int) $d->format( 'n' ) - 1 : -1;
 			} else {
@@ -520,7 +596,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 				}
 			}
 		}
-		foreach ( $old as $o ) {
+		foreach ( self::order_stream( $prev[0], min( $from - 1, $prev[1] ), $paid ) as $o ) {
+			$old_count++;
 			foreach ( $money3( $o ) as $k => $v ) {
 				$osum[ $k ] += $v;
 			}
@@ -528,37 +605,101 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		$labels = array();
 		$tips   = array();
 		for ( $i = 0; $i < $n; $i++ ) {
-			$pt = 'month' === $unit ? $start->modify( "+$i month" ) : ( 'day' === $unit ? $start->modify( "+$i day" ) : $start->modify( "+$i hour" ) );
+			$pt = 'month' === $unit ? $start->modify( "+$i month" ) : ( 'day' === $unit ? $start->modify( "+$i day" ) : $start->add( new DateInterval( "PT{$i}H" ) ) );
 			$ts = $pt->getTimestamp();
 			$labels[] = 'month' === $unit ? wp_date( 'M', $ts ) : ( 'day' === $unit ? ( 'month' === $period ? wp_date( 'j', $ts ) : wp_date( 'j M', $ts ) ) : wp_date( 'H:00', $ts ) );
 			$tips[]   = 'month' === $unit ? wp_date( 'F Y', $ts ) : ( 'day' === $unit ? wp_date( 'D, j M', $ts ) : wp_date( 'H:00', $ts ) . '–' . wp_date( 'H:59', $ts ) );
 		}
 		// Traffic per point (visitors, page views) – grouped in the site’s time zone, like the sales.
-		$off    = (int) $tz->getOffset( new DateTime( 'now', $tz ) );
-		$sqlfmt = 'hour' === $unit ? '%Y-%m-%d %H' : ( 'month' === $unit ? '%Y-%m' : '%Y-%m-%d' );
-		$phpfmt = 'hour' === $unit ? 'Y-m-d H' : ( 'month' === $unit ? 'Y-m' : 'Y-m-d' );
-		$slot   = array();
-		for ( $i = 0; $i < $n; $i++ ) {
-			$pt                                = 'month' === $unit ? $start->modify( "+$i month" ) : ( 'day' === $unit ? $start->modify( "+$i day" ) : $start->modify( "+$i hour" ) );
-			$slot[ $pt->format( $phpfmt ) ] = $i;
+		// UTC bucket boundaries follow the store timezone, even across a DST change.
+		$bounds = array();
+		for ( $i = 1; $i < $n; $i++ ) {
+			$pt = 'hour' === $unit ? $start->add( new DateInterval( "PT{$i}H" ) ) : $start->modify( "+$i $unit" );
+			$bounds[] = $pt->getTimestamp();
 		}
+		$bucket = static function ( $column ) use ( $bounds ) {
+			if ( ! $bounds ) {
+				return '0';
+			}
+			return "INTERVAL(TIMESTAMPDIFF(SECOND, '1970-01-01', {$column})," . implode( ',', $bounds ) . ')';
+		};
+		$session_bucket = $bucket( 'started_at' );
+		$view_bucket = $bucket( 'p.created_at' );
 		$tv = array_fill( 0, $n, 0 );
 		$tp = array_fill( 0, $n, 0 );
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT DATE_FORMAT(DATE_ADD(started_at, INTERVAL %d SECOND), %s) k, COUNT(DISTINCT visitor_id) v FROM {$t['sessions']} WHERE started_at >= %s" . self::cc_sql() . ' GROUP BY k', $off, $sqlfmt, $g( $from ) ) ) as $r ) {
-			if ( isset( $slot[ $r->k ] ) ) {
-				$tv[ $slot[ $r->k ] ] = (int) $r->v;
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT {$session_bucket} k, COUNT(DISTINCT visitor_id) v FROM {$t['sessions']} WHERE started_at >= %s" . self::cc_sql() . ' GROUP BY k', $g( $from ) ) ) as $r ) {
+			if ( (int) $r->k >= 0 && (int) $r->k < $n ) {
+				$tv[ (int) $r->k ] = (int) $r->v;
 			}
 		}
 		$join = self::cc() ? " JOIN {$t['sessions']} s ON s.session_id = p.session_id" : '';
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT DATE_FORMAT(DATE_ADD(p.created_at, INTERVAL %d SECOND), %s) k, COUNT(*) v FROM {$t['pageviews']} p{$join} WHERE p.created_at >= %s" . self::cc_sql( 's.country' ) . ' GROUP BY k', $off, $sqlfmt, $g( $from ) ) ) as $r ) { // phpcs:ignore
-			if ( isset( $slot[ $r->k ] ) ) {
-				$tp[ $slot[ $r->k ] ] = (int) $r->v;
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT {$view_bucket} k, COUNT(*) v FROM {$t['pageviews']} p{$join} WHERE p.created_at >= %s" . self::cc_sql( 's.country' ) . ' GROUP BY k', $g( $from ) ) ) as $r ) { // phpcs:ignore
+			if ( (int) $r->k >= 0 && (int) $r->k < $n ) {
+				$tp[ (int) $r->k ] = (int) $r->v;
 			}
 		}
-		$visitors_n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT visitor_id) FROM {$t['sessions']} WHERE started_at >= %s" . self::cc_sql(), $g( $from ) ) );
+		$vis     = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT visitor_id) v, COUNT(*) n, SUM(medium = 'ai') ai FROM {$t['sessions']} WHERE started_at >= %s" . self::cc_sql(), $g( $from ) ) );
+		$visitors_n = (int) $vis->v;
 		$deltaf     = function ( $cur, $old ) {
 			return $old > 0 ? round( ( $cur - $old ) / $old * 100 ) : null;
 		};
+		$result = array(
+			'from' => $from, 'prev' => $prev, 'vis' => $vis, 'period' => $period,
+			'sales'     => array(
+				'title'     => $title,
+				'revenue'   => self::money( $sum['total'] ),
+				'revenue_d' => $deltaf( $sum['total'], $osum['total'] ),
+				'metrics'   => array(
+					'total' => array( 'value' => self::money( $sum['total'] ), 'd' => $deltaf( $sum['total'], $osum['total'] ) ),
+					'gross' => array( 'value' => self::money( $sum['gross'] ), 'd' => $deltaf( $sum['gross'], $osum['gross'] ) ),
+					'net'   => array( 'value' => self::money( $sum['net'] ), 'd' => $deltaf( $sum['net'], $osum['net'] ) ),
+				),
+				'orders'    => $order_count,
+				'orders_d'  => $deltaf( $order_count, $old_count ),
+				'avg'       => self::money( $order_count ? $sum['total'] / $order_count : 0 ),
+				'items'     => $items,
+				'visitors'  => $visitors_n,
+				// More orders than counted visitors (e.g. many customers declined cookies) – a percentage would mislead.
+				'conversion'=> $visitors_n && $order_count <= $visitors_n ? round( $order_count / $visitors_n * 100, 1 ) : null,
+				'chart'     => array(
+					'labels' => $labels,
+					'tips'   => $tips,
+					'series' => array_map( function ( $v ) {
+						return array_map( function ( $x ) {
+							return round( $x, 2 );
+						}, $v );
+					}, $series ),
+					'currency' => get_woocommerce_currency(),
+				),
+			),
+			'traffic'   => array(
+				'visitors' => $tv,
+				'views'    => $tp,
+				'orders'   => $ocount,
+				'revenue'  => array_map( function ( $x ) {
+					return round( $x, 2 );
+				}, $series['total'] ),
+				'totals'   => array( 'visitors' => $visitors_n, 'views' => array_sum( $tp ), 'orders' => $order_count, 'revenue' => self::money( $sum['total'] ) ),
+			),
+		);
+		if ( $vis && ! $wpdb->last_error ) {
+			set_transient( $key, $result, MINUTE_IN_SECONDS );
+		}
+		return $result;
+	}
+
+	public static function data( WP_REST_Request $req ) {
+		global $wpdb;
+		$t      = SI_Install::tables();
+		$period = (string) $req->get_param( 'period' );
+		$report = self::performance( $period );
+		$period = $report['period'];
+		$from = $report['from'];
+		$prev = $report['prev'];
+		$vis = $report['vis'];
+		$now = time();
+		$paid = array( 'processing', 'completed', 'on-hold' );
+		$g = static function ( $ts ) { return gmdate( 'Y-m-d H:i:s', $ts ); };
 		$latest = array();
 		foreach ( self::orders( array( 'type' => 'shop_order', 'status' => array_merge( $paid, array( 'pending', 'failed', 'cancelled', 'refunded' ) ), 'limit' => 12, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
 			$latest[] = array(
@@ -579,7 +720,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		$ab_row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, COALESCE(SUM(cart_total),0) v FROM {$t['carts']} WHERE status IN ('abandoned','lost') AND abandoned_at >= %s" . self::cc_sql(), $g( $from ) ) );
 		$re_row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, COALESCE(SUM(order_total),0) v FROM {$t['carts']} WHERE status = 'recovered' AND updated_at >= %s" . self::cc_sql(), $g( $from ) ) );
 		$carts  = array();
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t['carts']} WHERE status = 'abandoned' AND abandoned_at >= %s" . self::cc_sql() . " ORDER BY (email <> '') DESC, abandoned_at DESC LIMIT 15", $g( max( $from, $now - 7 * DAY_IN_SECONDS ) ) ) ) as $c ) {
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT id, items, first_name, email, phone, cart_total, abandoned_at, emails_sent, country, visitor_id FROM {$t['carts']} WHERE status = 'abandoned' AND abandoned_at >= %s" . self::cc_sql() . " ORDER BY (email <> '') DESC, abandoned_at DESC LIMIT 15", $g( max( $from, $now - 7 * DAY_IN_SECONDS ) ) ) ) as $c ) {
 			$its     = json_decode( (string) $c->items, true );
 			$names   = is_array( $its ) ? array_slice( wp_list_pluck( $its, 'name' ), 0, 2 ) : array();
 			$carts[] = array(
@@ -598,20 +739,27 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 
 		// 3. What runs out.
 		$s     = SI_Settings::all();
-		$stock = array();
-		foreach ( SI_Sales::forecast( (int) $s['stock_days'], (int) $s['stock_lead'], (int) $s['stock_cover'] ) as $f ) {
-			if ( 'ok' === $f['status'] ) {
-				continue;
+		// Cache only the small preview, never product objects or the editable stock screen.
+		$stock_key = 'si_stock_preview_' . md5( wp_json_encode( array( SI_VERSION, get_current_user_id(), get_user_locale(), $s['stock_days'], $s['stock_lead'], $s['stock_cover'], SI_Sales::excluded(), SI_Sales::statuses() ) ) );
+		$stock = get_transient( $stock_key );
+		if ( ! is_array( $stock ) ) {
+			$stock = array();
+			foreach ( SI_Sales::forecast( (int) $s['stock_days'], (int) $s['stock_lead'], (int) $s['stock_cover'] ) as $f ) {
+				if ( 'ok' === $f['status'] ) {
+					continue;
+				}
+				$p       = $f['product'];
+				$stock[] = array( 'id' => $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'name' => wp_strip_all_tags( $p->get_name() ), 'stock' => (float) $f['stock'], 'days' => $f['stock'] > 0 ? (int) floor( $f['days'] ) : 0, 'status' => $f['status'], 'reorder' => (int) $f['reorder'], 'url' => get_edit_post_link( $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'raw' ) );
+				if ( count( $stock ) >= 15 ) {
+					break;
+				}
 			}
-			$p       = $f['product'];
-			$stock[] = array( 'id' => $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'name' => wp_strip_all_tags( $p->get_name() ), 'stock' => (float) $f['stock'], 'days' => $f['stock'] > 0 ? (int) floor( $f['days'] ) : 0, 'status' => $f['status'], 'reorder' => (int) $f['reorder'], 'url' => get_edit_post_link( $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'raw' ) );
-			if ( count( $stock ) >= 15 ) {
-				break;
+			if ( ! $wpdb->last_error ) {
+				set_transient( $stock_key, $stock, 2 * MINUTE_IN_SECONDS );
 			}
 		}
 
 		// 4. Visitors and sources.
-		$vis     = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(DISTINCT visitor_id) v, COUNT(*) n, SUM(medium = 'ai') ai FROM {$t['sessions']} WHERE started_at >= %s" . self::cc_sql(), $g( $from ) ) );
 		$vis_old = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT visitor_id) FROM {$t['sessions']} WHERE started_at >= %s AND started_at < %s" . self::cc_sql(), $g( $prev[0] ), $g( $prev[1] ) ) );
 		$online  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT visitor_id) FROM {$t['sessions']} WHERE last_activity >= %s" . self::cc_sql(), $g( $now - 5 * MINUTE_IN_SECONDS ) ) );
 		$sources = array();
@@ -626,43 +774,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 			'generated' => wp_date( 'H:i' ),
 			'period'    => $period,
 			'cc'        => self::cc_info(),
-			'sales'     => array(
-				'title'     => $title,
-				'revenue'   => self::money( $sum['total'] ),
-				'revenue_d' => $deltaf( $sum['total'], $osum['total'] ),
-				'metrics'   => array(
-					'total' => array( 'value' => self::money( $sum['total'] ), 'd' => $deltaf( $sum['total'], $osum['total'] ) ),
-					'gross' => array( 'value' => self::money( $sum['gross'] ), 'd' => $deltaf( $sum['gross'], $osum['gross'] ) ),
-					'net'   => array( 'value' => self::money( $sum['net'] ), 'd' => $deltaf( $sum['net'], $osum['net'] ) ),
-				),
-				'orders'    => count( $orders ),
-				'orders_d'  => $deltaf( count( $orders ), count( $old ) ),
-				'avg'       => self::money( $orders ? $sum['total'] / count( $orders ) : 0 ),
-				'items'     => $items,
-				'visitors'  => $visitors_n,
-				// More orders than counted visitors (e.g. many customers declined cookies) – a percentage would mislead.
-				'conversion'=> $visitors_n && count( $orders ) <= $visitors_n ? round( count( $orders ) / $visitors_n * 100, 1 ) : null,
-				'chart'     => array(
-					'labels' => $labels,
-					'tips'   => $tips,
-					'series' => array_map( function ( $v ) {
-						return array_map( function ( $x ) {
-							return round( $x, 2 );
-						}, $v );
-					}, $series ),
-					'currency' => get_woocommerce_currency(),
-				),
-				'latest'    => $latest,
-			),
-			'traffic'   => array(
-				'visitors' => $tv,
-				'views'    => $tp,
-				'orders'   => $ocount,
-				'revenue'  => array_map( function ( $x ) {
-					return round( $x, 2 );
-				}, $series['total'] ),
-				'totals'   => array( 'visitors' => $visitors_n, 'views' => array_sum( $tp ), 'orders' => count( $orders ), 'revenue' => self::money( $sum['total'] ) ),
-			),
+			'sales' => $report['sales'] + array( 'latest' => $latest ),
+			'traffic' => $report['traffic'],
 			'carts'     => array( 'count' => (int) $ab_row->n, 'value' => self::money( $ab_row->v ), 'recovered' => (int) $re_row->n, 'recovered_value' => self::money( $re_row->v ), 'list' => $carts ),
 			'stock'     => $stock,
 			'visitors'  => array( 'visitors' => (int) $vis->v, 'visitors_d' => $delta( (int) $vis->v, $vis_old ), 'visits' => (int) $vis->n, 'ai' => (int) $vis->ai, 'online' => $online, 'sources' => $sources ),

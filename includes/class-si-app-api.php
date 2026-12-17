@@ -128,7 +128,7 @@ class SI_App_API {
 	public static function live() {
 		global $wpdb;
 		$t    = SI_Install::tables();
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t['sessions']} WHERE last_activity >= %s" . SI_App::cc_sql() . " ORDER BY last_activity DESC LIMIT 60", gmdate( 'Y-m-d H:i:s', time() - 5 * MINUTE_IN_SECONDS ) ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT visitor_id, country, city, current_title, current_path, source, medium, device, browser, pageviews, started_at, last_activity, is_returning FROM {$t['sessions']} WHERE last_activity >= %s" . SI_App::cc_sql() . " ORDER BY last_activity DESC LIMIT 60", gmdate( 'Y-m-d H:i:s', time() - 5 * MINUTE_IN_SECONDS ) ) );
 		$vids = array_unique( wp_list_pluck( $rows, 'visitor_id' ) );
 		$cart = array();
 		if ( $vids ) {
@@ -156,7 +156,7 @@ class SI_App_API {
 				'cart'     => $c ? array( 'items' => (int) $c->item_count, 'value' => self::money( $c->cart_total ) ) : null,
 			);
 		}
-		return rest_ensure_response( array( 'online' => count( array_unique( $vids ) ), 'list' => $out, 'generated' => wp_date( 'H:i:s' ), 'cc' => SI_App::cc_info() ) );
+		return rest_ensure_response( array( 'online' => count( $vids ), 'list' => $out, 'generated' => wp_date( 'H:i:s' ), 'cc' => SI_App::cc_info() ) );
 	}
 
 	/* ---------- Orders ---------- */

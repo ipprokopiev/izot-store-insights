@@ -26,6 +26,12 @@ trait SI_Admin_Widget {
 
 	/** Данни за един период: 'today' (от полунощ) или брой дни. */
 	private static function widget_period( $p ) {
+		// Scope by the effective filter and local day, including the midnight boundary.
+		$key = 'si_widget_' . md5( SI_VERSION . '|' . $p . '|' . self::fc() . '|' . self::midnight() );
+		$cached = get_transient( $key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
 		global $wpdb;
 		$t   = SI_Install::tables();
 		$now = time();
@@ -92,7 +98,11 @@ trait SI_Admin_Widget {
 			"SELECT country, COUNT(DISTINCT visitor_id) c FROM {$t['sessions']} WHERE " . self::fc() . 'started_at >= %s GROUP BY country ORDER BY c DESC LIMIT 4',
 			$since
 		) );
-		return compact( 'cur', 'old', 'spark', 'sources', 'countries' );
+		$data = compact( 'cur', 'old', 'spark', 'sources', 'countries' );
+		if ( ! in_array( null, $cur, true ) && ! in_array( null, $old, true ) && is_array( $rows ) && is_array( $sources ) && is_array( $countries ) && ! $wpdb->last_error ) {
+			set_transient( $key, $data, MINUTE_IN_SECONDS );
+		}
+		return $data;
 	}
 
 	private static function widget_delta( $cur, $old, $label ) {
@@ -204,7 +214,7 @@ trait SI_Admin_Widget {
 		}
 
 		// Последни изоставени колички (независимо от периода).
-		$carts = $wpdb->get_results( "SELECT * FROM {$t['carts']} WHERE " . self::fc() . "status = 'abandoned' ORDER BY abandoned_at DESC LIMIT 4" ); // phpcs:ignore
+		$carts = $wpdb->get_results( "SELECT country, cart_total, currency, items, abandoned_at, visitor_id FROM {$t['carts']} WHERE " . self::fc() . "status = 'abandoned' ORDER BY abandoned_at DESC LIMIT 4" ); // phpcs:ignore
 		echo __( '<h4 class="si-w-h">Latest abandoned carts</h4>', 'store-insights' );
 		if ( ! $carts ) {
 			echo __( '<p class="si-w-empty">No abandoned carts. 🎉</p>', 'store-insights' );

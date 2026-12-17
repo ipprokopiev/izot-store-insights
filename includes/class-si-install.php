@@ -3,7 +3,10 @@ defined( 'ABSPATH' ) || exit;
 
 class SI_Install {
 
-	const DB_VERSION = '2.28.0';
+	const DB_VERSION = '3.5.3';
+
+	/** Options read on every request – loaded together with the other WordPress options instead of one query each. */
+	const AUTOLOAD = array( 'si_settings', 'si_db_version', 'izic_settings', 'fu_settings', 'si_bot_ranges' );
 
 	public static function tables() {
 		global $wpdb;
@@ -37,10 +40,29 @@ class SI_Install {
 		}
 	}
 
+	/**
+	 * Table changes after an update. Not in visitors' requests (adding an index to a big table takes time),
+	 * only in the admin, cron or WP-CLI – and only one request at a time.
+	 */
 	public static function maybe_upgrade() {
-		if ( get_option( 'si_db_version' ) !== self::DB_VERSION ) {
-			self::create_tables();
+		if ( get_option( 'si_db_version' ) === self::DB_VERSION ) {
+			return;
 		}
+		if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+		$lock = (int) get_option( 'si_upgrading', 0 );
+		if ( $lock && $lock > time() - 10 * MINUTE_IN_SECONDS ) {
+			return; // another request is upgrading
+		}
+		if ( $lock ) {
+			delete_option( 'si_upgrading' ); // a stale lock from a request that died
+		}
+		if ( ! add_option( 'si_upgrading', time(), '', false ) ) {
+			return;
+		}
+		self::create_tables();
+		delete_option( 'si_upgrading' );
 	}
 
 	public static function create_tables() {
@@ -118,7 +140,7 @@ class SI_Install {
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY created_at (created_at),
-  KEY page_type (page_type,object_id),
+  KEY type_time (page_type,created_at,object_id),
   KEY visitor_id (visitor_id),
   KEY path (path(191)),
   KEY session_id (session_id)
@@ -157,6 +179,8 @@ class SI_Install {
   UNIQUE KEY token (token),
   KEY visitor_id (visitor_id),
   KEY status_updated (status,updated_at),
+  KEY status_abandoned (status,abandoned_at),
+  KEY order_id (order_id),
   KEY email (email),
   KEY created_at (created_at)
 ) $charset;" );
@@ -188,7 +212,8 @@ class SI_Install {
   last_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY ip_hour (ip,hour),
-  KEY hour (hour)
+  KEY hour (hour),
+  KEY last_at (last_at)
 ) $charset;" );
 
 		// Обхождане от полезни ботове: по ред на ден и източник.
@@ -274,6 +299,7 @@ class SI_Install {
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY type_time (type,created_at),
+  KEY created_at (created_at),
   KEY object_id (object_id),
   KEY visitor_id (visitor_id)
 ) $charset;" );
@@ -298,6 +324,24 @@ class SI_Install {
   KEY object (object_type,object_id)
 ) $charset;" );
 
-		update_option( 'si_db_version', self::DB_VERSION, false );
+		// pageviews: the old (page_type, object_id) index could not use the date – replaced by type_time.
+		if ( $wpdb->get_var( "SHOW INDEX FROM {$t['pageviews']} WHERE Key_name = 'page_type'" ) ) { // phpcs:ignore
+			$wpdb->query( "ALTER TABLE {$t['pageviews']} DROP INDEX page_type" ); // phpcs:ignore
+		}
+		self::autoload_fix();
+		update_option( 'si_db_version', self::DB_VERSION, true );
+	}
+
+	/** Older versions saved these options with autoload off; switch them on once. */
+	private static function autoload_fix() {
+		if ( function_exists( 'wp_set_options_autoload' ) ) { // WordPress 6.4+
+			wp_set_options_autoload( self::AUTOLOAD, true );
+			return;
+		}
+		global $wpdb;
+		foreach ( self::AUTOLOAD as $name ) {
+			$wpdb->update( $wpdb->options, array( 'autoload' => 'yes' ), array( 'option_name' => $name ) );
+		}
+		wp_cache_delete( 'alloptions', 'options' );
 	}
 }

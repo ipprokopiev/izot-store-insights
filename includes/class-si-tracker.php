@@ -39,7 +39,8 @@ class SI_Tracker {
 			array(
 				'ajax' => admin_url( 'admin-ajax.php' ),
 				// Лек endpoint за страници в съществуваща сесия (виж track.php). Филтърът позволява да се изключи.
-				'fast' => apply_filters( 'si_fast_tracking', true ) ? SI_URL . 'track.php' : '',
+				// Logged-in users always need the full handler (track.php refuses them), so they skip the extra request.
+				'fast' => apply_filters( 'si_fast_tracking', true ) && ! is_user_logged_in() ? SI_URL . 'track.php' : '',
 			),
 			self::page_context()
 		) );
@@ -162,13 +163,15 @@ class SI_Tracker {
 		global $wpdb;
 		$t = SI_Install::tables();
 
-		$session_exists = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t['sessions']} WHERE session_id = %s", $sid ) );
-
-		if ( $session_exists ) {
-			$wpdb->query( $wpdb->prepare(
-				"UPDATE {$t['sessions']} SET last_activity = %s, pageviews = pageviews + 1, current_path = %s, current_title = %s WHERE session_id = %s",
-				$now, $path, $title, $sid
-			) );
+		// Every match increments pageviews, so affected rows also tell us whether the session exists.
+		$updated = $wpdb->query( $wpdb->prepare(
+			"UPDATE {$t['sessions']} SET last_activity = %s, pageviews = pageviews + 1, current_path = %s, current_title = %s WHERE session_id = %s",
+			$now, $path, $title, $sid
+		) );
+		if ( false === $updated ) {
+			self::done();
+		}
+		if ( $updated ) {
 			$wpdb->query( $wpdb->prepare(
 				"UPDATE {$t['visitors']} SET last_seen = %s, user_id = IF(%d > 0, %d, user_id) WHERE visitor_id = %s",
 				$now, $uid, $uid, $vid

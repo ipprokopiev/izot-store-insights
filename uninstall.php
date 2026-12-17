@@ -33,6 +33,8 @@ delete_option( 'si_feed_status_google' );
 wp_clear_scheduled_hook( 'si_feeds_cron' );
 delete_option( 'si_junk_auto_last' );
 delete_transient( 'si_junk_carts' );
+delete_transient( 'si_countries_365' );
+delete_transient( 'si_countries_90' );
 delete_option( 'si_order_sync_cursor' );
 delete_option( 'si_orders_checked' );
 delete_transient( 'izot_upd_' . md5( 'store-insights/store-insights.php|https://webgdesign.net/updates/izot-insights.json' ) );

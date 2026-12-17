@@ -75,7 +75,7 @@ final class SI_CF {
 	}
 
 	private static function put( $changes ) {
-		update_option( self::OPT, array_merge( self::settings(), $changes ), false );
+		update_option( self::OPT, array_merge( self::settings(), $changes ), true ); // read on every request by the limiter
 	}
 
 	public static function page_url( $args = array() ) {

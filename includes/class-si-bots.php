@@ -165,7 +165,7 @@ class SI_Bots {
 			'sources' => $status,
 			'built'   => time(),
 		);
-		update_option( self::OPTION, $data, false );
+		update_option( self::OPTION, $data, true ); // read on every page view (bot check)
 		self::$data  = null;
 		self::$cache = array();
 		return $data;

@@ -129,6 +129,8 @@ trait SI_Admin_UI {
 	 */
 	public static function page_name( $path ) {
 		static $mem = null;
+		static $pending = array();
+		static $scheduled = false;
 		$path = (string) $path;
 		if ( null === $mem ) {
 			$mem = (array) get_transient( 'si_page_names' );
@@ -180,7 +182,22 @@ trait SI_Admin_UI {
 		if ( count( $mem ) > 3000 ) {
 			$mem = array_slice( $mem, -2000, null, true );
 		}
-		set_transient( 'si_page_names', $mem, DAY_IN_SECONDS );
+		// Serialize the dictionary once even when a report resolves hundreds of paths.
+		$pending[ $path ] = $name;
+		if ( ! $scheduled ) {
+			$scheduled = true;
+			$site = get_current_blog_id();
+			add_action( 'shutdown', static function () use ( &$pending, $site ) {
+				if ( $site !== get_current_blog_id() ) {
+					return;
+				}
+				$names = array_replace( (array) get_transient( 'si_page_names' ), $pending );
+				if ( count( $names ) > 3000 ) {
+					$names = array_slice( $names, -2000, null, true );
+				}
+				set_transient( 'si_page_names', $names, DAY_IN_SECONDS );
+			} );
+		}
 		return $name;
 	}
 
