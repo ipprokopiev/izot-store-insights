@@ -343,7 +343,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 
 	/**
 	 * wc_get_orders() limited to the chosen billing countries.
-	 * With HPOS a list of countries works in one query; with the older storage one query per country, merged by date.
+	 * With HPOS a list of countries works in one query; legacy storage uses a scoped postmeta IN clause.
 	 */
 	public static function orders( $args ) {
 		$cc = array_values( array_filter( self::cc(), function ( $c ) {
@@ -356,17 +356,24 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		if ( $hpos || 1 === count( $cc ) ) {
 			return wc_get_orders( $args + array( 'billing_country' => 1 === count( $cc ) ? $cc[0] : $cc ) );
 		}
-		$limit = isset( $args['limit'] ) ? (int) $args['limit'] : 10;
-		$page  = isset( $args['paged'] ) ? max( 1, (int) $args['paged'] ) : 1;
-		$each  = $limit > 0 ? $limit * $page : -1;
-		$all   = array();
-		foreach ( $cc as $c ) {
-			$all = array_merge( $all, wc_get_orders( array( 'billing_country' => $c, 'limit' => $each, 'paged' => 1 ) + $args ) );
+		// Keep pagination in SQL. Only modify this call, never nested order lookups.
+		$filter = static function ( $query, $vars ) use ( $cc ) {
+			if ( ! empty( $vars['si_app_countries'] ) ) {
+				$query['meta_query'] = array(
+					'relation' => 'AND',
+					$query['meta_query'] ?? array(),
+					array( 'key' => '_billing_country', 'compare' => 'IN', 'value' => $cc ),
+				);
+			}
+			return $query;
+		};
+		$hook = 'woocommerce_order_data_store_cpt_get_orders_query';
+		add_filter( $hook, $filter, 10, 2 );
+		try {
+			return wc_get_orders( array( 'si_app_countries' => true ) + $args );
+		} finally {
+			remove_filter( $hook, $filter, 10 );
 		}
-		usort( $all, function ( $a, $b ) {
-			return ( $b->get_date_created() ? $b->get_date_created()->getTimestamp() : 0 ) <=> ( $a->get_date_created() ? $a->get_date_created()->getTimestamp() : 0 );
-		} );
-		return $limit > 0 ? array_slice( $all, ( $page - 1 ) * $limit, $limit ) : $all;
 	}
 
 	/** Countries for the picker: the ones with visits in the last 90 days, plus the chosen ones. */
@@ -418,6 +425,14 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 	/* ---------- REST data ---------- */
 
 	public static function rest() {
+		// Request totals for authenticated app diagnostics, without database writes.
+		add_filter( 'rest_post_dispatch', static function ( $response, $server, $request ) {
+			if ( preg_match( '#^/izot-insights/v1/app(?:/|$)#', $request->get_route() ) && current_user_can( 'manage_woocommerce' ) ) {
+				$ms = ( microtime( true ) - ( $_SERVER['REQUEST_TIME_FLOAT'] ?? microtime( true ) ) ) * 1000;
+				$response->header( 'Server-Timing', sprintf( 'php;dur=%.1F, sql;desc="%d queries", ram;desc="%d KiB peak"', $ms, get_num_queries(), memory_get_peak_usage( true ) / 1024 ), false );
+			}
+			return $response;
+		}, 10, 3 );
 		SI_App_API::routes();
 		register_rest_route( 'izot-insights/v1', '/app/charts', array(
 			'methods' => 'GET',
@@ -540,7 +555,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		};
 		$paid = array( 'processing', 'completed', 'on-hold' );
 
-		$key = 'si_graph_' . md5( wp_json_encode( array( SI_VERSION, $period, $group, $from, $n, self::cc(), get_current_user_id(), get_user_locale(), get_woocommerce_currency(), $tz->getName() ) ) );
+		$key = 'si_graph_' . md5( wp_json_encode( array( SI_VERSION, get_option( SI_Cache::GEN, 1 ), $period, $group, $from, $n, self::cc(), get_current_user_id(), get_user_locale(), get_woocommerce_currency(), $tz->getName() ) ) );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -692,6 +707,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		global $wpdb;
 		$t      = SI_Install::tables();
 		$period = (string) $req->get_param( 'period' );
+		$compact = '1' === (string) $req->get_param( 'compact' );
+		$cart_limit = $compact ? 5 : 15;
 		$report = self::performance( $period );
 		$period = $report['period'];
 		$from = $report['from'];
@@ -701,7 +718,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		$paid = array( 'processing', 'completed', 'on-hold' );
 		$g = static function ( $ts ) { return gmdate( 'Y-m-d H:i:s', $ts ); };
 		$latest = array();
-		foreach ( self::orders( array( 'type' => 'shop_order', 'status' => array_merge( $paid, array( 'pending', 'failed', 'cancelled', 'refunded' ) ), 'limit' => 12, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
+		foreach ( self::orders( array( 'type' => 'shop_order', 'status' => array_merge( $paid, array( 'pending', 'failed', 'cancelled', 'refunded' ) ), 'limit' => $compact ? 5 : 12, 'orderby' => 'date', 'order' => 'DESC' ) ) as $o ) {
 			$latest[] = array(
 				'id'     => $o->get_id(),
 				'number' => $o->get_order_number(),
@@ -720,7 +737,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		$ab_row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, COALESCE(SUM(cart_total),0) v FROM {$t['carts']} WHERE status IN ('abandoned','lost') AND abandoned_at >= %s" . self::cc_sql(), $g( $from ) ) );
 		$re_row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, COALESCE(SUM(order_total),0) v FROM {$t['carts']} WHERE status = 'recovered' AND updated_at >= %s" . self::cc_sql(), $g( $from ) ) );
 		$carts  = array();
-		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT id, items, first_name, email, phone, cart_total, abandoned_at, emails_sent, country, visitor_id FROM {$t['carts']} WHERE status = 'abandoned' AND abandoned_at >= %s" . self::cc_sql() . " ORDER BY (email <> '') DESC, abandoned_at DESC LIMIT 15", $g( max( $from, $now - 7 * DAY_IN_SECONDS ) ) ) ) as $c ) {
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT id, items, first_name, email, phone, cart_total, abandoned_at, emails_sent, country, visitor_id FROM {$t['carts']} WHERE status = 'abandoned' AND abandoned_at >= %s" . self::cc_sql() . " ORDER BY (email <> '') DESC, abandoned_at DESC LIMIT %d", $g( max( $from, $now - 7 * DAY_IN_SECONDS ) ), $cart_limit ) ) as $c ) {
 			$its     = json_decode( (string) $c->items, true );
 			$names   = is_array( $its ) ? array_slice( wp_list_pluck( $its, 'name' ), 0, 2 ) : array();
 			$carts[] = array(
@@ -740,7 +757,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		// 3. What runs out.
 		$s     = SI_Settings::all();
 		// Cache only the small preview, never product objects or the editable stock screen.
-		$stock_key = 'si_stock_preview_' . md5( wp_json_encode( array( SI_VERSION, get_current_user_id(), get_user_locale(), $s['stock_days'], $s['stock_lead'], $s['stock_cover'], SI_Sales::excluded(), SI_Sales::statuses() ) ) );
+		$stock_limit = $compact ? 6 : 15;
+		$stock_key = 'si_stock_preview_' . md5( wp_json_encode( array( SI_VERSION, get_option( SI_Cache::GEN, 1 ), $stock_limit, get_current_user_id(), get_user_locale(), $s['stock_days'], $s['stock_lead'], $s['stock_cover'], SI_Sales::excluded(), SI_Sales::statuses() ) ) );
 		$stock = get_transient( $stock_key );
 		if ( ! is_array( $stock ) ) {
 			$stock = array();
@@ -750,7 +768,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 				}
 				$p       = $f['product'];
 				$stock[] = array( 'id' => $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'name' => wp_strip_all_tags( $p->get_name() ), 'stock' => (float) $f['stock'], 'days' => $f['stock'] > 0 ? (int) floor( $f['days'] ) : 0, 'status' => $f['status'], 'reorder' => (int) $f['reorder'], 'url' => get_edit_post_link( $p->get_parent_id() ? $p->get_parent_id() : $p->get_id(), 'raw' ) );
-				if ( count( $stock ) >= 15 ) {
+				if ( count( $stock ) >= $stock_limit ) {
 					break;
 				}
 			}

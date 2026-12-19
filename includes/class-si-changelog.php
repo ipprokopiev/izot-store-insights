@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.5.5' => array(
+				'title' => __( 'Mobile app performance', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Smaller dashboard previews, shared requests and lighter live updates. Orders across countries now use database pagination on legacy stores.', 'store-insights' ) ),
+				),
+			),
 			'3.5.4' => array(
 				'title' => __( 'A lighter load on the server', 'store-insights' ),
 				'items' => array(

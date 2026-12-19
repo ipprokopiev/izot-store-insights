@@ -420,6 +420,7 @@ class SI_App_API {
 			return new WP_Error( 'bad_request', __( 'The stock of this product is not tracked.', 'store-insights' ), array( 'status' => 400 ) );
 		}
 		wc_update_product_stock( $p, wc_stock_amount( $qty ), 'set' );
+		SI_Cache::flush();
 		delete_transient( 'si_velocity_30_' . md5( implode( ',', SI_Sales::excluded() ) . '|' . implode( ',', SI_Sales::statuses() ) ) );
 		$req['id'] = $p->get_parent_id() ? $p->get_parent_id() : $p->get_id();
 		return self::product( $req );

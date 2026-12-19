@@ -4,8 +4,8 @@
 	var C = window.IZOT_APP || {}, T = C.i18n || {};
 	var root = document.getElementById('app');
 	var period = store('period') || 'today';
-	var graphState = {}, lastHome = 0;
-	var installEvt = window.__izotInstall || null, liveTimer = null, seq = 0;
+	var graphState = {}, lastHome = 0, homeSignature;
+	var installEvt = window.__izotInstall || null, liveTimer = null, resumeLive = null, seq = 0;
 	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!window.__izotInstalled; }
 	var ccInfo = (function () { try { return JSON.parse(store('cc') || 'null'); } catch (e) { return null; } })();
 	var FILTERED = ['home', 'live', 'orders', 'carts'];
@@ -59,8 +59,27 @@
 		return true;
 	}
 	function apiError(msg, extra) { var e = new Error(msg); e.api = true; Object.keys(extra || {}).forEach(function (k) { e[k] = extra[k]; }); return e; }
+	var pending = new Map();
 	function api(path, params, body) {
+		if (body) {
+			return request(path, params, body).then(function (data) {
+				pending.clear(); // Reads started before this mutation are no longer reusable.
+				return data;
+			});
+		}
+		var key = url(path, params);
+		if (pending.has(key)) return pending.get(key);
+		var result = request(path, params).finally(function () {
+			if (pending.get(key) === result) pending.delete(key);
+		});
+		pending.set(key, result);
+		return result;
+	}
+	function request(path, params, body) {
+		var controller = !body && window.AbortController ? new AbortController() : null;
+		var timeout = controller && setTimeout(function () { controller.abort(); }, 60000);
 		return fetch(url(path, params), {
+			signal: controller ? controller.signal : undefined,
 			method: body ? 'POST' : 'GET',
 			credentials: 'same-origin',
 			cache: 'no-store',
@@ -79,7 +98,7 @@
 				throw apiError((T.badAnswer || 'The shop answered with code %s instead of data.').replace('%s', r.status) + cf, { code: r.status });
 			}
 			return r.json().then(function (j) { if (!r.ok) throw apiError(j && j.message || String(r.status), { code: r.status }); return j; });
-		});
+		}).finally(function () { if (timeout) clearTimeout(timeout); });
 	}
 	function img(src) { return src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="noimg"></span>'; }
 	function stTag(status, label) { return '<span class="st st-' + esc(status) + '">' + esc(label) + '</span>'; }
@@ -153,23 +172,22 @@
 	function offlineNote(c) { return '⚠ ' + esc(T.offline) + ' ' + new Date(c.at).toLocaleTimeString(C.locale, { hour: '2-digit', minute: '2-digit' }); }
 
 	/** Shows the cached copy straight away, then the fresh data; offline it keeps the copy with a note. */
-	function load(key, path, params, drawFn, section, title, back) {
+	function load(key, path, params, drawFn, section, title, back, background) {
 		var draw = function (d, note) { if (d && d.cc) { ccInfo = d.cc; store('cc', JSON.stringify(d.cc)); } drawFn(d, note); };
 		var my = ++seq, c = cache(key);
-		if (c) {
-			try { draw(c.d); } catch (e) { cache(key, null); c = null; loading(section, title, back); } // an unusable saved copy is dropped
-		} else {
-			loading(section, title, back);
+		if (!background && c) {
+			try { draw(c.d); } catch (e) { cache(key, null); c = null; }
 		}
+		if (!background && !c) loading(section, title, back);
 		root.classList.add('busy');
 		return api(path, params).then(function (d) {
 			if (my !== seq) return;
 			try { sessionStorage.removeItem('izot_app_reload'); } catch (x) {}
-			try { draw(d); cache(key, d); } catch (err) { crashed(err); }
+			try { if (background || !c || (section !== 'home' && section !== 'live') || JSON.stringify(c.d) !== JSON.stringify(d)) draw(d); cache(key, d); } catch (err) { crashed(err); }
 		}).catch(function (e) {
 			if (e.message === 'auth' || my !== seq) return;
 			try { if (c && !e.auth) draw(c.d, offlineNote(c) + (e.api ? ' · ' + esc(e.message) : '')); else failed(section, title, back, e.api ? e.message : null, e.auth); } catch (err) { crashed(err); }
-		}).then(function () { root.classList.remove('busy'); });
+		}).then(function () { if (my === seq) root.classList.remove('busy'); });
 	}
 
 	/* ---------- list rows ---------- */
@@ -202,9 +220,16 @@
 	}
 
 	/* ---------- screens ---------- */
-	function home() {
+	function home(background) {
 		lastHome = Date.now();
-		load('home_' + period, '', { period: period }, function (d, note) {
+		load('home_' + period, '', { period: period, compact: 1 }, function (d, note) {
+			var signature = JSON.stringify(Object.assign({}, d, {generated: null, note: note}));
+			var stamp = root.querySelector('.foot span');
+			if (background && stamp && signature === homeSignature) {
+				stamp.textContent = T.updated + ' ' + d.generated;
+				return;
+			}
+			homeSignature = signature;
 			var s = d.sales, c = d.carts, v = d.visitors, h = '';
 			if (!standalone() && !store('installHidden')) h += '<div class="installbar"><button class="install" data-act="install">⬇ ' + esc(T.install) + '</button><button class="install-x" data-act="hideinstall" aria-label="' + esc(T.hideInstall) + '" title="' + esc(T.hideInstall) + '">✕</button></div>';
 			h += '<section class="card"><div class="iz-graphs" id="iz-graphs"></div></section>';
@@ -223,11 +248,19 @@
 				request: function (group, p) { return api('/charts', {group: group, period: p}); },
 				change: function (p) { period = p; store('period', p); go(); }
 			});
-		}, 'home', '');
+		}, 'home', '', null, background);
 	}
 
 	function live() {
+		var delay = 30000, polling = false, previous, last = Date.now();
 		var draw = function (d, note) {
+			var signature = JSON.stringify([d.online, d.list, d.cc, note]);
+			var clock = root.querySelector('.livehead .muted');
+			if (clock && signature === previous) {
+				clock.textContent = d.generated;
+				return;
+			}
+			previous = signature;
 			var h = '<section class="card"><div class="livehead"><span class="online big' + (d.online ? '' : ' zero') + '"><i></i>' + num(d.online) + ' ' + esc(T.online) + '</span><span class="muted">' + esc(d.generated) + '</span></div></section>';
 			h += d.list.length ? '<ul class="cards">' + d.list.map(function (x) {
 				return '<li class="card"><a href="#/visitor/' + esc(x.vid) + '"><div class="l1"><b>' + (x.flag ? esc(x.flag) + ' ' : '') + esc(x.place || '—') + '</b><span class="muted">' + esc(ago(x.seen)) + '</span></div>' +
@@ -239,9 +272,32 @@
 			frame('live', T.navLive, h, { note: note });
 		};
 		load('live', '/live', {}, draw, 'live', '');
-		liveTimer = setInterval(function () {
-			if (!document.hidden && route().name === 'live') api('/live').then(function (d) { cache('live', d); if (route().name === 'live') draw(d); }).catch(function () {});
-		}, 30000);
+		var current = seq;
+		function schedule() {
+			if (current === seq) liveTimer = setTimeout(poll, delay);
+		}
+		function poll() {
+			if (current !== seq || route().name !== 'live') return;
+			if (document.hidden || root.classList.contains('busy')) return schedule();
+			polling = true;
+			last = Date.now();
+			api('/live').then(function (d) {
+				if (current !== seq) return;
+				delay = d.online ? 30000 : 60000;
+				cache('live', d);
+				draw(d);
+			}).catch(function (e) {
+				delay = Math.min(delay * 2, 120000);
+				if (current !== seq) return;
+				var c = cache('live');
+				if (c && !e.auth) draw(c.d, offlineNote(c));
+				else failed('live', '', null, e.message, e.auth);
+			}).finally(function () { polling = false; schedule(); });
+		}
+		resumeLive = function () {
+			if (!polling && Date.now() - last >= delay) { clearTimeout(liveTimer); poll(); }
+		};
+		schedule();
 	}
 
 	function listScreen(section, path, filters, current, li, emptyText, defStatus) {
@@ -255,8 +311,11 @@
 			frame(section, '', h, { note: note });
 			var btn = root.querySelector('[data-more]');
 			if (btn) btn.onclick = function () {
-				btn.disabled = true; page++;
-				api(path, { status: status, page: page }).then(function (n) {
+				btn.disabled = true;
+				var current = seq;
+				api(path, { status: status, page: page + 1 }).then(function (n) {
+					if (current !== seq || !btn.isConnected) return;
+					page++;
 					root.querySelector('ul.list').insertAdjacentHTML('beforeend', n.list.map(li).join(''));
 					if (n.more) btn.disabled = false; else btn.remove();
 				}).catch(function () { btn.disabled = false; });
@@ -650,8 +709,12 @@
 		return { name: segs[0] || 'home', id: segs[1], q: q };
 	}
 	function go() {
+		homeSignature = null;
 		var r = route();
-		clearInterval(liveTimer);
+		clearTimeout(liveTimer);
+		resumeLive = null;
+		seq++;
+		root.classList.remove('busy');
 		window.scrollTo(0, 0);
 		var screens = {
 			home: home, live: live, stock: stock, more: more,
@@ -707,8 +770,17 @@
 			if (h && h.dataset.help === 'hide') { store('installHidden', '1'); closeSheet(); if (route().name === 'home') home(); }
 		});
 	}
-	document.addEventListener('visibilitychange', function () { if (!document.hidden && ['home', 'live'].indexOf(route().name) > -1) go(); });
-	setInterval(function () { if (!document.hidden && !root.classList.contains('busy') && Date.now() - lastHome >= (['90','365','year'].includes(period) ? 295000 : 55000) && route().name === 'home' && (!graphState.view || ['sales','traffic'].includes(graphState.view))) home(); }, 60000);
+	function refreshHome() {
+		if (document.hidden || root.classList.contains('busy') || route().name !== 'home') return;
+		var interval = ['90','365','year'].includes(period) ? 295000 : 55000;
+		if (Date.now() - lastHome >= interval && (!graphState.view || ['sales','traffic'].includes(graphState.view))) home(true);
+	}
+	document.addEventListener('visibilitychange', function () {
+		if (document.hidden) return;
+		if (resumeLive) resumeLive();
+		else refreshHome();
+	});
+	setInterval(refreshHome, 60000);
 	if ('serviceWorker' in navigator && C.sw) navigator.serviceWorker.register(C.sw, { scope: C.scope }).catch(function () {});
 	if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#/home');
 	try { go(); } catch (e) { crashed(e); }
