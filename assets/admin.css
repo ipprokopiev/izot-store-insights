@@ -1333,3 +1333,15 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-cost-rules th { text-align: left; font-weight: 500; padding: 4px 16px 4px 0; }
 .si-cost-rules td { padding: 4px 0; }
 .si-cost h3 { margin: 18px 0 6px; font-size: 14px; }
+.si-ai-preview img { max-width: 100%; height: auto; }
+@media (max-width: 900px) { .si-ai-cmp { grid-template-columns: 1fr; } }
+
+/* v3.2 – Load on the server, cached reports */
+.si-cache-note { margin: 0 0 12px; color: #646970; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.si-cache-note .dashicons { font-size: 15px; width: 15px; height: 15px; }
+.si-perf-verdict { margin: 4px 0 18px; padding: 10px 14px; border-radius: 8px; border-left: 4px solid #2271b1; background: #f0f6fc; }
+.si-perf-verdict.is-good { border-color: #00a32a; background: #edfaef; }
+.si-perf-verdict.is-ok { border-color: #dba617; background: #fcf9e8; }
+.si-perf-verdict.is-bad { border-color: #d63638; background: #fcf0f1; }
+.si-perf-tip { margin-bottom: 18px; }
+.si-perf-actions { margin-top: 18px; }

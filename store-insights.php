@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          IZOT Insights – посетители и изоставени колички
  * Description:          Брой посетители, посещавани страници, източници на трафик, съдържание на количките, изоставени колички и автоматична имейл последователност за връщане на клиентите.
- * Version:              3.5.3
+ * Version:              3.5.4
  * Requires at least:    6.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SI_VERSION', '3.5.3' );
+define( 'SI_VERSION', '3.5.4' );
 define( 'SI_FILE', __FILE__ );
 define( 'SI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SI_URL', plugin_dir_url( __FILE__ ) );
@@ -60,6 +60,7 @@ spl_autoload_register( static function ( $class ) {
 } );
 
 require_once SI_DIR . 'includes/class-si-settings.php';
+require_once SI_DIR . 'includes/class-si-cache.php';
 require_once SI_DIR . 'includes/class-si-install.php';
 require_once SI_DIR . 'includes/class-si-tracker.php';
 require_once SI_DIR . 'includes/class-si-cart.php';
@@ -152,6 +153,7 @@ add_action( 'plugins_loaded', function () {
 	}
 
 	SI_Install::maybe_upgrade();
+	SI_Cache::init();
 	// SI_Recovery::run already checks orders by cursor every 15 minutes.
 	// Never scan the backlog in a visitor's admin-ajax or dashboard request.
 	SI_Bots::init();

@@ -22,6 +22,7 @@ require_once __DIR__ . '/admin/trait-si-admin-shield.php';
 require_once __DIR__ . '/admin/trait-si-admin-upsell.php';
 require_once __DIR__ . '/admin/trait-si-admin-transfer.php';
 require_once __DIR__ . '/admin/trait-si-admin-mcp.php';
+require_once __DIR__ . '/admin/trait-si-admin-perf.php';
 
 /**
  * IZOT Insights admin. The tabs and helpers live in includes/admin/trait-si-admin-*.php.
@@ -49,6 +50,7 @@ class SI_Admin {
 	use SI_Admin_Upsell;
 	use SI_Admin_Transfer;
 	use SI_Admin_Mcp;
+	use SI_Admin_Perf;
 
 	const SLUG = 'store-insights';
 
@@ -181,9 +183,63 @@ class SI_Admin {
 		self::toolbar( $tab, $days );
 
 		echo '<main class="si-main">';
-		call_user_func( array( __CLASS__, 'tab_' . $tab ), $days );
+		if ( self::cacheable( $tab ) ) {
+			$html = SI_Cache::html( self::cache_parts( $tab, $days ), SI_Cache::REPORT, function () use ( $tab, $days ) {
+				call_user_func( array( __CLASS__, 'tab_' . $tab ), $days );
+			} );
+			self::cache_note();
+			if ( SI_Cache::$from ) { // the "online now" number must stay live inside a kept report
+				$html = preg_replace( '#(<span class="si-online-now">)[^<]*(</span>)#', '${1}' . esc_html( self::n( $online ) ) . '${2}', $html );
+			}
+			echo $html; // phpcs:ignore -- built by the tab itself
+		} else {
+			call_user_func( array( __CLASS__, 'tab_' . $tab ), $days );
+		}
 		echo '</main></div>';
 	}
+
+	/** Report tabs are kept for 10 minutes; tabs with forms and „Live“ are always fresh. */
+	private static function cacheable( $tab ) {
+		if ( ! in_array( $tab, array( 'overview', 'audience', 'pages', 'products', 'sources', 'sales', 'ai' ), true ) || SI_Cache::skip_for_user() ) {
+			return false;
+		}
+		// Pages shown right after an action carry a message in the address – show them fresh.
+		foreach ( array( 'si_ai', 'si_alert_deleted', 'recheck', 'msg', 'done', 'saved', 'updated', 'notice', 'error', 'si_msg' ) as $k ) {
+			if ( isset( $_GET[ $k ] ) ) { // phpcs:ignore
+				return false;
+			}
+		}
+		return (bool) apply_filters( 'si_cache_reports', true, $tab );
+	}
+
+	private static function cache_parts( $tab, $days ) {
+		$get = wp_unslash( $_GET ); // phpcs:ignore
+		unset( $get['page'], $get['fresh'], $get['tab'], $get['days'], $get['cc'] );
+		ksort( $get );
+		return array( 'tab:' . $tab, get_current_user_id(), $days, self::cc_codes(), $get );
+	}
+
+	/** „Data from 17:42 · Refresh“ above a cached report. */
+	private static function cache_note() {
+		$from = SI_Cache::$from;
+		$url  = add_query_arg( 'fresh', 1, remove_query_arg( 'fresh' ) );
+		if ( $from ) {
+			$text = sprintf(
+				/* translators: 1: time, e.g. 17:42; 2: how long ago, e.g. 3 mins */
+				__( 'Data from %1$s (%2$s ago) – kept for up to 10 minutes so the shop stays fast.', 'store-insights' ),
+				wp_date( 'H:i', $from ),
+				human_time_diff( $from )
+			);
+		} else {
+			$text = __( 'Data calculated just now.', 'store-insights' );
+		}
+		printf(
+			'<p class="si-cache-note"><span class="dashicons dashicons-clock" aria-hidden="true"></span> %s %s</p>',
+			esc_html( $text ),
+			$from ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Refresh now', 'store-insights' ) . '</a>' : ''
+		);
+	}
+
 
 	/** Скриване на известие „Какво ново“ или на картата „Първи стъпки“. */
 	public static function dismiss() {

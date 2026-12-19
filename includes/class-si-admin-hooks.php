@@ -36,6 +36,8 @@ final class SI_Admin_Hooks {
 		add_action( 'admin_post_si_pair_revoke', array( SI_Admin::class, 'pair_revoke' ) );
 		add_action( 'admin_post_si_mcp_create', array( SI_Admin::class, 'mcp_create' ) );
 		add_action( 'admin_post_si_mcp_revoke', array( SI_Admin::class, 'mcp_revoke' ) );
+		add_action( 'admin_post_si_cache_flush', array( SI_Admin::class, 'cache_flush' ) );
+		add_action( 'admin_post_si_perf_reset', array( SI_Admin::class, 'perf_reset' ) );
 		add_action( 'admin_post_si_ai_decide', array( SI_Admin::class, 'ai_decide' ) );
 		add_action( 'admin_post_si_sales_exclude', array( SI_Admin::class, 'sales_exclude' ) );
 		add_action( 'admin_post_si_sales_settings', array( SI_Admin::class, 'sales_settings' ) );

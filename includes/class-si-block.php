@@ -80,6 +80,15 @@ class SI_Block {
 		return $blocked ? array( 'country', $cc ) : null;
 	}
 
+	/** For the visit recorder: true when the whole site is blocked for this visitor (the visit would get a 403 page). */
+	public static function blocked_on_site() {
+		$s = SI_Settings::all();
+		if ( empty( $s['block_enabled'] ) || 'shop' === $s['block_scope'] || ( defined( 'IZOT_DISABLE_BLOCKING' ) && IZOT_DISABLE_BLOCKING ) ) {
+			return false;
+		}
+		return (bool) self::current_verdict();
+	}
+
 	private static function current_verdict() {
 		if ( false === self::$verdict ) {
 			self::$verdict = self::exempt() ? null : self::verdict();

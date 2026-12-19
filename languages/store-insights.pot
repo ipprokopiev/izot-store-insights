@@ -1,11 +1,12 @@
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: IZOT Insights 3.5.3\n"
+"Project-Id-Version: IZOT Insights 3.5.4\n"
 "POT-Creation-Date: 2026-11-14 07:14+0000\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: store-insights\n"
 
@@ -987,7 +988,7 @@ msgstr ""
 
 #: includes/admin/trait-si-admin-audience.php:31
 #, php-format
-msgid "<p class=\"si-live-head\"><span class=\"si-live-dot\" aria-hidden=\"true\"></span><strong>%s</strong> %s on the site right now <span class=\"si-muted\">– active in the last 5 minutes, refreshes every 30 seconds</span></p>"
+msgid "<p class=\"si-live-head\"><span class=\"si-live-dot\" aria-hidden=\"true\"></span><strong>%s</strong> %s on the site right now <span class=\"si-muted\">– active in the last 5 minutes, refreshes every 60 seconds</span></p>"
 msgstr ""
 
 #: includes/admin/trait-si-admin-audience.php:33
@@ -8951,4 +8952,222 @@ msgstr ""
 
 #: added in 3.5.3
 msgid "New database indexes for orders, abandoned carts, events, blocked addresses and page views – faster reports and cron."
+msgstr ""
+
+#: includes/admin/trait-si-admin-settings.php:85
+msgid "Load on the server"
+msgstr ""
+
+#: includes/admin/trait-si-admin-settings.php:85
+msgid "How much the plugin costs the server"
+msgstr ""
+
+#. translators: 1: time, e.g. 17:42; 2: how long ago, e.g. 3 mins
+#: includes/class-si-admin.php:229
+#, php-format
+msgid "Data from %1$s (%2$s ago) – kept for up to 10 minutes so the shop stays fast."
+msgstr ""
+
+#: includes/class-si-admin.php:234
+msgid "Data calculated just now."
+msgstr ""
+
+#: includes/class-si-admin.php:239
+msgid "Refresh now"
+msgstr ""
+
+#: includes/class-si-changelog.php:13
+msgid "A lighter load on the server"
+msgstr ""
+
+#: includes/class-si-changelog.php:15
+msgid "A new visit is recorded about 3 times lighter: right after the plugins load, without the theme, page builders and the init work of the other plugins, with 9 instead of 55 database queries. The next pages of a visit (track.php) write one row less."
+msgstr ""
+
+#: includes/class-si-changelog.php:16
+msgid "Reports in the admin and in the phone app are kept for 10 minutes (today in the app – 2 minutes) – from 0.4–4 s down to 0.06 s. „Refresh now“ recalculates them; a new order or any change from the plugin clears them at once. Uses Redis or Memcached when the site has them."
+msgstr ""
+
+#: includes/class-si-changelog.php:17
+msgid "Settings → Load on the server: time to record a new visit and the next pages, server time per day, time of every report and the size of the tables – measured on your own shop."
+msgstr ""
+
+#: includes/class-si-changelog.php:18
+msgid "More automated visits are left out: browsers driven by programs, pages loaded in advance by the browser, and more tools and scanners."
+msgstr ""
+
+#: includes/class-si-cache.php:63
+msgid "object cache"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:16
+msgid "The measurements were reset."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:16
+msgid "The report cache was cleared."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:19
+msgid "How much the plugin loads your server. The numbers come from your own shop: 1 of every 20 visits is timed."
+msgstr ""
+
+#. translators: %s: milliseconds
+#: includes/admin/trait-si-admin-perf.php:48
+#, php-format
+msgid "%s ms"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:51
+msgid "Page views recorded in 24 h"
+msgstr ""
+
+#. translators: %s: number of visits
+#: includes/admin/trait-si-admin-perf.php:51
+#, php-format
+msgid "of them %s new visits"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:53
+msgid "New visit"
+msgstr ""
+
+#. translators: 1: database ms, 2: number of measurements
+#: includes/admin/trait-si-admin-perf.php:55
+#, php-format
+msgid "full recording · %1$s ms database · %2$s measurements"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:55 includes/admin/trait-si-admin-perf.php:60
+msgid "not measured yet – wait for a few visits"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:58
+msgid "Next page in the visit"
+msgstr ""
+
+#. translators: %s: number of measurements
+#: includes/admin/trait-si-admin-perf.php:60
+#, php-format
+msgid "light recording (track.php) · %s measurements"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:63
+msgid "Server time per day"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:65
+msgid "page views × time per visit"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:67
+msgid "Report cache"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:67
+msgid "Database"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:67
+msgid "reports are kept for 10 minutes"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:68
+msgid "Size of the data"
+msgstr ""
+
+#. translators: %d: days
+#: includes/admin/trait-si-admin-perf.php:68
+#, php-format
+msgid "visits are kept for %d days"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:75
+msgid "Light. Recording a visit is fast and does not slow the shop down."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:78
+msgid "Normal. Most of the time is WordPress itself starting up for the request, not the plugin’s database work."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:81
+msgid "Heavy. Most of the time is WordPress and the other plugins starting up for the request. Check the server’s PHP workers and whether a plugin does slow work on every request."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:83
+msgid "Verdict:"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:87
+msgid "<strong>Tip:</strong> the site has no Redis or Memcached object cache, so the report cache lives in the database. If your hosting offers Redis, turn it on in <em>LiteSpeed Cache → Cache → Object</em> – IZOT Insights will use it on its own."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:90
+msgid "Reports – time to calculate"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:91
+msgid "Measured each time a report is calculated afresh. Within 10 minutes it is opened from the cache in a few milliseconds."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:96
+msgid "Phone app – reports"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:111
+msgid "Report"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:111
+msgid "Average"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:111
+msgid "Slowest"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:111
+msgid "No report has been calculated since the measurements started."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:113
+msgid "Tables in the database"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:118
+msgid "Table"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:118
+msgid "Rows"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:118
+msgid "Size"
+msgstr ""
+
+#. translators: %d: days
+#: includes/admin/trait-si-admin-perf.php:121
+#, php-format
+msgid "Visits older than %d days are deleted automatically every night in small portions (Settings → Tracking and geolocation → Keep visits for)."
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:126
+msgid "Clear the report cache"
+msgstr ""
+
+#: includes/admin/trait-si-admin-perf.php:126
+msgid "Reset the measurements"
+msgstr ""
+
+#. translators: %s: seconds
+#: includes/admin/trait-si-admin-perf.php:139
+#, php-format
+msgid "%s s"
+msgstr ""
+
+#. translators: %s: minutes
+#: includes/admin/trait-si-admin-perf.php:142
+#, php-format
+msgid "%s min"
 msgstr ""

@@ -241,7 +241,7 @@
 		load('live', '/live', {}, draw, 'live', '');
 		liveTimer = setInterval(function () {
 			if (!document.hidden && route().name === 'live') api('/live').then(function (d) { cache('live', d); if (route().name === 'live') draw(d); }).catch(function () {});
-		}, 15000);
+		}, 30000);
 	}
 
 	function listScreen(section, path, filters, current, li, emptyText, defStatus) {

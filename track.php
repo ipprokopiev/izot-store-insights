@@ -55,7 +55,7 @@ if ( '' === $si_vid || '' === $si_sid ) {
 
 // Ботове (същото правило като SI_Tracker::is_bot()).
 $si_ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
-if ( '' === $si_ua || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|scrapy|preview/i', $si_ua ) ) {
+if ( strlen( $si_ua ) < 20 || preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|scrapy|preview|phantom|selenium|puppeteer|playwright|gtmetrix|pagespeed|ptst|scan|okhttp|go-http|axios|node-fetch|java\/|httpclient|libwww|feedfetcher|validator|archiver|transcoder|wordpress\//i', $si_ua ) ) {
 	si_fast_done();
 }
 
@@ -110,7 +110,6 @@ $si_qn    = '' !== $si_q && isset( $_POST['qn'] ) && is_numeric( $_POST['qn'] ) 
 $si_now   = gmdate( 'Y-m-d H:i:s' );
 
 $si_sessions  = $wpdb->prefix . 'si_sessions';
-$si_visitors  = $wpdb->prefix . 'si_visitors';
 $si_pageviews = $wpdb->prefix . 'si_pageviews';
 
 // Съществуваща сесия: същите заявки като в SI_Tracker::handle().
@@ -124,25 +123,24 @@ if ( ! $si_updated ) {
 	si_fast_done( 409 );
 }
 
+// The visitor's "last seen" is set when a session starts – one write less per page view.
+// A plain INSERT: $wpdb->insert() would first read the table's column list (SHOW FULL COLUMNS) on every request.
 $wpdb->query( $wpdb->prepare(
-	"UPDATE {$si_visitors} SET last_seen = %s WHERE visitor_id = %s",
-	$si_now, $si_vid
+	"INSERT INTO {$si_pageviews} (visitor_id,session_id,path,title,page_type,object_id,search,search_results,created_at) VALUES (%s,%s,%s,%s,%s,%d,%s,%d,%s)",
+	$si_vid, $si_sid, $si_path, $si_title, $si_type, $si_oid, $si_q, $si_qn, $si_now
 ) );
 
-$wpdb->insert(
-	$si_pageviews,
-	array(
-		'visitor_id'     => $si_vid,
-		'session_id'     => $si_sid,
-		'path'           => $si_path,
-		'title'          => $si_title,
-		'page_type'      => $si_type,
-		'object_id'      => $si_oid,
-		'search'         => $si_q,
-		'search_results' => $si_qn,
-		'created_at'     => $si_now,
-	),
-	array( '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%d', '%s' )
-);
+// Time 1 of every 20 page views for Settings → Load on the server ("count,sum ms,max ms" in one row, no options API here).
+if ( 0 === mt_rand( 0, 19 ) && isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+	$si_ms = round( ( microtime( true ) - (float) $_SERVER['REQUEST_TIME_FLOAT'] ) * 1000, 1 );
+	$wpdb->query( $wpdb->prepare(
+		"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('si_perf_fast', %s, 'no')
+		 ON DUPLICATE KEY UPDATE option_value = CONCAT(
+		   SUBSTRING_INDEX(option_value, ',', 1) + 1, ',',
+		   ROUND(SUBSTRING_INDEX(SUBSTRING_INDEX(option_value, ',', 2), ',', -1) + %f, 1), ',',
+		   GREATEST(SUBSTRING_INDEX(option_value, ',', -1) + 0, %f))",
+		'1,' . $si_ms . ',' . $si_ms, $si_ms, $si_ms
+	) );
+}
 
 si_fast_done();

@@ -217,7 +217,7 @@ trait SI_Admin_Overview {
 		$series   = self::daily_series( $days );
 
 		self::cards( array(
-			array( __( 'Online now', 'store-insights' ), self::n( $online ), __( 'active in the last 5 minutes', 'store-insights' ), null, null, __( 'Visitors active in the last 5 minutes.', 'store-insights' ) ),
+			array( __( 'Online now', 'store-insights' ), '<span class="si-online-now">' . self::n( $online ) . '</span>', __( 'active in the last 5 minutes', 'store-insights' ), null, null, __( 'Visitors active in the last 5 minutes.', 'store-insights' ) ),
 			array( __( 'Unique visitors', 'store-insights' ), self::n( $visitors ), self::n( $new ) . __( ' new', 'store-insights' ), self::delta( $visitors, $count( $q_vis, $prev, $prev_end ) ), $series['series'][0]['values'], __( 'Different people (browsers) in the period. One person on a phone and a computer counts twice.', 'store-insights' ) ),
 			array( __( 'Visits', 'store-insights' ), self::n( $sessions ), $sessions ? number_format_i18n( $views / $sessions, 1 ) . __( ' pages per visit', 'store-insights' ) : '', self::delta( $sessions, $count( $q_ses, $prev, $prev_end ) ), null, __( 'A visit ends after 30 minutes without activity.', 'store-insights' ) ),
 			array( __( 'Viewed pages', 'store-insights' ), self::n( $views ), '', self::delta( $views, $count( $q_pv, $prev, $prev_end ) ), $series['series'][1]['values'], __( 'Every page opening, including repeated ones.', 'store-insights' ) ),

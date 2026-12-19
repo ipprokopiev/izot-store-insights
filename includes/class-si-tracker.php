@@ -11,7 +11,16 @@ class SI_Tracker {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'wp_ajax_si_track', array( __CLASS__, 'handle' ) );
 		add_action( 'wp_ajax_nopriv_si_track', array( __CLASS__, 'handle' ) );
+
+		// New sessions and logged-in visitors come here through admin-ajax.php. Record them right after the plugins
+		// are loaded: the theme, page builders and the "init" work of every plugin are skipped (about 3 times lighter).
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && isset( $_POST['action'] ) && 'si_track' === $_POST['action'] && ! has_filter( 'si_should_track' ) ) { // phpcs:ignore
+			self::handle();
+		}
 	}
+
+	/** User agents that are not people. The same list is in track.php and assets/tracker.js. */
+	const BOT_UA = '/bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|scrapy|preview|phantom|selenium|puppeteer|playwright|gtmetrix|pagespeed|ptst|scan|okhttp|go-http|axios|node-fetch|java\\/|httpclient|libwww|feedfetcher|validator|archiver|transcoder|wordpress\\//i';
 
 	public static function should_track_user() {
 		if ( SI_Settings::get( 'exclude_admins' ) && is_user_logged_in() && current_user_can( 'manage_woocommerce' ) ) {
@@ -27,7 +36,7 @@ class SI_Tracker {
 
 	public static function is_bot() {
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '';
-		return '' === $ua || (bool) preg_match( '/bot|crawl|spider|slurp|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|scrapy|preview/i', $ua );
+		return strlen( $ua ) < 20 || (bool) preg_match( self::BOT_UA, $ua ); // real browsers always send a long user agent
 	}
 
 	public static function enqueue() {
@@ -124,7 +133,8 @@ class SI_Tracker {
 	}
 
 	public static function handle() {
-		if ( self::is_bot() || self::is_listed_bot() || ! self::should_track_user() ) {
+		$start = microtime( true );
+		if ( self::is_bot() || self::is_listed_bot() || ! self::should_track_user() || ( class_exists( 'SI_Block' ) && SI_Block::blocked_on_site() ) ) {
 			self::done();
 		}
 
@@ -172,10 +182,13 @@ class SI_Tracker {
 			self::done();
 		}
 		if ( $updated ) {
-			$wpdb->query( $wpdb->prepare(
-				"UPDATE {$t['visitors']} SET last_seen = %s, user_id = IF(%d > 0, %d, user_id) WHERE visitor_id = %s",
-				$now, $uid, $uid, $vid
-			) );
+			// The visitor row is touched only when someone logs in during the visit; "last seen" is set when a session starts.
+			if ( $uid > 0 ) {
+				$wpdb->query( $wpdb->prepare(
+					"UPDATE {$t['visitors']} SET last_seen = %s, user_id = %d WHERE visitor_id = %s AND user_id <> %d",
+					$now, $uid, $vid, $uid
+				) );
+			}
 		} else {
 			// Нова сесия: източник, геолокация и устройство се определят веднъж.
 			$src  = self::classify( $ref, $query, $host );
@@ -205,21 +218,18 @@ class SI_Tracker {
 			) );
 		}
 
-		$wpdb->insert(
-			$t['pageviews'],
-			array(
-				'visitor_id' => $vid,
-				'session_id' => $sid,
-				'path'       => $path,
-				'title'      => $title,
-				'page_type'  => $type,
-				'object_id'  => $oid,
-				'search'     => $search,
-				'search_results' => $found,
-				'created_at' => $now,
-			),
-			array( '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%d', '%s' )
-		);
+		// A plain INSERT – $wpdb->insert() would first read the table's column list on every request.
+		$wpdb->query( $wpdb->prepare(
+			"INSERT INTO {$t['pageviews']} (visitor_id,session_id,path,title,page_type,object_id,search,search_results,created_at) VALUES (%s,%s,%s,%s,%s,%d,%s,%d,%s)",
+			$vid, $sid, $path, $title, $type, $oid, $search, $found, $now
+		) );
+
+		// Time 1 of every 20 visits for Settings → Load on the server.
+		if ( 0 === wp_rand( 0, 19 ) && class_exists( 'SI_Cache' ) ) {
+			$req = isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : $start;
+			SI_Cache::note( $updated ? 'track_full_known' : 'track', ( microtime( true ) - $req ) * 1000 );
+			SI_Cache::note( 'track_db', ( microtime( true ) - $start ) * 1000 );
+		}
 
 		self::done();
 	}

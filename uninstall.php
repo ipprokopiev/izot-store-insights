@@ -21,6 +21,10 @@ delete_option( 'si_junk_cleaned' );
 delete_option( 'si_feed_key' );
 delete_option( 'si_vapid_private' );
 delete_option( 'si_mcp_keys' );
+delete_option( 'si_cache_gen' );
+delete_option( 'si_perf' );
+delete_option( 'si_perf_fast' );
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_si\_c\_%' OR option_name LIKE '\_transient\_timeout\_si\_c\_%'" ); // phpcs:ignore
 delete_option( 'si_vapid_public' );
 delete_metadata( 'user', 0, 'si_push_prefs', '', true );
 delete_metadata( 'user', 0, '_si_pair', '', true );

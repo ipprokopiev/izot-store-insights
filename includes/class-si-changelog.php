@@ -9,6 +9,16 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.5.4' => array(
+				'title' => __( 'A lighter load on the server', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'A new visit is recorded about 3 times lighter: right after the plugins load, without the theme, page builders and the init work of the other plugins, with 9 instead of 55 database queries. The next pages of a visit (track.php) write one row less.', 'store-insights' ) ),
+					array( 'improved', __( 'Reports in the admin and in the phone app are kept for 10 minutes (today in the app – 2 minutes) – from 0.4–4 s down to 0.06 s. „Refresh now“ recalculates them; a new order or any change from the plugin clears them at once. Uses Redis or Memcached when the site has them.', 'store-insights' ) ),
+					array( 'new', __( 'Settings → Load on the server: time to record a new visit and the next pages, server time per day, time of every report and the size of the tables – measured on your own shop.', 'store-insights' ) ),
+					array( 'improved', __( 'More automated visits are left out: browsers driven by programs, pages loaded in advance by the browser, and more tools and scanners.', 'store-insights' ) ),
+					array( 'improved', __( '„Live“ refreshes every 60 seconds in the admin and every 30 seconds in the app, only while it is open.', 'store-insights' ) ),
+				),
+			),
 			'3.5.3' => array(
 				'title' => __( 'Faster pages and checkout', 'store-insights' ),
 				'items' => array(

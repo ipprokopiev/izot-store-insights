@@ -284,13 +284,18 @@ class SI_App_Reports {
 		if ( ! in_array( $name, self::NAMES, true ) ) {
 			return new WP_Error( 'not_found', __( 'Not found.', 'store-insights' ), array( 'status' => 404 ) );
 		}
-		$p        = self::period( (string) $req->get_param( 'period' ) );
-		$sections = call_user_func( array( __CLASS__, 'r_' . $name ), $p );
-		return rest_ensure_response( array(
-			'title'     => $p['title'],
-			'generated' => wp_date( 'H:i' ),
-			'sections'  => array_values( array_filter( $sections ) ),
-		) );
+		$period = (string) $req->get_param( 'period' );
+		// Kept for 10 minutes (today – 2 minutes); a new order or a change from the plugin clears it.
+		$out = SI_Cache::remember( array( 'app_report', $name, $period, get_current_user_id(), SI_App::cc() ), in_array( $period, array( '', 'today' ), true ) ? 2 * MINUTE_IN_SECONDS : SI_Cache::REPORT, function () use ( $name, $period ) {
+			$p        = self::period( $period );
+			$sections = call_user_func( array( __CLASS__, 'r_' . $name ), $p );
+			return array(
+				'title'     => $p['title'],
+				'generated' => wp_date( 'H:i' ),
+				'sections'  => array_values( array_filter( $sections ) ),
+			);
+		}, false );
+		return rest_ensure_response( $out );
 	}
 
 	/* ---------- Sales ---------- */

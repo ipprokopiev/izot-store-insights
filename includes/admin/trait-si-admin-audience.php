@@ -26,9 +26,9 @@ trait SI_Admin_Audience {
 		}
 
 		$people = count( array_unique( wp_list_pluck( $rows, 'visitor_id' ) ) );
-		echo '<div class="si-live" data-refresh="30">';
+		echo '<div class="si-live" data-refresh="60">';
 		printf(
-			__( '<p class="si-live-head"><span class="si-live-dot" aria-hidden="true"></span><strong>%s</strong> %s on the site right now <span class="si-muted">– active in the last 5 minutes, refreshes every 30 seconds</span></p>', 'store-insights' ),
+			__( '<p class="si-live-head"><span class="si-live-dot" aria-hidden="true"></span><strong>%s</strong> %s on the site right now <span class="si-muted">– active in the last 5 minutes, refreshes every 60 seconds</span></p>', 'store-insights' ),
 			esc_html( self::n( $people ) ),
 			1 === $people ? __( 'person', 'store-insights' ) : __( 'people', 'store-insights' )
 		);
