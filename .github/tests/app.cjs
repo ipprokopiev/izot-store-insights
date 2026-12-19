@@ -2,8 +2,8 @@ const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:a
 const source = fs.readFileSync('assets/app/app.js', 'utf8');
 let calls = 0, fail = false, timer, renders = 0, now = 100000;
 const app = {
-    window: {addEventListener() {}}, document: {addEventListener() {}, getElementById: () => ({querySelector: () => ({}), classList: {contains: () => false}})},
-    location: {hash: '#/live'}, Date: {now: () => now},
+    window: {addEventListener() {}}, document: {documentElement: {style:{}, classList:{toggle(){}}}, addEventListener() {}, getElementById: () => ({addEventListener(){}, querySelector: () => ({}), classList: {contains: () => false}})},
+    history: {}, location: {hash: '#/live'}, Date: {now: () => now},
     fetch: async () => {
         calls++;
         if (fail) throw Error();

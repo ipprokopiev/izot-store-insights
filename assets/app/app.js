@@ -7,7 +7,8 @@
 	var graphState = {}, lastHome = 0, homeSignature;
 	var installEvt = window.__izotInstall || null, liveTimer = null, resumeLive = null, seq = 0;
 	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!window.__izotInstalled; }
-	var ccInfo = (function () { try { return JSON.parse(store('cc') || 'null'); } catch (e) { return null; } })();
+	var ccKey = 'cc_' + C.scope + '_' + C.user;
+	var ccInfo = (function () { try { return JSON.parse(store(ccKey) || 'null'); } catch (e) { return null; } })();
 	var FILTERED = ['home', 'live', 'orders', 'carts'];
 
 	/* ---------- helpers ---------- */
@@ -18,7 +19,7 @@
 		} catch (e) { return null; }
 	}
 	// Saved copies carry the plugin version: after an update the old ones (with other fields) are never read.
-	var CP = 'izot_c_' + (C.ver || '0') + '_';
+	var CP = 'izot_c_' + (C.ver || '0') + '_' + C.scope + '_' + C.user + '_';
 	try {
 		Object.keys(localStorage).forEach(function (k) { if (k.indexOf('izot_c_') === 0 && k.indexOf(CP) !== 0) localStorage.removeItem(k); });
 	} catch (e) {}
@@ -173,10 +174,10 @@
 
 	/** Shows the cached copy straight away, then the fresh data; offline it keeps the copy with a note. */
 	function load(key, path, params, drawFn, section, title, back, background) {
-		var draw = function (d, note) { if (d && d.cc) { ccInfo = d.cc; store('cc', JSON.stringify(d.cc)); } drawFn(d, note); };
+		var draw = function (d, note) { if (d && d.cc) { ccInfo = d.cc; store(ccKey, JSON.stringify(d.cc)); } drawFn(d, note); if (!background) restorePosition(); };
 		var my = ++seq, c = cache(key);
 		if (!background && c) {
-			try { draw(c.d); } catch (e) { cache(key, null); c = null; }
+			try { draw(c.d); restoreY = 0; } catch (e) { cache(key, null); c = null; }
 		}
 		if (!background && !c) loading(section, title, back);
 		root.classList.add('busy');
@@ -187,7 +188,7 @@
 		}).catch(function (e) {
 			if (e.message === 'auth' || my !== seq) return;
 			try { if (c && !e.auth) draw(c.d, offlineNote(c) + (e.api ? ' · ' + esc(e.message) : '')); else failed(section, title, back, e.api ? e.message : null, e.auth); } catch (err) { crashed(err); }
-		}).then(function () { if (my === seq) root.classList.remove('busy'); });
+		}).then(function () { if (my === seq) { restoreY = 0; root.classList.remove('busy'); } });
 	}
 
 	/* ---------- list rows ---------- */
@@ -220,6 +221,123 @@
 	}
 
 	/* ---------- screens ---------- */
+	/* Dashboard preferences are local to this shop and account. */
+	function tr(bg, en) { return /^bg/i.test(C.locale) ? bg : en; }
+	var prefKey = 'dashboard_' + C.scope + '_' + C.user;
+	var metrics = {
+		revenue: tr('Оборот','Revenue'), orders: tr('Поръчки','Orders'),
+		avg: tr('Средна поръчка','Average order'), conversion: tr('Конверсия','Conversion'),
+		visitors: tr('Посетители','Visitors'), items: tr('Артикули','Items'),
+		views: tr('Прегледи','Page views'), online: tr('Онлайн сега','Online now')
+	};
+	var panels = { summary: tr('Показатели','Metrics'), graphs: tr('Графики','Charts'),
+		latest: T.latest, carts: T.carts, stock: T.stock, visitors: T.visitors };
+	function defaults() {
+		return { metrics: Object.keys(metrics), panels: Object.keys(panels),
+			hidden: ['metrics.visitors','metrics.items','metrics.views','metrics.online'], theme: 'auto' };
+	}
+	function preferences() {
+		try {
+			var p = JSON.parse(store(prefKey));
+			if (!Array.isArray(p.hidden) || !['auto','light','dark'].includes(p.theme)) return defaults();
+			['metrics','panels'].forEach(function (key) {
+				if (JSON.stringify(p[key].slice().sort()) !== JSON.stringify(defaults()[key].sort())) throw Error();
+			});
+			return p;
+		} catch (e) { return defaults(); }
+	}
+	var prefs = preferences();
+	var systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+	function applyTheme() {
+		var dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && systemTheme && systemTheme.matches);
+		document.documentElement.classList.toggle('iz-dark', !!dark);
+		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+	}
+	if (systemTheme && systemTheme.addListener) systemTheme.addListener(applyTheme);
+	applyTheme();
+	function visible(p, group) {
+		return p[group].filter(function (k) { return !p.hidden.includes(group + '.' + k); });
+	}
+	function dashboard(d, blocks) {
+		var s = d.sales;
+		var values = { revenue: s.revenue, orders: num(s.orders), avg: s.avg,
+			conversion: s.conversion == null ? '—' : num(s.conversion) + '%', visitors: num(s.visitors),
+			items: num(s.items), views: num(d.traffic.totals.views), online: num(d.visitors.online) };
+		var changes = { revenue: s.revenue_d, orders: s.orders_d };
+		blocks.summary = '<dl class="dash-grid">' + visible(prefs, 'metrics').map(function (k) {
+			return '<div><dt>' + esc(metrics[k]) + '</dt><dd>' + esc(values[k]) + delta(changes[k]) + '</dd></div>';
+		}).join('') + '</dl>';
+		return '<div class="dash-tools"><button data-act="period">' + esc(s.title || periodLabel()) +
+			' ▾</button><button data-act="customize">' + tr('Персонализирай','Customize') + '</button></div>' +
+			visible(prefs, 'panels').map(function (k) { return blocks[k]; }).join('');
+	}
+	function customize() {
+		var draft = JSON.parse(JSON.stringify(prefs)), box = document.createElement('dialog');
+		box.className = 'dash-edit';
+		box.setAttribute('aria-labelledby', 'dash-title');
+		function group(key, labels, title) {
+			return '<fieldset><legend>' + title + '</legend><div role="alert"></div>' + draft[key].map(function (id, i) {
+				var name = esc(labels[id]), token = key + '.' + id;
+				function move(step, text, arrow) {
+					return '<button data-key="' + key + '" data-index="' + i + '" data-step="' + step +
+						'" aria-label="' + name + ' ' + text + '"' + (draft[key][i + step] ? '' : ' disabled') + '>' + arrow + '</button>';
+				}
+				return '<div><label><input type="checkbox" value="' + token + '"' + (draft.hidden.includes(token) ? '' : ' checked') +
+					'>' + name + '</label>' + move(-1,tr('нагоре','up'),'↑') + move(1,tr('надолу','down'),'↓') + '</div>';
+			}).join('') + '</fieldset>';
+		}
+		function render() {
+			var y = box.scrollTop;
+			box.innerHTML = '<header><button data-cancel>' + tr('Отказ','Cancel') + '</button><strong id="dash-title">' +
+				tr('Моето табло','My dashboard') + '</strong><button data-save>' + tr('Готово','Done') + '</button></header>' +
+				'<label class="dash-theme">' + tr('Тема','Theme') + '<select><option value="auto">' + tr('Системна','System') +
+				'</option><option value="light">' + tr('Светла','Light') + '</option><option value="dark">' + tr('Тъмна','Dark') +
+				'</option></select></label>' + group('panels', panels, tr('Секции','Sections')) + group('metrics', metrics, panels.summary) +
+				'<button data-reset>' + tr('Възстанови настройките','Restore defaults') + '</button>';
+			box.querySelector('select').value = draft.theme;
+			box.scrollTop = y;
+		}
+		box.onchange = function (e) {
+			var el = e.target;
+			if (el.tagName === 'SELECT') { draft.theme = el.value; return; }
+			var key = el.value.split('.')[0];
+			if (!el.checked && visible(draft,key).length === 1) {
+				el.checked = true;
+				var message = el.closest('fieldset').querySelector('[role="alert"]');
+				message.textContent = tr('Оставете поне една опция','Keep at least one option');
+				return;
+			}
+			el.closest('fieldset').querySelector('[role="alert"]').textContent = '';
+			draft.hidden = draft.hidden.filter(function (x) { return x !== el.value; });
+			if (!el.checked) draft.hidden.push(el.value);
+		};
+		box.onclick = function (e) {
+			var b = e.target.closest('button');
+			if (!b) return;
+			if (b.hasAttribute('data-cancel')) return box.close();
+			if (b.hasAttribute('data-reset')) { draft = defaults(); render(); box.scrollTop = 0; return; }
+			if (b.hasAttribute('data-save')) {
+				prefs = draft;
+				store(prefKey, JSON.stringify(prefs));
+				applyTheme();
+				box.close();
+				go();
+				if (store(prefKey) !== JSON.stringify(prefs)) toast(tr('Настройките важат само за тази сесия','Settings apply to this session only'), true);
+				return;
+			}
+			var list = draft[b.dataset.key], from = +b.dataset.index, to = from + Number(b.dataset.step);
+			list.splice(to, 0, list.splice(from, 1)[0]);
+			render();
+			var buttons = box.querySelectorAll('[data-key="' + b.dataset.key + '"][data-index="' + to + '"]');
+			var next = buttons[b.dataset.step === '1' ? 1 : 0];
+			(next.disabled ? buttons[b.dataset.step === '1' ? 0 : 1] : next).focus();
+		};
+		box.onclose = function () { box.remove(); };
+		render();
+		document.body.appendChild(box);
+		box.showModal();
+	}
+
 	function home(background) {
 		lastHome = Date.now();
 		load('home_' + period, '', { period: period, compact: 1 }, function (d, note) {
@@ -232,18 +350,20 @@
 			homeSignature = signature;
 			var s = d.sales, c = d.carts, v = d.visitors, h = '';
 			if (!standalone() && !store('installHidden')) h += '<div class="installbar"><button class="install" data-act="install">⬇ ' + esc(T.install) + '</button><button class="install-x" data-act="hideinstall" aria-label="' + esc(T.hideInstall) + '" title="' + esc(T.hideInstall) + '">✕</button></div>';
-			h += '<section class="card"><div class="iz-graphs" id="iz-graphs"></div></section>';
-			h += '<section class="card"><h2>' + esc(T.latest) + ' <a class="more" href="#/orders">' + esc(T.all) + ' ›</a></h2>' + (s.latest.length ? '<ul class="list">' + s.latest.slice(0, 5).map(orderLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noOrders) + '</p>') + '</section>';
-			h += '<section class="card"><h2>' + esc(T.carts) + ' <a class="more" href="#/carts">' + esc(T.all) + ' ›</a></h2><div class="row3"><div><b>' + num(c.count) + '</b><span>' + esc(T.carts) + '</span></div><div><b>' + esc(c.value) + '</b><span>' + esc(T.cartValue) + '</span></div><div><b>' + num(c.recovered) + '</b><span>' + esc(T.recovered) + ' · ' + esc(c.recovered_value) + '</span></div></div>';
-			h += c.list.length ? '<ul class="list carts">' + c.list.slice(0, 5).map(cartLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noCarts) + '</p>';
-			h += '</section>';
-			h += '<section class="card"><h2>' + esc(T.stock) + ' <a class="more" href="#/stock">' + esc(T.all) + ' ›</a></h2>' + (d.stock.length ? '<ul class="list">' + d.stock.slice(0, 6).map(stockLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noStock) + '</p>') + '</section>';
+			var blocks = {};
+			blocks.graphs = '<section class="card"><div class="iz-graphs" id="iz-graphs"></div></section>';
+			blocks.latest = '<section class="card"><h2>' + esc(T.latest) + ' <a class="more" href="#/orders">' + esc(T.all) + ' ›</a></h2>' + (s.latest.length ? '<ul class="list">' + s.latest.slice(0, 5).map(orderLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noOrders) + '</p>') + '</section>';
+			blocks.carts = '<section class="card"><h2>' + esc(T.carts) + ' <a class="more" href="#/carts">' + esc(T.all) + ' ›</a></h2><div class="row3"><div><b>' + num(c.count) + '</b><span>' + esc(T.carts) + '</span></div><div><b>' + esc(c.value) + '</b><span>' + esc(T.cartValue) + '</span></div><div><b>' + num(c.recovered) + '</b><span>' + esc(T.recovered) + ' · ' + esc(c.recovered_value) + '</span></div></div>';
+			blocks.carts += c.list.length ? '<ul class="list carts">' + c.list.slice(0, 5).map(cartLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noCarts) + '</p>';
+			blocks.carts += '</section>';
+			blocks.stock = '<section class="card"><h2>' + esc(T.stock) + ' <a class="more" href="#/stock">' + esc(T.all) + ' ›</a></h2>' + (d.stock.length ? '<ul class="list">' + d.stock.slice(0, 6).map(stockLi).join('') + '</ul>' : '<p class="empty">' + esc(T.noStock) + '</p>') + '</section>';
 			var maxS = Math.max.apply(null, v.sources.map(function (x) { return x.n; }).concat([1]));
-			h += '<section class="card"><h2>' + esc(T.visitors) + ' <a class="more" href="#/live">' + esc(T.navLive) + ' ›</a></h2><div class="row3"><div><b>' + num(v.visitors) + '</b> ' + delta(v.visitors_d) + '<span>' + esc(T.visitors) + '</span></div><div><b>' + num(v.visits) + '</b><span>' + esc(T.visits) + '</span></div><div><b>' + num(v.ai) + '</b><span>' + esc(T.fromAi) + '</span></div></div>';
-			if (v.sources.length) h += '<h3>' + esc(T.sources) + '</h3><ul class="src">' + v.sources.map(function (x) { return '<li><span>' + esc(x.name) + '</span><i style="width:' + Math.round(x.n / maxS * 100) + '%"></i><b>' + num(x.n) + '</b></li>'; }).join('') + '</ul>';
-			h += '</section><footer class="foot"><span>' + esc(T.updated) + ' ' + esc(d.generated) + '</span><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
+			blocks.visitors = '<section class="card"><h2>' + esc(T.visitors) + ' <a class="more" href="#/live">' + esc(T.navLive) + ' ›</a></h2><div class="row3"><div><b>' + num(v.visitors) + '</b> ' + delta(v.visitors_d) + '<span>' + esc(T.visitors) + '</span></div><div><b>' + num(v.visits) + '</b><span>' + esc(T.visits) + '</span></div><div><b>' + num(v.ai) + '</b><span>' + esc(T.fromAi) + '</span></div></div>';
+			if (v.sources.length) blocks.visitors += '<h3>' + esc(T.sources) + '</h3><ul class="src">' + v.sources.map(function (x) { return '<li><span>' + esc(x.name) + '</span><i style="width:' + Math.round(x.n / maxS * 100) + '%"></i><b>' + num(x.n) + '</b></li>'; }).join('') + '</ul>';
+			blocks.visitors += '</section>';
+			h += dashboard(d, blocks) + '<footer class="foot"><span>' + esc(T.updated) + ' ' + esc(d.generated) + '</span><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
 			frame('home', '', h, { note: note, right: '<a href="#/live" class="online' + (v.online ? '' : ' zero') + '"><i></i>' + num(v.online) + '</a>' });
-			window.IZOTGraphs(root.querySelector('#iz-graphs'), {
+			if (root.querySelector('#iz-graphs')) window.IZOTGraphs(root.querySelector('#iz-graphs'), {
 				locale: C.locale, period: period, data: d, state: graphState,
 				request: function (group, p) { return api('/charts', {group: group, period: p}); },
 				change: function (p) { period = p; store('period', p); go(); }
@@ -547,7 +667,7 @@
 	}
 	function saveCC(codes) {
 		return api('/countries', null, { codes: codes }).then(function (d) {
-			ccInfo = d.cc; store('cc', JSON.stringify(d.cc)); clearFiltered(); closeSheet(); go();
+			ccInfo = d.cc; store(ccKey, JSON.stringify(d.cc)); clearFiltered(); closeSheet(); go();
 		}).catch(function (e) { alert(e.message); });
 	}
 	var lastFocus = null;
@@ -708,13 +828,59 @@
 		(parts[1] || '').split('&').forEach(function (kv) { if (kv) { var p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); } });
 		return { name: segs[0] || 'home', id: segs[1], q: q };
 	}
+	/* Pull only on read-only overview screens, starting at the top. */
+	var pull, hint;
+	function releasePull(e) {
+		if (hint) hint.remove();
+		hint = null;
+		var refresh = pull && pull.ready && e.type === 'touchend';
+		pull = null;
+		if (refresh && !root.classList.contains('busy')) { haptic(); go(); }
+	}
+	root.addEventListener('touchstart', function (e) {
+		releasePull(e);
+		if (window.scrollY > 0 || e.touches.length !== 1 || !['home','live','orders','carts','stock'].includes(route().name)) return;
+		if (e.target.closest('button,input,select,.iz-graphs,.tabs,.top')) return;
+		pull = { x:e.touches[0].clientX, y:e.touches[0].clientY };
+	}, {passive:true});
+	root.addEventListener('touchmove', function (e) {
+		if (!pull) return;
+		var dy = e.touches[0].clientY - pull.y;
+		if (window.scrollY > 0 || dy < 0 || Math.abs(e.touches[0].clientX - pull.x) > 30) return releasePull(e);
+		if (!hint && dy < 14) return;
+		if (!hint) {
+			hint = document.createElement('div');
+			hint.className = 'pull-hint';
+			document.body.appendChild(hint);
+		}
+		pull.ready = dy >= 80;
+		hint.textContent = pull.ready ? tr('Пусни за обновяване','Release to refresh') : tr('Издърпай за обновяване','Pull to refresh');
+	}, {passive:true});
+	root.addEventListener('touchend', releasePull);
+	root.addEventListener('touchcancel', releasePull);
+
+	var previousHash = '', positions = new Map(), restoreY = 0;
+	if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+	function restorePosition() {
+		if (restoreY > 0) window.scrollTo(0, restoreY);
+	}
 	function go() {
+		var editor = document.querySelector('.dash-edit[open]');
+		if (editor) editor.close();
 		homeSignature = null;
 		var r = route();
 		clearTimeout(liveTimer);
 		resumeLive = null;
 		seq++;
 		root.classList.remove('busy');
+		var returning = /^#\/(order|cart|product|visitor)\//.test(previousHash);
+		if (previousHash && !returning) positions.set(previousHash, window.scrollY);
+		restoreY = returning ? positions.get(location.hash) || 0 : 0;
+		if (location.hash !== previousHash) {
+			root.classList.add('enter');
+			setTimeout(function () { root.classList.remove('enter'); }, 220);
+		}
+		previousHash = location.hash;
 		window.scrollTo(0, 0);
 		var screens = {
 			home: home, live: live, stock: stock, more: more,
@@ -732,6 +898,7 @@
 		var b = e.target.closest('button');
 		if (!b) return;
 		if (b.dataset.act === 'period') { openPeriod(); }
+		else if (b.dataset.act === 'customize') { customize(); }
 		else if (b.dataset.act === 'refresh') { go(); }
 		else if (b.dataset.act === 'reset') { resetAll(); }
 		else if (b.dataset.act === 'notify') { openNotify(); }
@@ -771,9 +938,9 @@
 		});
 	}
 	function refreshHome() {
-		if (document.hidden || root.classList.contains('busy') || route().name !== 'home') return;
+		if (document.hidden || document.querySelector('dialog[open], .sheet-wrap') || root.classList.contains('busy') || route().name !== 'home') return;
 		var interval = ['90','365','year'].includes(period) ? 295000 : 55000;
-		if (Date.now() - lastHome >= interval && (!graphState.view || ['sales','traffic'].includes(graphState.view))) home(true);
+		if (Date.now() - lastHome >= interval && (!root.querySelector('#iz-graphs') || !graphState.view || ['sales','traffic'].includes(graphState.view))) home(true);
 	}
 	document.addEventListener('visibilitychange', function () {
 		if (document.hidden) return;

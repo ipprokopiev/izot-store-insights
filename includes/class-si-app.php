@@ -142,6 +142,7 @@ self.addEventListener('fetch', e => {
 		nocache_headers();
 		$cfg = array(
 			'ver'      => SI_VERSION,
+			'user'     => get_current_user_id(),
 			'api'      => esc_url_raw( rest_url( 'izot-insights/v1/app' ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
 			'sw'       => self::url( 'sw.js' ),

@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.0' => array(
+				'title' => __( 'Personal dashboard', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Choose and reorder mobile dashboard metrics and sections. Switch between system, light and dark themes.', 'store-insights' ) ),
+					array( 'improved', __( 'Pull to refresh on overview screens and return to your previous scroll position after viewing details.', 'store-insights' ) ),
+				),
+			),
 			'3.5.5' => array(
 				'title' => __( 'Mobile app performance', 'store-insights' ),
 				'items' => array(
