@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.1' => array(
+				'title' => __( 'App icon badge', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'On supported devices the app icon counts new push notifications until you open the app.', 'store-insights' ) ),
+				),
+			),
 			'3.6.0' => array(
 				'title' => __( 'Personal dashboard', 'store-insights' ),
 				'items' => array(

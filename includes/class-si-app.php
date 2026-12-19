@@ -86,15 +86,43 @@ self.addEventListener('install', e => {
 		fetch(PAGE, { credentials: 'same-origin' }).then(res => { if (res.ok && !res.redirected) return c.put(PAGE, res); }).catch(() => {})
 	])).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('izot-app-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const MSGS = <?php echo wp_json_encode( self::url( 'push.json' ), JSON_UNESCAPED_SLASHES ); ?>;
+// Serialize push batches and foreground resets. Keep the count across worker restarts.
+let badgeQueue = Promise.resolve();
+function updateBadge(increment) {
+	if (!self.navigator.setAppBadge || !self.navigator.clearAppBadge) return Promise.resolve();
+	badgeQueue = badgeQueue.then(async () => {
+		const cache = await caches.open('izot-push');
+		if (increment) {
+			const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			if (windows.some(w => w.url.startsWith(PAGE) && w.visibilityState === 'visible')) increment = 0;
+		}
+		if (!increment) {
+			await cache.delete('badge-count');
+			await self.navigator.clearAppBadge();
+			return;
+		}
+		const saved = await cache.match('badge-count');
+		const count = (saved ? Number(await saved.text()) || 0 : 0) + increment;
+		await cache.put('badge-count', new Response(String(count)));
+		await self.navigator.setAppBadge(count);
+	}).catch(() => {}); // Badge permissions must never interrupt notification delivery.
+	return badgeQueue;
+}
+self.addEventListener('message', e => {
+	if (e.data === 'izot-clear-badge' && e.source && e.source.url.startsWith(PAGE)) {
+		e.waitUntil(updateBadge(0));
+	}
+});
 // A push arrives empty; the messages are fetched from the shop with this device’s own token.
 self.addEventListener('push', e => {
 	e.waitUntil(caches.open('izot-push').then(c => c.match('token')).then(r => r ? r.text() : '').then(tok => {
 		if (!tok) return self.registration.showNotification('IZOT Insights', { body: '', icon: SHELL[2] });
 		return fetch(MSGS + '?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()).then(list => {
 			if (!list || !list.length) return;
-			return Promise.all(list.slice(-4).map(m => self.registration.showNotification(m.title, { body: m.body, tag: m.tag || undefined, renotify: true, icon: SHELL[2], badge: SHELL[2], data: { url: m.url } })));
+			const notifications = Promise.all(list.slice(-4).map(m => self.registration.showNotification(m.title, { body: m.body, tag: m.tag || undefined, renotify: true, icon: SHELL[2], badge: SHELL[2], data: { url: m.url } })));
+			return Promise.all([notifications, updateBadge(list.length)]);
 		}).catch(() => self.registration.showNotification('IZOT Insights', { body: '…', icon: SHELL[2], data: { url: PAGE } }));
 	}));
 });

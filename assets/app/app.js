@@ -937,6 +937,14 @@
 			if (h && h.dataset.help === 'hide') { store('installHidden', '1'); closeSheet(); if (route().name === 'home') home(); }
 		});
 	}
+	function clearBadge() {
+		if (document.hidden || !navigator.serviceWorker || !navigator.clearAppBadge) return;
+		navigator.serviceWorker.ready.then(function (registration) {
+			if (!document.hidden && registration.active) registration.active.postMessage('izot-clear-badge');
+		}).catch(function () {});
+	}
+	window.addEventListener('pageshow', clearBadge);
+	if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', clearBadge);
 	function refreshHome() {
 		if (document.hidden || document.querySelector('dialog[open], .sheet-wrap') || root.classList.contains('busy') || route().name !== 'home') return;
 		var interval = ['90','365','year'].includes(period) ? 295000 : 55000;
@@ -944,6 +952,7 @@
 	}
 	document.addEventListener('visibilitychange', function () {
 		if (document.hidden) return;
+		clearBadge();
 		if (resumeLive) resumeLive();
 		else refreshHome();
 	});
