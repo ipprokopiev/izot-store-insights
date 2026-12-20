@@ -411,7 +411,10 @@
 			h += dashboard(d, blocks) + '<footer class="foot"><span>' + esc(T.updated) + ' ' + esc(d.generated) + '</span><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
 			frame('home', '', h, { note: note, right: '<a href="#/live" class="online' + (v.online ? '' : ' zero') + '"><i></i>' + num(v.online) + '</a>' });
 			if (root.querySelector('#iz-graphs')) window.IZOTGraphs(root.querySelector('#iz-graphs'), {
-				locale: C.locale, period: period, data: d, state: graphState,
+				locale: C.locale, period: period, data: d, state: graphState, charts: C.charts,
+				save: function (settings) {
+					return api('/chart-settings', null, settings).then(function (saved) { C.charts = saved; return saved; });
+				},
 				request: function (group, p) { return api('/charts', {group: group, period: p}); },
 				change: function (p) { period = p; store('period', p); go(); }
 			});

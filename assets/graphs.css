@@ -32,3 +32,23 @@
 .iz-graphs .iz-step{margin:18px 0}.iz-graphs .iz-step b{float:right}.iz-graphs .iz-step i{display:block;height:16px;border-radius:5px;margin-top:6px}
 @container (max-width:480px){.iz-graphs .iz-tabs button{padding:6px 8px;min-height:42px}.iz-graphs .iz-summary{font-size:12px}.iz-graphs .iz-tip>b{width:100%}}
 .iz-graphs .iz-plot em{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.iz-graphs .iz-head{flex-wrap:wrap}
+.iz-graphs .iz-head strong{margin-right:auto}
+.iz-graphs .iz-summary:empty{display:none}
+.iz-chart-settings{box-sizing:border-box;width:min(94vw,480px);max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:0 18px;border:0;border-radius:20px;background:var(--iz-surface,#fff);color:var(--iz-ink,#202c39);font:15px/1.45 system-ui,sans-serif}
+.iz-chart-settings::backdrop{background:rgba(12,21,32,.48)}
+.iz-chart-settings header,.iz-chart-settings footer,.iz-chart-settings label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.iz-chart-settings header,.iz-chart-settings footer{position:sticky;z-index:1;background:inherit;padding:12px 0}
+.iz-chart-settings form{background:inherit;margin:0}
+.iz-chart-settings header{top:0;font-size:18px}
+.iz-chart-settings footer{bottom:0;flex-wrap:wrap;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.iz-chart-settings button,.iz-chart-settings select{font:600 14px system-ui;color:inherit;background:var(--iz-surface-2,#edf2f5);border:0;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer}
+.iz-chart-settings button[type=submit]{background:#126864;color:#fff;flex:1}
+.iz-chart-settings p{font-size:13px;color:var(--iz-soft,#536272)}
+.iz-chart-settings fieldset{margin:14px 0;padding:4px 0;border:0;min-width:0}
+.iz-chart-settings legend{font-weight:700;font-size:16px;padding:0 0 6px}
+.iz-chart-settings fieldset label{justify-content:flex-start;min-height:44px;border-top:1px solid var(--iz-line,#e3e8ec);cursor:pointer}
+.iz-chart-settings input[type=checkbox]{margin:0;width:19px;height:19px;accent-color:#126864}
+.iz-chart-settings [role=alert]:not(:empty){width:100%;font-size:14px}
+.iz-chart-settings [role=alert]:empty{display:none}
+html:has(.iz-chart-settings[open]){overflow:hidden}

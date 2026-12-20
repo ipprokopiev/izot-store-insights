@@ -8,10 +8,14 @@ p.setDefaultTimeout(2500);
 const errors=[];
 p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
 const data={generated:'15:36',sales:{title:'Днес',revenue:'1 234,56 €',orders:24,avg:'51,44 €',conversion:3.2,visitors:750,items:38,orders_d:-3,revenue_d:12,latest:[],metrics:{total:{value:'1 234,56 €',d:12}},chart:{currency:'EUR',labels:['10','11'],tips:['10','11'],series:{total:[500,734]}}},traffic:{totals:{views:999}},visitors:{sources:[],online:4},stock:[],carts:{list:[]}};
-let reads=0;
+let reads=0, charts=null;
 await p.route('**/*',r=>{
 let path=new URL(r.request().url()).pathname;
 if(path.startsWith('/assets/'))return r.fulfill({path:'.'+path});
+if(path==='/api/chart-settings'){
+    charts=r.request().postDataJSON();
+    return r.fulfill({json:charts});
+}
 if(path.startsWith('/api')){
     reads++;
     const periods=new URL(r.request().url()).searchParams.get('widgets') || '';
@@ -20,7 +24,7 @@ if(path.startsWith('/api')){
     if(periods.includes('month'))widgets.month={orders:99,revenue:'4 567,89 €'};
     return r.fulfill({json:{...data,widgets}});
 }
-return r.fulfill({contentType:'text/html',body:`<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/graphs.css"><link rel="stylesheet" href="/assets/app/app.css"><div id="app"></div><script>window.IZOT_APP={user:1,scope:'/',locale:'bg-BG',shop:'IZOT',api:'/api',ver:'3.6.0',i18n:{navHome:'Начало',navOrders:'Поръчки',navCarts:'Колички',navStock:'Стока',navMore:'Още',latest:'Последни поръчки',visitors:'Посетители',stock:'Наличности',carts:'Колички',updated:'Обновено',all:'Всички',today:'Днес'}};localStorage.setItem('izot_app_installHidden','1')</script><script src="/assets/graphs.js"></script><script src="/assets/app/app.js"></script>`})
+return r.fulfill({contentType:'text/html',body:`<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/graphs.css"><link rel="stylesheet" href="/assets/app/app.css"><div id="app"></div><script>window.IZOT_APP={charts:${JSON.stringify(charts)},user:1,scope:'/',locale:'bg-BG',shop:'IZOT',api:'/api',ver:'3.6.0',i18n:{navHome:'Начало',navOrders:'Поръчки',navCarts:'Колички',navStock:'Стока',navMore:'Още',latest:'Последни поръчки',visitors:'Посетители',stock:'Наличности',carts:'Колички',updated:'Обновено',all:'Всички',today:'Днес'}};localStorage.setItem('izot_app_installHidden','1')</script><script src="/assets/graphs.js"></script><script src="/assets/app/app.js"></script>`})
 });
 await p.goto('https://shop.test/#/home');
 const click=s=>p.locator(s).first().click();
@@ -71,6 +75,17 @@ await click('[data-act=customize]');
 await p.selectOption('dialog select','light');
 await click('[data-save]');
 assert.equal(await p.locator('.iz-dark').count(),0);
+await click('[data-settings]');
+await p.selectOption('.iz-chart-settings select','line');
+await click('input[name="views"][value="4"]');
+await click('input[name="summary"][value="2"]');
+await click('.iz-chart-settings [type=submit]');
+await p.waitForSelector('.iz-chart-settings',{state:'detached'});
+await p.reload();
+await p.waitForSelector('.iz-plot svg');
+assert.equal(await p.locator('[data-iz=seo]').count(),0);
+assert.equal(await p.locator('.iz-summary div').count(),2);
+assert.equal(await p.locator('.iz-plot path[opacity=".11"]').count(),0);
 assert.deepEqual(errors,[]);
 console.log('Mobile UI tests passed')
 }finally{await browser.close()}

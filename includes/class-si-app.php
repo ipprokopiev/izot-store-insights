@@ -170,6 +170,7 @@ self.addEventListener('fetch', e => {
 		nocache_headers();
 		$cfg = array(
 			'ver'      => SI_VERSION,
+			'charts'   => SI_Graphs::preferences(),
 			'user'     => get_current_user_id(),
 			'api'      => esc_url_raw( rest_url( 'izot-insights/v1/app' ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
@@ -463,6 +464,11 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 			return $response;
 		}, 10, 3 );
 		SI_App_API::routes();
+		register_rest_route( 'izot-insights/v1', '/app/chart-settings', array(
+			'methods' => 'POST',
+			'permission_callback' => static function () { return current_user_can( 'manage_woocommerce' ); },
+			'callback' => array( 'SI_Graphs', 'save_preferences' ),
+		) );
 		register_rest_route( 'izot-insights/v1', '/app/charts', array(
 			'methods' => 'GET',
 			'permission_callback' => static function () { return current_user_can( 'manage_woocommerce' ); },

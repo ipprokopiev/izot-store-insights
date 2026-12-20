@@ -173,6 +173,8 @@ trait SI_Admin_Menu {
 				wp_enqueue_script( 'si-graphs', SI_URL . 'assets/graphs.js', array(), SI_VERSION, true );
 				wp_localize_script( 'si-graphs', 'IZOT_GRAPHS', array(
 					'url' => rest_url( 'izot-insights/v1/app/charts' ),
+					'settingsUrl' => rest_url( 'izot-insights/v1/app/chart-settings' ),
+					'charts' => SI_Graphs::preferences(),
 					'nonce' => wp_create_nonce( 'wp_rest' ),
 					'locale' => str_replace( '_', '-', get_user_locale() ),
 				) );

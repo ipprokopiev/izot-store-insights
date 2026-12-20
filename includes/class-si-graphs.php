@@ -3,6 +3,41 @@ defined( 'ABSPATH' ) || exit;
 
 /** Secondary panels are fetched only when opened. */
 final class SI_Graphs {
+	/** Chart preferences belong to the signed-in user and the current store. */
+	public static function preferences() {
+		$value = get_user_option( 'si_chart_preferences' );
+		return is_array( $value ) ? $value : null;
+	}
+
+	public static function save_preferences( WP_REST_Request $request ) {
+		$data = $request->get_json_params();
+		$groups = array(
+			'views' => 5, 'sales' => 3, 'summary' => 3, 'traffic' => 4,
+			'audience' => 5, 'funnel' => 5, 'seo' => 2,
+		);
+		$invalid = new WP_Error( 'invalid_chart_settings', 'Invalid chart settings', array( 'status' => 400 ) );
+		if ( ! is_array( $data ) || ! in_array( $data['style'] ?? null, array( 'auto', 'line', 'area', 'bar' ), true ) ) {
+			return $invalid;
+		}
+		$clean = array( 'style' => $data['style'] );
+		foreach ( $groups as $key => $limit ) {
+			$ids = $data[ $key ] ?? null;
+			if ( ! is_array( $ids ) || count( $ids ) > $limit || ( ! $ids && 'summary' !== $key ) ) {
+				return $invalid;
+			}
+			foreach ( $ids as $id ) {
+				if ( ! is_int( $id ) || $id < 0 || $id >= $limit ) {
+					return $invalid;
+				}
+			}
+			$clean[ $key ] = array_values( array_unique( $ids ) );
+		}
+		if ( self::preferences() !== $clean && ! update_user_option( get_current_user_id(), 'si_chart_preferences', $clean ) ) {
+			return new WP_Error( 'chart_save_failed', 'Could not save chart settings', array( 'status' => 500 ) );
+		}
+		return rest_ensure_response( $clean );
+	}
+
 	public static function extra( $group, $start, $today ) {
 		global $wpdb;
 		$t = SI_Install::tables();

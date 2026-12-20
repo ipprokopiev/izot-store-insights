@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.3' => array(
+				'title' => __( 'Personal charts', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Choose chart types, sections and metrics. Your WordPress profile shares these preferences between the admin and mobile app.', 'store-insights' ) ),
+				),
+			),
 			'3.6.2' => array(
 				'title' => __( 'Dashboard widgets', 'store-insights' ),
 				'items' => array(
