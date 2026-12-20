@@ -732,6 +732,85 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		return $result;
 	}
 
+	/** Aggregate the extra card periods together, using the shop's calendar. */
+	private static function widget_totals( $requested, $report, $now ) {
+		global $wpdb;
+		$keys = array_intersect( array( 'today', '7', '30', 'month', 'year' ), explode( ',', (string) $requested ) );
+		$out = array();
+		$today = ( new DateTimeImmutable( '@' . $now ) )->setTimezone( wp_timezone() )->setTime( 0, 0 );
+		$dates = array(
+			'today' => $today, '7' => $today->modify( '-6 days' ), '30' => $today->modify( '-29 days' ),
+			'month' => $today->modify( 'first day of this month' ),
+			'year' => $today->setDate( (int) $today->format( 'Y' ), 1, 1 ),
+		);
+		$starts = array();
+		foreach ( $keys as $key ) {
+			if ( $key === $report['period'] ) {
+				$out[ $key ] = array_intersect_key( $report['sales'], array_flip( array( 'orders', 'revenue', 'avg' ) ) );
+			} else {
+				$starts[ $key ] = gmdate( 'Y-m-d H:i:s', $dates[ $key ]->getTimestamp() );
+			}
+		}
+		if ( ! $starts ) {
+			return $out;
+		}
+		$cc = self::cc();
+		$cache = 'si_widgets_' . md5( wp_json_encode( array( SI_VERSION, get_option( SI_Cache::GEN, 1 ), $starts, $cc, get_current_user_id(), get_user_locale(), get_woocommerce_currency() ) ) );
+		$cached = get_transient( $cache );
+		if ( is_array( $cached ) ) {
+			return $out + $cached;
+		}
+		$hpos = class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+		if ( $hpos ) {
+			$table = $wpdb->prefix . 'wc_orders';
+			$date = 'o.date_created_gmt';
+			$base = "FROM $table o LEFT JOIN $table r ON r.parent_order_id=o.id AND r.type='shop_order_refund' AND r.status <> 'trash'";
+			$amount = 'o.total_amount - COALESCE(SUM(ABS(r.total_amount)),0)';
+			$where = "o.type='shop_order' AND o.status";
+			$group = 'o.id, o.total_amount';
+			$country = "EXISTS (SELECT 1 FROM {$wpdb->prefix}wc_order_addresses a WHERE a.order_id=o.id AND a.address_type='billing' AND a.country";
+		} else {
+			$date = 'o.post_date_gmt';
+			$base = "FROM {$wpdb->posts} o
+				LEFT JOIN {$wpdb->postmeta} t ON t.post_id=o.ID AND t.meta_key='_order_total'
+				LEFT JOIN {$wpdb->posts} r ON r.post_parent=o.ID AND r.post_type='shop_order_refund' AND r.post_status <> 'trash'
+				LEFT JOIN {$wpdb->postmeta} f ON f.post_id=r.ID AND f.meta_key='_refund_amount'";
+			$amount = 'COALESCE(t.meta_value,0) - COALESCE(SUM(ABS(f.meta_value)),0)';
+			$where = "o.post_type='shop_order' AND o.post_status";
+			$group = 'o.ID, t.meta_value';
+			$country = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} a WHERE a.post_id=o.ID AND a.meta_key='_billing_country' AND a.meta_value";
+		}
+		$fields = array();
+		$args = array();
+		foreach ( $starts as $key => $start ) {
+			$fields[] = "COUNT(CASE WHEN created >= %s THEN 1 END) AS n_$key, SUM(CASE WHEN created >= %s THEN amount ELSE 0 END) AS v_$key";
+			array_push( $args, $start, $start );
+		}
+		array_push( $args, min( $starts ), gmdate( 'Y-m-d H:i:s', $now ) );
+		$filter = '';
+		if ( $cc ) {
+			$codes = array_diff( $cc, array( '--' ) );
+			$filter = $codes ? " AND $country IN (" . implode( ',', array_fill( 0, count( $codes ), '%s' ) ) . '))' : ' AND 1=0';
+			$args = array_merge( $args, $codes );
+		}
+		$sql = 'SELECT ' . implode( ', ', $fields ) . " FROM (
+			SELECT $date AS created, GREATEST(0, $amount) AS amount $base
+			WHERE $where IN ('wc-processing','wc-completed','wc-on-hold') AND $date BETWEEN %s AND %s $filter
+			GROUP BY $group, $date ) AS widget_orders";
+		$row = $wpdb->get_row( $wpdb->prepare( $sql, $args ), ARRAY_A );
+		if ( ! $row ) {
+			return $out;
+		}
+		$extra = array();
+		foreach ( $starts as $key => $start ) {
+			$n = (int) $row[ 'n_' . $key ];
+			$total = (float) $row[ 'v_' . $key ];
+			$extra[ $key ] = array( 'orders' => $n, 'revenue' => self::money( $total ), 'avg' => self::money( $n ? $total / $n : 0 ) );
+		}
+		set_transient( $cache, $extra, MINUTE_IN_SECONDS );
+		return $out + $extra;
+	}
+
 	public static function data( WP_REST_Request $req ) {
 		global $wpdb;
 		$t      = SI_Install::tables();
@@ -819,6 +898,7 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 		};
 		return rest_ensure_response( array(
 			'generated' => wp_date( 'H:i' ),
+			'widgets'   => self::widget_totals( $req->get_param( 'widgets' ), $report, $now ),
 			'period'    => $period,
 			'cc'        => self::cc_info(),
 			'sales' => $report['sales'] + array( 'latest' => $latest ),

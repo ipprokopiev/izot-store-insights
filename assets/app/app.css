@@ -813,3 +813,9 @@ html:has(#app) { overscroll-behavior-y:contain }
 .dash-edit [role="alert"]:empty { display:none }
 .dash-edit [role="alert"] { color:var(--iz-danger-fg); font-size:14px }
 #iz-graphs .iz-head select { display:none }
+.dash-grid small { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:7px; color:var(--iz-soft); font-size:13px }
+.dash-grid small .d { margin:0 }
+.dash-edit .widget-check { flex:0 0 32px; justify-content:center }
+.widget-pick { flex:1; min-width:0; padding:6px 0 }
+.widget-pick select { display:block; width:100%; padding:0 4px; background:var(--iz-surface); font-size:16px }
+.widget-pick select+select { color:var(--iz-brand-text); font-size:14px }

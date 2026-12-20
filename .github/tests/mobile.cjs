@@ -12,15 +12,25 @@ let reads=0;
 await p.route('**/*',r=>{
 let path=new URL(r.request().url()).pathname;
 if(path.startsWith('/assets/'))return r.fulfill({path:'.'+path});
-if(path.startsWith('/api')){reads++;return r.fulfill({json:data})}
+if(path.startsWith('/api')){
+    reads++;
+    const periods=new URL(r.request().url()).searchParams.get('widgets') || '';
+    const widgets={};
+    if(periods.includes('year'))widgets.year={orders:876,revenue:'45 678,90 €'};
+    if(periods.includes('month'))widgets.month={orders:99,revenue:'4 567,89 €'};
+    return r.fulfill({json:{...data,widgets}});
+}
 return r.fulfill({contentType:'text/html',body:`<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/graphs.css"><link rel="stylesheet" href="/assets/app/app.css"><div id="app"></div><script>window.IZOT_APP={user:1,scope:'/',locale:'bg-BG',shop:'IZOT',api:'/api',ver:'3.6.0',i18n:{navHome:'Начало',navOrders:'Поръчки',navCarts:'Колички',navStock:'Стока',navMore:'Още',latest:'Последни поръчки',visitors:'Посетители',stock:'Наличности',carts:'Колички',updated:'Обновено',all:'Всички',today:'Днес'}};localStorage.setItem('izot_app_installHidden','1')</script><script src="/assets/graphs.js"></script><script src="/assets/app/app.js"></script>`})
 });
 await p.goto('https://shop.test/#/home');
 const click=s=>p.locator(s).first().click();
 await p.waitForSelector('.dash-grid');
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+assert.deepEqual(await p.locator('.dash-grid dd').allTextContents(),['1 234,56 €','24','45 678,90 €','876']);
+assert.deepEqual(await p.locator('.dash-grid small').allTextContents().then(a=>a.slice(2)),['Тази година','Тази година']);
 await click('[data-act=customize]');
-await p.selectOption('dialog select','dark');
+await p.selectOption('[data-widget="orders2"][data-part="1"]','month');
+await p.selectOption('dialog .dash-theme select','dark');
 await click('[value="panels.graphs"]');
 await click('[data-key=metrics][data-index="1"][data-step="-1"]');
 await click('[value="metrics.items"]');
@@ -30,6 +40,7 @@ await p.waitForSelector('.dash-grid');
 assert.equal(await p.locator('.dash-grid dt').first().textContent(),'Поръчки');
 assert.equal(await p.locator('.dash-grid dt').count(),5);
 assert.equal(await p.locator('#iz-graphs').count(),0);
+assert.deepEqual((await p.locator('.dash-grid dd').allTextContents()).slice(2,4),['45 678,90 €','99']);
 assert.equal(await p.locator('.iz-dark').count(),1);
 for(const width of [320,390,430]){
 await p.setViewportSize({width,height:740});

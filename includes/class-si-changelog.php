@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.2' => array(
+				'title' => __( 'Dashboard widgets', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Choose a metric and period for each of four widgets to see daily and yearly sales and orders together.', 'store-insights' ) ),
+				),
+			),
 			'3.6.1' => array(
 				'title' => __( 'App icon badge', 'store-insights' ),
 				'items' => array(

@@ -232,14 +232,48 @@
 	};
 	var panels = { summary: tr('Показатели','Metrics'), graphs: tr('Графики','Charts'),
 		latest: T.latest, carts: T.carts, stock: T.stock, visitors: T.visitors };
+	var widgetPeriods = { today: tr('Днес','Today'), month: tr('Този месец','This month'), year: tr('Тази година','This year'),
+		'7': tr('7 дни','7 days'), '30': tr('30 дни','30 days'), global: tr('Като графиката','Chart period') };
+	var widgetTypes = { revenue: metrics.revenue, orders: metrics.orders, avg: metrics.avg };
+	metrics.revenue2 = metrics.revenue;
+	metrics.orders2 = metrics.orders;
+	function defaultWidgets() {
+		return { revenue: ['revenue','today'], orders: ['orders','today'], revenue2: ['revenue','year'], orders2: ['orders','year'] };
+	}
+	function widgetPeriodsNeeded() {
+		if (!visible(prefs,'panels').includes('summary')) return '';
+		var periods = new Set();
+		visible(prefs,'metrics').forEach(function (id) {
+			var w = prefs.widgets[id];
+			if (w && w[1] !== 'global' && w[1] !== period) periods.add(w[1]);
+		});
+		return Array.from(periods).sort().join(',');
+	}
+	function widgetPicker(id, w) {
+		function select(options, index, label) {
+			return '<select data-widget="' + id + '" data-part="' + index + '" aria-label="' + label + '">' +
+				Object.keys(options).map(function (k) {
+					return '<option value="' + k + '"' + (w[index] === k ? ' selected' : '') + '>' + esc(options[k]) + '</option>';
+				}).join('') + '</select>';
+		}
+		return '<span class="widget-pick">' + select(widgetTypes,0,tr('Показател','Metric')) + select(widgetPeriods,1,tr('Период','Period')) + '</span>';
+	}
 	function defaults() {
-		return { metrics: Object.keys(metrics), panels: Object.keys(panels),
-			hidden: ['metrics.visitors','metrics.items','metrics.views','metrics.online'], theme: 'auto' };
+		return { widgets: defaultWidgets(), metrics: ['revenue','orders','revenue2','orders2','avg','conversion','visitors','items','views','online'], panels: Object.keys(panels),
+			hidden: ['metrics.avg','metrics.conversion','metrics.visitors','metrics.items','metrics.views','metrics.online'], theme: 'auto' };
 	}
 	function preferences() {
 		try {
 			var p = JSON.parse(store(prefKey));
 			if (!Array.isArray(p.hidden) || !['auto','light','dark'].includes(p.theme)) return defaults();
+			if (!p.widgets) {
+				p.widgets = defaultWidgets();
+				p.metrics.splice(2, 0, 'revenue2', 'orders2');
+			}
+			Object.keys(defaultWidgets()).forEach(function (id) {
+				var w = p.widgets[id];
+				if (!Array.isArray(w) || !Object.keys(widgetTypes).includes(w[0]) || !Object.keys(widgetPeriods).includes(w[1])) throw Error();
+			});
 			['metrics','panels'].forEach(function (key) {
 				if (JSON.stringify(p[key].slice().sort()) !== JSON.stringify(defaults()[key].sort())) throw Error();
 			});
@@ -265,6 +299,15 @@
 			items: num(s.items), views: num(d.traffic.totals.views), online: num(d.visitors.online) };
 		var changes = { revenue: s.revenue_d, orders: s.orders_d };
 		blocks.summary = '<dl class="dash-grid">' + visible(prefs, 'metrics').map(function (k) {
+			var w = prefs.widgets[k];
+			if (w) {
+				var same = w[1] === 'global' || w[1] === period;
+				var source = same ? s : (d.widgets || {})[w[1]];
+				var value = source ? (w[0] === 'orders' ? num(source.orders) : source[w[0]]) : '—';
+				var label = w[1] === 'global' ? s.title : widgetPeriods[w[1]];
+				return '<div><dt>' + esc(widgetTypes[w[0]]) + '</dt><dd>' + esc(value) + '</dd><small>' + esc(label) +
+					(same ? delta(changes[w[0]]) : '') + '</small></div>';
+			}
 			return '<div><dt>' + esc(metrics[k]) + '</dt><dd>' + esc(values[k]) + delta(changes[k]) + '</dd></div>';
 		}).join('') + '</dl>';
 		return '<div class="dash-tools"><button data-act="period">' + esc(s.title || periodLabel()) +
@@ -278,12 +321,14 @@
 		function group(key, labels, title) {
 			return '<fieldset><legend>' + title + '</legend><div role="alert"></div>' + draft[key].map(function (id, i) {
 				var name = esc(labels[id]), token = key + '.' + id;
+				var w = key === 'metrics' && draft.widgets[id];
+				if (w) name = esc(widgetTypes[w[0]] + ' · ' + widgetPeriods[w[1]]);
 				function move(step, text, arrow) {
 					return '<button data-key="' + key + '" data-index="' + i + '" data-step="' + step +
 						'" aria-label="' + name + ' ' + text + '"' + (draft[key][i + step] ? '' : ' disabled') + '>' + arrow + '</button>';
 				}
-				return '<div><label><input type="checkbox" value="' + token + '"' + (draft.hidden.includes(token) ? '' : ' checked') +
-					'>' + name + '</label>' + move(-1,tr('нагоре','up'),'↑') + move(1,tr('надолу','down'),'↓') + '</div>';
+				return '<div><label' + (w ? ' class="widget-check"' : '') + '><input aria-label="' + name + '" type="checkbox" value="' + token + '"' + (draft.hidden.includes(token) ? '' : ' checked') +
+					'>' + (w ? '</label>' + widgetPicker(id,w) : name + '</label>') + move(-1,tr('нагоре','up'),'↑') + move(1,tr('надолу','down'),'↓') + '</div>';
 			}).join('') + '</fieldset>';
 		}
 		function render() {
@@ -292,13 +337,14 @@
 				tr('Моето табло','My dashboard') + '</strong><button data-save>' + tr('Готово','Done') + '</button></header>' +
 				'<label class="dash-theme">' + tr('Тема','Theme') + '<select><option value="auto">' + tr('Системна','System') +
 				'</option><option value="light">' + tr('Светла','Light') + '</option><option value="dark">' + tr('Тъмна','Dark') +
-				'</option></select></label>' + group('panels', panels, tr('Секции','Sections')) + group('metrics', metrics, panels.summary) +
+				'</option></select></label>' + group('metrics', metrics, tr('Уиджети','Widgets')) + group('panels', panels, tr('Секции','Sections')) +
 				'<button data-reset>' + tr('Възстанови настройките','Restore defaults') + '</button>';
 			box.querySelector('select').value = draft.theme;
 			box.scrollTop = y;
 		}
 		box.onchange = function (e) {
 			var el = e.target;
+			if (el.dataset.widget) { draft.widgets[el.dataset.widget][+el.dataset.part] = el.value; return; }
 			if (el.tagName === 'SELECT') { draft.theme = el.value; return; }
 			var key = el.value.split('.')[0];
 			if (!el.checked && visible(draft,key).length === 1) {
@@ -340,7 +386,8 @@
 
 	function home(background) {
 		lastHome = Date.now();
-		load('home_' + period, '', { period: period, compact: 1 }, function (d, note) {
+		var requested = widgetPeriodsNeeded();
+		load('home_' + period + '_' + requested, '', { period: period, compact: 1, widgets: requested }, function (d, note) {
 			var signature = JSON.stringify(Object.assign({}, d, {generated: null, note: note}));
 			var stamp = root.querySelector('.foot span');
 			if (background && stamp && signature === homeSignature) {
