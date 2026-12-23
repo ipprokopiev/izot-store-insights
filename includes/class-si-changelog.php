@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.4' => array(
+				'title' => __( 'Product traffic', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Compare page views and organic search entrances for selected products over a custom date range on desktop and mobile.', 'store-insights' ) ),
+				),
+			),
 			'3.6.3' => array(
 				'title' => __( 'Personal charts', 'store-insights' ),
 				'items' => array(

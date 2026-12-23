@@ -215,6 +215,7 @@ trait SI_Admin_Products {
 		$t     = SI_Install::tables();
 		$since = self::since( $days );
 
+		echo '<section class="si-panel" id="si-product-traffic"></section>';
 		self::product_funnel( $since );
 		self::out_of_stock_panel( $since );
 		self::alerts_list();

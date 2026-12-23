@@ -74,7 +74,7 @@ class SI_App {
 		header( 'Content-Type: application/javascript; charset=utf-8' );
 		header( 'Service-Worker-Allowed: ' . wp_parse_url( self::url(), PHP_URL_PATH ) );
 		$cache  = 'izot-app-' . SI_VERSION;
-		$assets = array( SI_URL . 'assets/app/app.css?ver=' . SI_VERSION, SI_URL . 'assets/app/app.js?ver=' . SI_VERSION, SI_URL . 'assets/app/icon-192.png', SI_URL . 'assets/graphs.js?ver=' . SI_VERSION, SI_URL . 'assets/graphs.css?ver=' . SI_VERSION );
+		$assets = array( SI_URL . 'assets/app/app.css?ver=' . SI_VERSION, SI_URL . 'assets/app/app.js?ver=' . SI_VERSION, SI_URL . 'assets/app/icon-192.png', SI_URL . 'assets/graphs.js?ver=' . SI_VERSION, SI_URL . 'assets/graphs.css?ver=' . SI_VERSION, SI_URL . 'assets/product-traffic.js?ver=' . SI_VERSION, SI_URL . 'assets/product-traffic.css?ver=' . SI_VERSION );
 		?>
 const CACHE = <?php echo wp_json_encode( $cache ); ?>;
 const SHELL = <?php echo wp_json_encode( $assets, JSON_UNESCAPED_SLASHES ); ?>;
@@ -170,6 +170,7 @@ self.addEventListener('fetch', e => {
 		nocache_headers();
 		$cfg = array(
 			'ver'      => SI_VERSION,
+			'today'    => wp_date( 'Y-m-d' ),
 			'charts'   => SI_Graphs::preferences(),
 			'user'     => get_current_user_id(),
 			'api'      => esc_url_raw( rest_url( 'izot-insights/v1/app' ) ),
@@ -212,6 +213,8 @@ window.addEventListener('appinstalled', function () { window.__izotInstalled = t
 <div id="app" aria-live="polite"></div>
 <script data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket>window.IZOT_APP = <?php echo wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <script src="<?php echo esc_url( SI_URL . 'assets/graphs.js?ver=' . SI_VERSION ); ?>" defer data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket></script>
+<link rel="stylesheet" href="<?php echo esc_url( SI_URL . 'assets/product-traffic.css?ver=' . SI_VERSION ); ?>">
+<script src="<?php echo esc_url( SI_URL . 'assets/product-traffic.js?ver=' . SI_VERSION ); ?>" defer data-cfasync="false" data-no-optimize="1"></script>
 <script src="<?php echo esc_url( SI_URL . 'assets/app/app.js?ver=' . SI_VERSION ); ?>" defer data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" nowprocket></script>
 <noscript><p style="font:16px sans-serif;padding:40px;text-align:center"><?php esc_html_e( 'The app needs JavaScript.', 'store-insights' ); ?></p></noscript>
 </body>

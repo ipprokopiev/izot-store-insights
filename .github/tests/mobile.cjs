@@ -16,6 +16,10 @@ if(path==='/api/chart-settings'){
     charts=r.request().postDataJSON();
     return r.fulfill({json:charts});
 }
+if(path.endsWith('/product-traffic')){
+    const list=[{id:1,name:'PLA Black',sku:'P1',views:10,entries:3},{id:2,name:'PLA White',sku:'P2',views:7,entries:1}];
+    return r.fulfill({json:list});
+}
 if(path.startsWith('/api')){
     reads++;
     const periods=new URL(r.request().url()).searchParams.get('widgets') || '';
@@ -24,7 +28,7 @@ if(path.startsWith('/api')){
     if(periods.includes('month'))widgets.month={orders:99,revenue:'4 567,89 €'};
     return r.fulfill({json:{...data,widgets}});
 }
-return r.fulfill({contentType:'text/html',body:`<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/graphs.css"><link rel="stylesheet" href="/assets/app/app.css"><div id="app"></div><script>window.IZOT_APP={charts:${JSON.stringify(charts)},user:1,scope:'/',locale:'bg-BG',shop:'IZOT',api:'/api',ver:'3.6.0',i18n:{navHome:'Начало',navOrders:'Поръчки',navCarts:'Колички',navStock:'Стока',navMore:'Още',latest:'Последни поръчки',visitors:'Посетители',stock:'Наличности',carts:'Колички',updated:'Обновено',all:'Всички',today:'Днес'}};localStorage.setItem('izot_app_installHidden','1')</script><script src="/assets/graphs.js"></script><script src="/assets/app/app.js"></script>`})
+return r.fulfill({contentType:'text/html',body:`<meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/assets/graphs.css"><link rel="stylesheet" href="/assets/app/app.css"><div id="app"></div><script>window.IZOT_APP={charts:${JSON.stringify(charts)},user:1,scope:'/',locale:'bg-BG',shop:'IZOT',api:'/api',ver:'3.6.0',i18n:{navHome:'Начало',navOrders:'Поръчки',navCarts:'Колички',navStock:'Стока',navMore:'Още',latest:'Последни поръчки',visitors:'Посетители',stock:'Наличности',carts:'Колички',updated:'Обновено',all:'Всички',today:'Днес'}};localStorage.setItem('izot_app_installHidden','1')</script><script src="/assets/graphs.js"></script><link rel="stylesheet" href="/assets/product-traffic.css"><script src="/assets/product-traffic.js"></script><script src="/assets/app/app.js"></script>`})
 });
 await p.goto('https://shop.test/#/home');
 const click=s=>p.locator(s).first().click();
@@ -86,6 +90,22 @@ await p.waitForSelector('.iz-plot svg');
 assert.equal(await p.locator('[data-iz=seo]').count(),0);
 assert.equal(await p.locator('.iz-summary div').count(),2);
 assert.equal(await p.locator('.iz-plot path[opacity=".11"]').count(),0);
+await click('a[href="#/more"]');
+await click('a[href="#/productTraffic"]');
+for(let i=0;i<2;i++){
+    await p.fill('.iz-traffic input[type=search]','PLA');
+    await click('.it-results button');
+}
+await click('.it-run');
+await p.waitForSelector('.it-report tfoot');
+assert.deepEqual(await p.locator('.it-report tfoot th').allTextContents(),['Общо','17','4']);
+await p.setViewportSize({width:320,height:680});
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+await click('.it-picked button');
+assert.equal(await p.locator('.it-report table').count(),0);
+await p.reload();
+await p.waitForSelector('.it-picked button');
+assert.equal(await p.locator('.it-picked button').count(),1);
 assert.deepEqual(errors,[]);
 console.log('Mobile UI tests passed')
 }finally{await browser.close()}

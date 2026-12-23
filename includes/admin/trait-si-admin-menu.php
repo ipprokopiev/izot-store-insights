@@ -168,6 +168,15 @@ trait SI_Admin_Menu {
 			wp_add_inline_script( 'si-charts', 'window.SI_I18N = ' . wp_json_encode( self::js_i18n() ) . ';', 'before' );
 		}
 		if ( 'toplevel_page_' . self::SLUG === $hook ) {
+			if ( isset( $_GET['tab'] ) && 'products' === $_GET['tab'] ) {
+				wp_enqueue_style( 'si-traffic', SI_URL . 'assets/product-traffic.css', array(), SI_VERSION );
+				wp_enqueue_script( 'si-traffic', SI_URL . 'assets/product-traffic.js', array(), SI_VERSION, true );
+				wp_localize_script( 'si-traffic', 'SI_TRAFFIC', array(
+					'url' => rest_url( 'izot-insights/v1/app/product-traffic' ),
+					'locale' => get_user_locale(), 'nonce' => wp_create_nonce( 'wp_rest' ),
+					'today' => wp_date( 'Y-m-d' ), 'user' => get_current_user_id(),
+				) );
+			}
 			if ( isset( $_GET['tab'] ) && 'graphs' === $_GET['tab'] ) {
 				wp_enqueue_style( 'si-graphs', SI_URL . 'assets/graphs.css', array(), SI_VERSION );
 				wp_enqueue_script( 'si-graphs', SI_URL . 'assets/graphs.js', array(), SI_VERSION, true );

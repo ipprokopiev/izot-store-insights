@@ -17,6 +17,12 @@ class SI_App_API {
 			register_rest_route( self::NS, $path, array( 'methods' => 'GET', 'callback' => array( __CLASS__, $cb ), 'permission_callback' => $can, 'args' => $args ) );
 		};
 		$get( '/app/live', 'live' );
+		$get( '/app/product-traffic', 'product_traffic', array(
+			'q' => array( 'type' => 'string', 'maxLength' => 150 ),
+			'ids' => array( 'type' => 'string', 'maxLength' => 500 ),
+			'from' => array( 'type' => 'string', 'pattern' => '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' ),
+			'to' => array( 'type' => 'string', 'pattern' => '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' ),
+		) );
 		$get( '/app/push', 'push_state' );
 		foreach ( array( 'subscribe', 'unsubscribe', 'prefs', 'test' ) as $act ) {
 			register_rest_route( self::NS, '/app/push/' . $act, array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'push_' . $act ), 'permission_callback' => $can ) );
@@ -335,6 +341,70 @@ class SI_App_API {
 	}
 
 	/* ---------- Stock ---------- */
+
+	/** Search returns parent products because the tracker records product pages. */
+	public static function product_traffic( WP_REST_Request $req ) {
+		global $wpdb;
+		$term = trim( (string) $req->get_param( 'q' ) );
+		if ( '' !== $term ) {
+			$ids = WC_Data_Store::load( 'product' )->search_products( $term, '', true, false, 25 );
+		} else {
+			$ids = wp_parse_id_list( (string) $req->get_param( 'ids' ) );
+		}
+		if ( ! $ids || count( $ids ) > 25 ) {
+			return array();
+		}
+		$products = array();
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( $product && $product->is_type( 'variation' ) ) {
+				$product = wc_get_product( $product->get_parent_id() );
+			}
+			if ( ! $product || 'trash' === $product->get_status() || ( 'publish' !== $product->get_status() && ! current_user_can( 'read_post', $product->get_id() ) ) ) {
+				continue;
+			}
+			$id = $product->get_id();
+			$products[ $id ] = array( 'id' => $id, 'name' => $product->get_name(), 'sku' => $product->get_sku(), 'views' => 0, 'entries' => 0 );
+		}
+		if ( $term !== '' || ! $products ) {
+			return array_values( $products );
+		}
+		$bounds = array();
+		foreach ( array( 'from', 'to' ) as $key ) {
+			$value = (string) $req->get_param( $key );
+			$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $value, wp_timezone() );
+			if ( ! $date || $date->format( 'Y-m-d' ) !== $value ) {
+				return new WP_Error( 'invalid_date', 'Invalid date', array( 'status' => 400 ) );
+			}
+			$bounds[] = $date;
+		}
+		if ( $bounds[0] > $bounds[1] ) {
+			return new WP_Error( 'invalid_period', 'Invalid period', array( 'status' => 400 ) );
+		}
+		$t = SI_Install::tables();
+		$in = implode( ',', array_fill( 0, count( $products ), '%d' ) );
+		$args = array_merge( array_keys( $products ), array(
+			gmdate( 'Y-m-d H:i:s', $bounds[0]->getTimestamp() ),
+			gmdate( 'Y-m-d H:i:s', $bounds[1]->modify( '+1 day' )->getTimestamp() ),
+		) );
+		// Check the first hit across the entire session, even outside the selected period.
+		$sql = "SELECT p.object_id, COUNT(*) AS views,
+			SUM(CASE WHEN s.medium='organic' AND s.landing_page=p.path
+				AND p.id=(SELECT MIN(first_hit.id) FROM {$t['pageviews']} first_hit WHERE first_hit.session_id=p.session_id)
+				THEN 1 ELSE 0 END) AS entries
+			FROM {$t['pageviews']} p LEFT JOIN {$t['sessions']} s ON s.session_id=p.session_id
+			WHERE p.page_type='product' AND p.object_id IN ($in) AND p.created_at >= %s AND p.created_at < %s"
+			. SI_App::cc_sql( 's.country' ) . ' GROUP BY p.object_id';
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ) );
+		if ( $wpdb->last_error ) {
+			return new WP_Error( 'traffic_failed', 'Report unavailable', array( 'status' => 500 ) );
+		}
+		foreach ( $rows as $row ) {
+			$products[ $row->object_id ]['views'] = (int) $row->views;
+			$products[ $row->object_id ]['entries'] = (int) $row->entries;
+		}
+		return array_values( $products );
+	}
 
 	public static function stock() {
 		$s   = SI_Settings::all();

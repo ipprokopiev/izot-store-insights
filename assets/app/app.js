@@ -9,7 +9,7 @@
 	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!window.__izotInstalled; }
 	var ccKey = 'cc_' + C.scope + '_' + C.user;
 	var ccInfo = (function () { try { return JSON.parse(store(ccKey) || 'null'); } catch (e) { return null; } })();
-	var FILTERED = ['home', 'live', 'orders', 'carts'];
+	var FILTERED = ['home', 'live', 'orders', 'carts', 'productTraffic'];
 
 	/* ---------- helpers ---------- */
 	function store(k, v) {
@@ -156,7 +156,7 @@
 		root.classList.toggle('is-scrolled', !!opts.back || window.scrollY > 24);
 		root.classList.toggle('is-detail', !!opts.back);
 	}
-	var MORE_SECTIONS = ['more', 'live', 'report', 'security'];
+	var MORE_SECTIONS = ['more', 'live', 'report', 'security', 'productTraffic'];
 	// The large title folds into the bar as soon as it scrolls under it (like UINavigationBar).
 	window.addEventListener('scroll', function () {
 		if (!root.classList.contains('is-detail')) root.classList.toggle('is-scrolled', window.scrollY > 24);
@@ -603,6 +603,7 @@
 	}
 	function more() {
 		var h = '<section class="group"><h2 class="group-h">' + esc(T.reports || 'Reports') + '</h2><ul class="ilist">';
+		h += navRow('#/productTraffic', iconSq('#167a87', 'M3 3h2v16h16v2H3zm5 7h3v7H8zm5-5h3v12h-3zm5 3h3v9h-3z'), tr('Трафик по продукти','Product traffic'));
 		h += REPORTS.map(function (r) { return navRow('#/report/' + r[0], iconSq(r[2], r[3]), T[r[1]] || r[0]); }).join('');
 		h += '</ul></section>';
 		h += '<section class="group"><h2 class="group-h">' + esc(T.shopNow || 'Shop') + '</h2><ul class="ilist">';
@@ -934,6 +935,10 @@
 		window.scrollTo(0, 0);
 		var screens = {
 			home: home, live: live, stock: stock, more: more,
+			productTraffic: function () {
+				frame('productTraffic', tr('Трафик по продукти','Product traffic'), '<section class="card" id="si-product-traffic"></section>');
+				window.SIProductTraffic(root.querySelector('#si-product-traffic'), C, function (params) { return api('/product-traffic', params); });
+			},
 			report: function () { report(r.id); }, security: function () { report('security'); },
 			orders: function () { listScreen('orders', '/orders', [['', T.all], ['processing', T.st_processing], ['on-hold', T.st_onhold], ['completed', T.st_completed]], r.q.s || '', orderLi, T.noOrders, 'any'); },
 			carts: function () { listScreen('carts', '/carts', [['', T.abandoned], ['recovered', T.recoveredL], ['lost', T.lost], ['all', T.all]], r.q.s || '', cartLi, T.noCarts, 'abandoned'); },
