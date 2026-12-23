@@ -364,7 +364,7 @@ class SI_App_API {
 				continue;
 			}
 			$id = $product->get_id();
-			$products[ $id ] = array( 'id' => $id, 'name' => $product->get_name(), 'sku' => $product->get_sku(), 'views' => 0, 'entries' => 0 );
+			$products[ $id ] = array( 'id' => $id, 'name' => $product->get_name(), 'sku' => $product->get_sku(), 'views' => 0, 'entries' => 0, 'adds' => 0, 'orders' => 0 );
 		}
 		if ( $term !== '' || ! $products ) {
 			return array_values( $products );
@@ -402,6 +402,54 @@ class SI_App_API {
 		foreach ( $rows as $row ) {
 			$products[ $row->object_id ]['views'] = (int) $row->views;
 			$products[ $row->object_id ]['entries'] = (int) $row->entries;
+		}
+		// One cart event per action, regardless of quantity. Keep events without a session when unfiltered.
+		$country = SI_App::cc_sql( 's.country' );
+		$join = $country ? " JOIN {$t['sessions']} s ON s.session_id=e.session_id" : '';
+		$adds = $wpdb->get_results( $wpdb->prepare(
+			"SELECT e.object_id, COUNT(*) AS adds FROM {$t['events']} e $join
+			 WHERE e.type='cart' AND e.object_id IN ($in) AND e.created_at >= %s AND e.created_at < %s $country
+			 GROUP BY e.object_id", $args
+		) );
+		if ( $wpdb->last_error ) {
+			return new WP_Error( 'traffic_failed', 'Report unavailable', array( 'status' => 500 ) );
+		}
+		foreach ( $adds as $row ) {
+			$products[ $row->object_id ]['adds'] = (int) $row->adds;
+		}
+
+		// Both order stores use _product_id for the parent, including variation line items.
+		$p = $wpdb->prefix;
+		$status = array_map( static function ( $s ) { return 'wc-' . $s; }, SI_Sales::statuses() );
+		$marks = implode( ',', array_fill( 0, count( $status ), '%s' ) );
+		$join = '';
+		if ( SI_Sales::hpos() ) {
+			$orders = "{$p}wc_orders o";
+			$where = "o.type='shop_order' AND o.date_created_gmt >= %s AND o.date_created_gmt < %s AND o.status IN ($marks)";
+			if ( $country ) {
+				$join = " LEFT JOIN {$p}wc_order_addresses a ON a.order_id=o.id AND a.address_type='billing'";
+				$where .= SI_App::cc_sql( "COALESCE(a.country,'')" );
+			}
+		} else {
+			$orders = "{$p}posts o";
+			$where = "o.post_type='shop_order' AND o.post_date_gmt >= %s AND o.post_date_gmt < %s AND o.post_status IN ($marks)";
+			if ( $country ) {
+				$join = " LEFT JOIN {$p}postmeta a ON a.post_id=o.ID AND a.meta_key='_billing_country'";
+				$where .= SI_App::cc_sql( "COALESCE(a.meta_value,'')" );
+			}
+		}
+		$counts = $wpdb->get_results( $wpdb->prepare(
+			"SELECT m.meta_value AS product_id, COUNT(DISTINCT i.order_id) AS order_count
+			 FROM $orders JOIN {$p}woocommerce_order_items i ON i.order_id=o.id AND i.order_item_type='line_item'
+			 JOIN {$p}woocommerce_order_itemmeta m ON m.order_item_id=i.order_item_id AND m.meta_key='_product_id'
+			 $join WHERE m.meta_value IN ($in) AND $where GROUP BY m.meta_value",
+			array_merge( $args, $status )
+		) );
+		if ( $wpdb->last_error ) {
+			return new WP_Error( 'traffic_failed', 'Report unavailable', array( 'status' => 500 ) );
+		}
+		foreach ( $counts as $row ) {
+			$products[ (int) $row->product_id ]['orders'] = (int) $row->order_count;
 		}
 		return array_values( $products );
 	}

@@ -71,23 +71,27 @@
 		};
 		function draw(rows) {
 			const table=document.createElement('table');
+			const headings=[tr('Продукт','Product'),views,entries,tr('Добавяния в количка','Cart additions'),tr('Поръчки','Orders')];
 			function row(parent,tag,values) {
 				const line=parent.insertRow();
-				values.forEach(v=>{
+				values.forEach((v,i)=>{
 					const cell=document.createElement(tag);
 					cell.textContent=typeof v==='number'?v.toLocaleString(cfg.locale.replace('_','-')):v;
+					if(i)cell.dataset.label=headings[i];
 					line.appendChild(cell);
 				});
 			}
-			row(table.createTHead(),'th',[tr('Продукт','Product'),views,entries]);
+			row(table.createTHead(),'th',headings);
 			const body=table.createTBody();
-			let count=0,total=0;
+			let count=0,total=0,adds=0,orders=0;
 			rows.forEach(p=>{
-				row(body,'td',[label(p),p.views,p.entries]);
-				count+=p.views;total+=p.entries;
+				row(body,'td',[label(p),p.views,p.entries,p.adds,p.orders]);
+				count+=p.views;total+=p.entries;adds+=p.adds;orders+=p.orders;
 			});
-			row(table.createTFoot(),'th',[tr('Общо','Total'),count,total]);
-			report.replaceChildren(table);
+			row(table.createTFoot(),'th',[tr('Общо','Total'),count,total,adds,orders]);
+			const note=document.createElement('p');
+			note.textContent=tr('Добавянията са действия, независимо от броя бройки. Поръчките се броят по веднъж за продукт. При два избрани продукта в една поръчка сборът е 2.','Cart additions count actions regardless of quantity. Each order counts once per product. One order with two selected products contributes 2 to the total.');
+			report.replaceChildren(table,note);
 		}
 		run.onclick=async()=>{
 			if(!from.reportValidity()||!to.reportValidity())return;

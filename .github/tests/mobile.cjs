@@ -17,7 +17,7 @@ if(path==='/api/chart-settings'){
     return r.fulfill({json:charts});
 }
 if(path.endsWith('/product-traffic')){
-    const list=[{id:1,name:'PLA Black',sku:'P1',views:10,entries:3},{id:2,name:'PLA White',sku:'P2',views:7,entries:1}];
+    const list=[{id:1,name:'PLA Black',sku:'P1',views:10,entries:3,adds:4,orders:2},{id:2,name:'PLA White',sku:'P2',views:7,entries:1,adds:3,orders:1}];
     return r.fulfill({json:list});
 }
 if(path.startsWith('/api')){
@@ -98,7 +98,7 @@ for(let i=0;i<2;i++){
 }
 await click('.it-run');
 await p.waitForSelector('.it-report tfoot');
-assert.deepEqual(await p.locator('.it-report tfoot th').allTextContents(),['Общо','17','4']);
+assert.deepEqual(await p.locator('.it-report tfoot th').allTextContents(),['Общо','17','4','7','3']);
 await p.setViewportSize({width:320,height:680});
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await click('.it-picked button');

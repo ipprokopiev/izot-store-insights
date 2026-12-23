@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.5' => array(
+				'title' => __( 'Product traffic and sales', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'See cart additions and distinct orders per product in the product traffic report.', 'store-insights' ) ),
+				),
+			),
 			'3.6.4' => array(
 				'title' => __( 'Product traffic', 'store-insights' ),
 				'items' => array(
