@@ -189,11 +189,8 @@ trait SI_Admin_Settings {
 			submit_button( __( 'Send a test', 'store-insights' ), 'secondary', 'submit', false );
 			echo '</p></form>';
 		}
-		if ( 'updates' === $section && si_update_url() ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-test"><input type="hidden" name="action" value="si_check_updates">';
-			wp_nonce_field( 'si_check_updates' );
-			submit_button( __( 'Check now', 'store-insights' ), 'secondary', 'submit', false );
-			echo '</form>';
+		if ( 'updates' === $section ) {
+			self::update_check_form( 'updates' );
 		}
 		if ( 'search' === $section && SI_GSC::is_connected() ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-test"><input type="hidden" name="action" value="si_gsc_sync">';
@@ -206,7 +203,75 @@ trait SI_Admin_Settings {
 	}
 
 	/** Дневник на промените. */
+	private static function update_check_form( $section ) {
+		if ( current_user_can( 'update_plugins' ) && si_update_url() ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="si-test"><input type="hidden" name="action" value="si_check_updates">';
+			echo '<input type="hidden" name="si_return" value="' . esc_attr( $section ) . '">';
+			wp_nonce_field( 'si_check_updates' );
+			submit_button( __( 'Check now', 'store-insights' ), 'secondary', 'submit', false );
+			echo '</form>';
+		}
+	}
+
+	private static function update_status_panel() {
+		$up     = $GLOBALS['si_updater'] ?? null;
+		$url    = si_update_url();
+		$m      = $up && $url ? get_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $url ) ) : null;
+		$err    = $up ? $up->last_error() : null;
+		$auto   = in_array( plugin_basename( SI_FILE ), (array) get_site_option( 'auto_update_plugins', array() ), true );
+		?>
+		<div class="si-panel si-upd">
+			<h3 class="si-panel-title"><?php echo esc_html( _x( 'Status', 'stock state', 'store-insights' ) ); ?></h3>
+			<dl class="si-shield-dl">
+				<dt><?php esc_html_e( 'Installed version', 'store-insights' ); ?></dt>
+				<dd><strong><?php echo esc_html( SI_VERSION ); ?></strong></dd>
+				<dt><?php esc_html_e( 'Newest version', 'store-insights' ); ?></dt>
+				<dd>
+					<?php
+					if ( ! $url ) {
+						echo '<span class="si-muted">' . esc_html__( 'Updates are off.', 'store-insights' ) . '</span>';
+					} elseif ( $err && ( ! is_array( $m ) || ! $m ) ) {
+						echo '<span class="si-error">' . esc_html__( 'The check failed:', 'store-insights' ) . ' ' . esc_html( $err['msg'] ) . '</span>';
+					} elseif ( is_array( $m ) && ! empty( $m['version'] ) ) {
+						if ( version_compare( $m['version'], SI_VERSION, '>' ) ) {
+							echo '<span class="si-shield-tag is-blocked">' . esc_html( $m['version'] ) . '</span> ';
+							if ( current_user_can( 'update_plugins' ) ) {
+								$file = plugin_basename( SI_FILE );
+								$bg = 0 === strpos( get_user_locale(), 'bg' );
+								$return = self::url( array( 'tab' => 'settings', 'section' => 'changelog' ) );
+								$fallback = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ), 'upgrade-plugin_' . $file );
+								?>
+								<button type="button" class="button button-primary si-install-update"
+									data-plugin="<?php echo esc_attr( $file ); ?>"
+									data-slug="<?php echo esc_attr( dirname( $file ) ); ?>"
+									data-nonce="<?php echo esc_attr( wp_create_nonce( 'updates' ) ); ?>"
+									data-return="<?php echo esc_url( $return ); ?>"
+									data-progress="<?php echo esc_attr( $bg ? 'Обновяване…' : 'Updating…' ); ?>"
+									data-failed="<?php echo esc_attr( $bg ? 'Обновяването не е потвърдено. Провери версията отново.' : 'Update not confirmed. Check the version again.' ); ?>"
+								><?php echo esc_html( $bg ? 'Обнови сега' : 'Update now' ); ?></button>
+								<span class="si-update-feedback" role="status"></span>
+								<a class="si-update-fallback" hidden href="<?php echo esc_url( $fallback ); ?>"><?php echo esc_html( $bg ? 'Продължи през WordPress' : 'Continue with WordPress' ); ?></a>
+								<?php
+							}
+						} else {
+							echo '<span class="si-shield-tag is-safe">✓ ' . esc_html__( 'You have the latest version', 'store-insights' ) . '</span>';
+						}
+						echo ' <span class="si-muted">· ' . esc_html( sprintf( /* translators: %s: time */ __( 'checked %s ago', 'store-insights' ), human_time_diff( (int) $m['checked'] ) ) ) . '</span>';
+					} else {
+						echo '<span class="si-muted">' . esc_html__( 'Not checked yet – press “Check now”.', 'store-insights' ) . '</span>';
+					}
+					?>
+				</dd>
+				<dt><?php esc_html_e( 'Automatic updates', 'store-insights' ); ?></dt>
+				<dd><?php echo $auto ? '<span class="si-shield-tag is-safe">' . esc_html__( 'On', 'store-insights' ) . '</span>' : esc_html__( 'Off', 'store-insights' ) . ' – <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'turn on in “Plugins” → “Enable auto-updates”', 'store-insights' ) . '</a>'; ?></dd>
+			</dl>
+		</div>
+		<?php
+	}
+
 	private static function section_changelog() {
+		self::update_status_panel();
+		self::update_check_form( 'changelog' );
 		$labels = SI_Changelog::labels();
 		echo __( '<p class="si-muted">All changes by version. The newest is at the top.</p><div class="si-changelog">', 'store-insights' );
 		foreach ( SI_Changelog::entries() as $ver => $e ) {
@@ -838,9 +903,6 @@ trait SI_Admin_Settings {
 	private static function section_updates( $s ) {
 		$up     = $GLOBALS['si_updater'] ?? null;
 		$url    = si_update_url();
-		$m      = $up && $url ? get_transient( 'izot_upd_' . md5( plugin_basename( SI_FILE ) . '|' . $url ) ) : null;
-		$err    = $up ? $up->last_error() : null;
-		$auto   = in_array( plugin_basename( SI_FILE ), (array) get_site_option( 'auto_update_plugins', array() ), true );
 		$gh     = $up ? $up->github() : null;
 		$has_tk = '' !== si_update_token();
 		?>
@@ -863,32 +925,7 @@ trait SI_Admin_Settings {
 			<p class="description"><?php esc_html_e( 'GitHub → Settings → Developer settings → Fine-grained tokens: only this repository, permission “Contents: Read-only”. It is kept only in the site database and is not shown after saving. It can also be set in wp-config.php as IZOT_INSIGHTS_GITHUB_TOKEN.', 'store-insights' ); ?></p>
 		</div>
 
-		<div class="si-panel si-upd">
-			<h3 class="si-panel-title"><?php echo esc_html( _x( 'Status', 'stock state', 'store-insights' ) ); ?></h3>
-			<dl class="si-shield-dl">
-				<dt><?php esc_html_e( 'Installed version', 'store-insights' ); ?></dt>
-				<dd><strong><?php echo esc_html( SI_VERSION ); ?></strong></dd>
-				<dt><?php esc_html_e( 'Newest version', 'store-insights' ); ?></dt>
-				<dd>
-					<?php
-					if ( ! $url ) {
-						echo '<span class="si-muted">' . esc_html__( 'Updates are off.', 'store-insights' ) . '</span>';
-					} elseif ( $err && ( ! is_array( $m ) || ! $m ) ) {
-						echo '<span class="si-error">' . esc_html__( 'The check failed:', 'store-insights' ) . ' ' . esc_html( $err['msg'] ) . '</span>';
-					} elseif ( is_array( $m ) && ! empty( $m['version'] ) ) {
-						echo version_compare( $m['version'], SI_VERSION, '>' )
-							? '<span class="si-shield-tag is-blocked">' . esc_html( $m['version'] ) . '</span> <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Update from “Plugins”', 'store-insights' ) . '</a>'
-							: '<span class="si-shield-tag is-safe">✓ ' . esc_html__( 'You have the latest version', 'store-insights' ) . '</span>';
-						echo ' <span class="si-muted">· ' . esc_html( sprintf( /* translators: %s: time */ __( 'checked %s ago', 'store-insights' ), human_time_diff( (int) $m['checked'] ) ) ) . '</span>';
-					} else {
-						echo '<span class="si-muted">' . esc_html__( 'Not checked yet – press “Check now”.', 'store-insights' ) . '</span>';
-					}
-					?>
-				</dd>
-				<dt><?php esc_html_e( 'Automatic updates', 'store-insights' ); ?></dt>
-				<dd><?php echo $auto ? '<span class="si-shield-tag is-safe">' . esc_html__( 'On', 'store-insights' ) . '</span>' : esc_html__( 'Off', 'store-insights' ) . ' – <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'turn on in “Plugins” → “Enable auto-updates”', 'store-insights' ) . '</a>'; ?></dd>
-			</dl>
-		</div>
+		<?php self::update_status_panel(); ?>
 
 		<h3 class="si-shield-h"><?php esc_html_e( 'How to publish a new version on GitHub', 'store-insights' ); ?></h3>
 		<ol class="si-steps">
@@ -1155,7 +1192,8 @@ trait SI_Admin_Settings {
 		if ( ! empty( $GLOBALS['si_updater'] ) ) {
 			$GLOBALS['si_updater']->check_now();
 		}
-		wp_safe_redirect( self::url( array( 'tab' => 'settings', 'section' => 'updates' ) ) );
+		$section = 'changelog' === ( $_POST['si_return'] ?? '' ) ? 'changelog' : 'updates';
+		wp_safe_redirect( self::url( array( 'tab' => 'settings', 'section' => $section ) ) );
 		exit;
 	}
 }

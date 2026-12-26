@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.9' => array(
+				'title' => __( 'Update from What’s new', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Check for updates and install a new version directly from the top of What’s new or from Updates.', 'store-insights' ) ),
+				),
+			),
 			'3.6.8' => array(
 				'title' => __( 'Desktop report design', 'store-insights' ),
 				'items' => array(

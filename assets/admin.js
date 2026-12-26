@@ -685,3 +685,39 @@ function siT(s) { return (window.SI_I18N && window.SI_I18N[s]) || s; }
 		});
 	});
 })();
+
+/* Run the native WordPress updater without leaving the report. */
+(function () {
+	const button = document.querySelector('.si-app .si-install-update');
+	if (!button) return;
+	const status = button.parentElement.querySelector('.si-update-feedback');
+	const fallback = button.parentElement.querySelector('.si-update-fallback');
+	const cfg = button.dataset;
+	const label = button.textContent;
+	button.addEventListener('click', async () => {
+		if (button.disabled) return;
+		button.disabled = true;
+		button.textContent = cfg.progress;
+		status.textContent = cfg.progress;
+		fallback.hidden = true;
+		try {
+			const res = await fetch(window.ajaxurl, {
+				method: 'POST', credentials: 'same-origin',
+				body: new URLSearchParams({action:'update-plugin', plugin:cfg.plugin, slug:cfg.slug, _ajax_nonce:cfg.nonce})
+			});
+			const result = await res.json();
+			if (!res.ok || !result.success || result.data?.plugin !== cfg.plugin) {
+				status.textContent = result?.data?.errorMessage || cfg.failed;
+				fallback.hidden = result?.data?.errorCode !== 'unable_to_connect_to_filesystem';
+				button.disabled = false;
+				button.textContent = label;
+				return;
+			}
+			window.location.assign(cfg.return);
+		} catch (error) {
+			status.textContent = cfg.failed;
+			button.disabled = false;
+			button.textContent = label;
+		}
+	});
+})();

@@ -1490,3 +1490,7 @@ a.si-wait:hover { background: #d7e6f8; }
 @media(min-width:1200px){
   .si-app .si-nav a .dashicons { display:inline-block }
 }
+
+.si-app .si-upd .si-install-update { margin:2px 6px; min-height:36px; border-radius:10px; padding:0 15px; vertical-align:middle }
+.si-app .si-upd .si-update-feedback:not(:empty) { display:block; margin:6px 0; color:var(--iz-ink) }
+.si-app .si-upd .si-update-fallback[hidden] { display:none }
