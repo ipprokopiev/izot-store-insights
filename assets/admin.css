@@ -1345,3 +1345,148 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-perf-verdict.is-bad { border-color: #d63638; background: #fcf0f1; }
 .si-perf-tip { margin-bottom: 18px; }
 .si-perf-actions { margin-top: 18px; }
+
+/* Desktop report surfaces. Scoped to the plugin, leaving WordPress chrome untouched. */
+.si-app.wrap {
+  color-scheme:light;
+  --iz-ink:#191a20; --iz-ink-2:#363840; --iz-soft:#5e626d; --iz-line:#e1e3e9;
+  --iz-line-subtle:#eceef2; --iz-surface-2:#f6f7fa; --iz-surface-hover:#f5f8fc;
+  --iz-brand-text:#b4271d; --iz-brand-soft:#ffefed;
+  --si-material:rgba(255,255,255,.94);
+  --si-depth:0 1px 2px #17223b08,0 4px 14px #17223b04;
+  --si-segment:#e5e6eb;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  color:var(--iz-ink); font-size:14px; line-height:1.45; font-optical-sizing:auto;
+  padding-bottom:28px;
+}
+.si-app .si-header { padding:4px 2px 16px; margin:18px 0 0; border:0; background:none; box-shadow:none; gap:12px }
+.si-app h1.si-brand { display:flex; align-items:center; padding:0; margin:0; font-size:24px!important; letter-spacing:-.035em; color:var(--iz-ink) }
+.si-app .si-brand .dashicons { background-image:none; border-radius:11px; width:36px; height:36px; line-height:36px; font-size:23px }
+.si-app .si-version { font-weight:550; font-size:12px; line-height:1.5; letter-spacing:0; border:0; background:#e4e6eb; color:#515661; padding:3px 8px; border-radius:8px }
+.si-app .si-header-actions { flex-wrap:wrap }
+.si-app .si-pill-link { min-height:36px; padding:0 14px; font-size:13px; font-weight:550; box-shadow:var(--si-depth); border:0 }
+.si-app .si-nav { padding:5px; background:white; border:1px solid var(--iz-line); border-radius:16px; box-shadow:var(--si-depth); margin:0 0 20px; mask-image:none; -webkit-mask-image:none }
+.si-app .si-nav.si-fit { display:flex; align-items:center; gap:4px; overflow:visible; position:relative; z-index:90 }
+.si-app .si-fit>ul { min-width:0; flex:1; gap:3px }
+.si-app .si-fit>ul>li { flex:0 0 auto }
+.si-app .si-fit>ul>li:only-child { min-width:0; max-width:100% }
+.si-app .si-fit>ul>li:only-child a { max-width:100%; box-sizing:border-box }
+.si-app .si-fit .si-nav-label { text-overflow:ellipsis; overflow:hidden }
+.si-app .si-nav.si-fit li { padding:0; margin:0; box-shadow:none }
+.si-app .si-nav a,.si-app .si-overflow summary {
+  display:flex; align-items:center; gap:7px; padding:0 13px; height:40px; margin:0;
+  color:var(--iz-ink-2); font-size:14px; font-weight:530; border-radius:11px; border:0;
+  cursor:pointer; white-space:nowrap; box-shadow:none; transition:background .15s ease;
+}
+.si-app .si-nav a:hover,.si-app .si-overflow:is(:hover,[open]) summary { background:var(--iz-surface-2); box-shadow:none }
+.si-app .si-nav a.is-current { background:var(--iz-brand-soft); color:var(--iz-brand-text); box-shadow:none; font-weight:650 }
+.si-app .si-nav .dashicons { flex:none; font-size:18px; width:18px; height:18px }
+.si-app .si-overflow { position:relative; flex:none }
+.si-app .si-overflow summary { list-style:none }
+.si-app .si-overflow summary::-webkit-details-marker { display:none }
+.si-app .si-overflow ul {
+  position:absolute; top:calc(100% + 10px); right:-5px; display:grid; gap:2px; min-width:0;
+  width:min(255px,80vw); padding:7px; background:var(--si-material); backdrop-filter:blur(24px) saturate(155%);
+  border:1px solid var(--iz-line); border-radius:16px; box-shadow:0 14px 42px #11192f24,0 2px 8px #11192f0a;
+  overflow:auto; max-height:65vh; overscroll-behavior:contain;
+}
+.si-app .si-overflow:not([open]) ul,.si-app .si-overflow[hidden] { display:none }
+.si-app .si-overflow a { height:auto; min-height:40px; white-space:normal; overflow-wrap:anywhere }
+.si-app .si-overflow .si-nav-badge { margin-left:auto }
+.si-app .si-report-head { display:flex; gap:12px 24px; align-items:center; flex-wrap:wrap; margin:22px 2px 18px }
+.si-app .si-report-head h2 { margin:0 auto 0 0; padding:0; font-size:clamp(23px,2.2vw,32px); line-height:1.2; letter-spacing:-.035em; font-weight:700; color:var(--iz-ink) }
+.si-app .si-report-head .si-toolbar { margin:0; gap:10px; min-width:0 }
+.si-app .si-segment,.si-app .si-subtabs,.si-app .iz-body .iz-tabs {
+  background:var(--si-segment); border:0; border-radius:12px; padding:4px; gap:2px; box-shadow:none; max-width:100%; box-sizing:border-box
+}
+.si-app .si-segment { flex-wrap:wrap; overflow:visible }
+.si-app .si-segment a,.si-app .si-subtabs button,.si-app .iz-body .iz-tabs button {
+  min-height:32px; border-radius:9px; font-size:13px; line-height:1.25; padding:0 13px;
+  color:var(--iz-ink-2); font-weight:550; background:none; border:0; white-space:nowrap
+}
+.si-app .si-segment a.is-current,.si-app .si-subtabs button.is-current,.si-app .iz-body .iz-tabs button[aria-pressed=true] {
+  background:#fff; color:var(--iz-ink); box-shadow:0 1px 3px #11182720; font-weight:650
+}
+.si-app .si-cc-btn,.si-app .si-range { border-radius:12px; background:white; box-shadow:var(--si-depth) }
+.si-app .si-main .si-cards { gap:14px; border:none; background:none; margin-bottom:18px }
+.si-app .si-main :is(.si-card,.si-panel,.si-table-wrap,.si-settings-nav) { border-radius:18px; box-shadow:var(--si-depth); border:1px solid var(--iz-line) }
+.si-app .si-main .si-card { padding:18px; gap:6px; min-width:0 }
+.si-app .si-card-label,.si-app .si-ch-tab-label { font-weight:550; font-size:14px; line-height:20px; color:var(--iz-soft) }
+.si-app .si-card-value,.si-app .si-ch-tab-value { font-size:clamp(22px,1.9vw,30px); letter-spacing:-.035em; line-height:1.25; font-weight:680; font-variant-numeric:tabular-nums }
+.si-app .si-card-note { font-size:13px; line-height:18px }
+.si-app .si-card-row { flex-wrap:wrap; gap:6px }
+.si-app .si-card-value { overflow-wrap:anywhere; white-space:normal }
+.si-app .si-ch-tab { border:0; border-radius:12px; padding:14px 16px; gap:5px; min-width:0 }
+.si-app .si-ch-tabs { padding:8px; gap:6px; border-bottom:1px solid var(--iz-line-subtle) }
+.si-app .si-ch-tab.is-active { background:var(--iz-surface-2); box-shadow:inset 0 -3px var(--si-c,var(--iz-brand)) }
+.si-app .si-ch-tab-label::before { content:""; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:var(--si-c,var(--iz-brand)) }
+.si-app .si-main h2:not(.screen-reader-text) { letter-spacing:-.018em; line-height:1.35 }
+.si-app :is(.si-main>h2,.si-main>div>h2,.si-grid>div>h2)::before { display:none }
+.si-app .si-panel-title { font-size:16px; font-weight:650; letter-spacing:-.015em }
+.si-app .si-main .si-table thead th { background:var(--iz-surface-2); color:#545966; font-size:13px; padding:13px 15px; line-height:18px }
+.si-app .si-main .si-table td { padding:13px 15px; font-size:14px; line-height:20px; font-variant-numeric:tabular-nums }
+.si-app .si-table tbody tr:focus-within>td { background:var(--iz-surface-hover) }
+.si-app .si-main .si-table th[aria-sort] { color:var(--iz-brand-text) }
+.si-app .si-main .si-table-wrap { scrollbar-width:thin }
+.si-app .iz-graphs { max-width:none; font-family:inherit; --paper:#fff; --text:var(--iz-ink); --muted:var(--iz-soft); --line:var(--iz-line) }
+.si-app .iz-graphs .iz-head { justify-content:flex-end; gap:10px }
+.si-app .iz-graphs .iz-head strong { display:none }
+.si-app .iz-graphs .iz-head button,.si-app .iz-graphs .iz-head select { border-radius:12px; min-height:40px }
+.si-app .iz-graphs .iz-head button { color:var(--iz-brand-text) }
+.si-app .iz-graphs>.iz-tabs { justify-content:flex-start; margin:0 0 18px; gap:5px }
+.si-app .iz-graphs>.iz-tabs button { flex:0 1 auto; background:none; color:var(--iz-soft); border:0; padding:8px 14px; font-size:14px; border-radius:12px }
+.si-app .iz-graphs>.iz-tabs button[aria-pressed=true] { color:var(--iz-brand-text); background:var(--iz-brand-soft) }
+.si-app .iz-body .iz-tabs { display:inline-flex; margin:0 0 12px }
+.si-app .iz-legend { gap:12px }
+.si-app .iz-legend button { border:1px solid var(--iz-line); border-radius:14px; padding:13px 16px; font-size:14px }
+.si-app .iz-legend button::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--ink); display:inline-block; margin-right:7px }
+.si-app .iz-legend button[aria-pressed=false]::before { background:#b9bdc6 }
+.si-app .iz-legend b { margin-top:5px; font-size:21px; letter-spacing:-.025em }
+.si-app .iz-tip { padding:14px; background:var(--iz-surface-2); border:0; border-radius:12px }
+.si-app .iz-traffic .it-run { background:var(--iz-brand-text); width:auto; padding-inline:20px }
+.si-app .iz-traffic input { border-radius:11px; min-height:40px }
+.si-app .iz-traffic .it-range { max-width:520px }
+.si-app .iz-traffic table { margin-top:16px }
+.si-app .iz-traffic thead,.si-app .iz-traffic tfoot { background:var(--iz-surface-2) }
+.si-app .iz-traffic table :is(th,td) { padding:13px }
+.si-app .iz-traffic tbody tr:hover { background:var(--iz-surface-hover) }
+.si-app :is(.si-nav a,.si-overflow summary,.si-pill-link,.si-segment a,.si-subtabs button,.iz-graphs button,.si-cc-btn):active { opacity:.67; transition:none }
+.si-app :is(a,button,summary,input,select):focus-visible { outline:3px solid #2271b1; outline-offset:2px }
+@media(max-width:782px){
+  .si-app .si-header { margin-top:12px; padding-bottom:12px }
+  .si-app .si-header-actions { gap:6px }
+  .si-app .si-pill-link { padding:0 10px }
+  .si-app .si-report-head { margin:16px 0 }
+  .si-app .si-nav a,.si-app .si-overflow summary { padding:0 10px; min-height:44px }
+  .si-app .si-ch-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .si-app .si-main .si-panel:not(.si-chart-panel) { padding:14px }
+  .si-app .si-segment a { padding:0 9px; min-height:36px }
+}
+@media(prefers-reduced-motion:reduce){
+  .si-app :is(.si-nav a,.si-cc-btn,.si-segment a,.si-pill-link,.si-card,.si-ch-tab,.si-subtabs button,.iz-graphs button){ transition:none!important; animation:none!important }
+}
+
+.si-app .si-overflow .dashicons { display:inline-block }
+.si-app .si-nav.si-fit>ul>li:only-child .si-nav-label { min-width:0 }
+.si-app .si-main .si-table .si-num { text-align:right; padding-inline-start:24px }
+.si-app .si-main .si-table td.si-num { color:var(--iz-ink); font-weight:550 }
+.si-app .si-main .si-table-wrap .si-table { border-radius:17px }
+.si-app .si-main .si-table tr:is(.is-open,:focus-within)>td { background:var(--iz-brand-soft) }
+.si-app .si-main .si-card-label { display:flex; align-items:center; gap:5px }
+.si-app .si-main .si-card-label::before { content:""; width:8px; height:8px; border-radius:50%; flex:none; margin-right:2px; background:var(--iz-brand) }
+.si-app .si-card:nth-child(4n+1) .si-card-label::before { background:#167a87 }
+.si-app .si-card:nth-child(4n+2) .si-card-label::before { background:#5973d9 }
+.si-app .si-card:nth-child(4n+3) .si-card-label::before { background:#d27a27 }
+.si-app .si-card:nth-child(4n) .si-card-label::before { background:#a35bbc }
+.si-app .iz-graphs { display:grid; grid-template-columns:minmax(0,1fr) }
+.si-app .iz-graphs>.iz-body { min-width:0 }
+.si-app .iz-graphs>.iz-head { margin:0 0 10px }
+@media(min-width:1150px){
+  .si-app .iz-graphs { grid-template-columns:minmax(0,1fr) auto; gap:18px 12px }
+  .si-app .iz-graphs>.iz-tabs { grid-area:1/1; margin:0 }
+  .si-app .iz-graphs>.iz-head { grid-area:1/2; margin:0 }
+  .si-app .iz-graphs>.iz-body { grid-column:1/-1 }
+}
+@media(min-width:1200px){
+  .si-app .si-nav a .dashicons { display:inline-block }
+}

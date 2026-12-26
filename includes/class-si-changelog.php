@@ -9,6 +9,12 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.8' => array(
+				'title' => __( 'Desktop report design', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'The active report stays visible in the desktop navigation. Period controls, charts and tables are easier to scan.', 'store-insights' ) ),
+				),
+			),
 			'3.6.7' => array(
 				'title' => __( 'Mobile dashboard redesign', 'store-insights' ),
 				'items' => array(

@@ -149,7 +149,7 @@ class SI_Admin {
 		);
 		echo '</div></header>';
 
-		echo __( '<nav class="si-nav" aria-label="IZOT Insights sections"><ul>', 'store-insights' );
+		printf( '<nav class="si-nav" aria-label="%s" data-more="%s"><ul>', esc_attr__( 'IZOT Insights sections', 'store-insights' ), 0 === strpos( get_user_locale(), 'bg' ) ? 'Още' : 'More' );
 		foreach ( $tabs as $key => $tb ) {
 			$badge = '';
 			if ( 'carts' === $key && $abandoned ) {
@@ -180,7 +180,9 @@ class SI_Admin {
 			);
 		}
 
+		echo '<div class="si-report-head"><h2>' . esc_html( $tabs[ $tab ][0] ?? __( 'Visitor', 'store-insights' ) ) . '</h2>';
 		self::toolbar( $tab, $days );
+		echo '</div>';
 
 		echo '<main class="si-main">';
 		if ( self::cacheable( $tab ) ) {

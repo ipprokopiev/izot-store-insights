@@ -324,10 +324,66 @@ function siT(s) { return (window.SI_I18N && window.SI_I18N[s]) || s; }
 })();
 
 /* Навигация: на тесен екран активният раздел се превърта в полезрението. */
+/* Keep the current report in the main row. Without JS the row still scrolls. */
 (function () {
-	// Only the tab bar scrolls – never the page itself.
-	var nav = document.querySelector('.si-nav'), cur = nav && nav.querySelector('a.is-current');
-	if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+	const nav = document.querySelector('.si-app .si-nav');
+	if (!nav || !window.ResizeObserver) return;
+	const row = nav.querySelector('ul');
+	const items = Array.from(row.children);
+	const current = row.querySelector('[aria-current="page"]')?.parentElement;
+	const more = document.createElement('details');
+	more.className = 'si-overflow';
+	more.innerHTML = '<summary><span class="dashicons dashicons-ellipsis" aria-hidden="true"></span><span></span></summary><ul></ul>';
+	const summary = more.querySelector('summary'), menu = more.querySelector('ul');
+	summary.lastElementChild.textContent = nav.dataset.more || 'More';
+	nav.appendChild(more);
+	nav.classList.add('si-fit');
+	function layout() {
+		const focused = nav.contains(document.activeElement) ? document.activeElement : null;
+		more.open = false;
+		more.hidden = false;
+		row.append(...items);
+		const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+		const widths = items.map(el => el.getBoundingClientRect().width + gap);
+		let available = row.clientWidth;
+		let hasSpace = true;
+		if (widths.reduce((sum,w)=>sum+w,0)-gap <= available + more.offsetWidth + 4) {
+			more.hidden = true;
+		} else {
+			if (current) {
+				// Reserve space for the selected report before fitting the other links.
+				available -= widths[items.indexOf(current)];
+			}
+			items.forEach((item,i)=>{
+				if (item === current) return;
+				if (hasSpace && widths[i] <= available) {
+					available -= widths[i];
+				} else {
+					hasSpace = false;
+					menu.appendChild(item);
+				}
+			});
+		}
+		if (focused) {
+			const target = menu.contains(focused) ? summary : (focused === summary && more.hidden ? row.querySelector('a') : focused);
+			target?.focus({preventScroll:true});
+		}
+	}
+	function close(e) { if (!more.contains(e.target)) more.open = false; }
+	document.addEventListener('pointerdown',close);
+	document.addEventListener('focusin',close);
+	more.addEventListener('keydown',e=>{
+		if (e.key === 'Escape') { e.preventDefault(); more.open=false; summary.focus(); }
+	});
+	more.addEventListener('toggle',()=>{
+		if (more.open) menu.style.maxHeight = Math.max(130,innerHeight-summary.getBoundingClientRect().bottom-28)+'px';
+	});
+	let lastWidth;
+	new ResizeObserver(([entry])=>{
+		if (lastWidth !== entry.contentRect.width) { lastWidth=entry.contentRect.width; layout(); }
+	}).observe(nav);
+	layout();
+	if (document.fonts) document.fonts.ready.then(layout);
 })();
 
 /* Back-in-stock form: colour pickers, ready-made styles, live preview (colours and texts), readability check. */
@@ -628,13 +684,4 @@ function siT(s) { return (window.SI_I18N && window.SI_I18N[s]) || s; }
 			th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 		});
 	});
-})();
-
-/* v2.28: keep the current section visible when the top menu scrolls sideways. */
-(function () {
-	var c = document.querySelector('.si-nav a.is-current');
-	if (c && c.scrollIntoView) {
-		var nav = c.closest('.si-nav');
-		if (nav && nav.scrollWidth > nav.clientWidth) { c.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-	}
 })();
