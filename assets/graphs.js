@@ -1,9 +1,10 @@
 /* One chart panel for the PWA and WordPress. No external chart library. */
 (function () {
 	'use strict';
-	const colors = ['#167a87','#5973d9','#d27a27','#a35bbc','#28815b','#8893a1'];
+	const palette = ['#167a87','#5973d9','#d27a27','#a35bbc','#28815b','#8893a1'];
 	const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 	window.IZOTGraphs = function (root, cfg) {
+		const colors = cfg.compact ? palette.map((c,i)=>'var(--chart-'+i+','+c+')') : palette;
 		const bg = /^bg/i.test(cfg.locale), tr = (a,b) => bg ? a : b;
 		const periods = ['today','24h','7','30','90','365','month','year'];
 		const periodsText = bg ? ['Днес','24 часа','7 дни','30 дни','90 дни','365 дни','Този месец','Тази година'] : ['Today','24 hours','7 days','30 days','90 days','365 days','This month','This year'];
@@ -108,6 +109,17 @@
 		function render() {
 			const tick = ++seq, view = state.view, group = views.indexOf(view)<2 ? 'main' : view;
 			root.innerHTML = '<div class="iz-head"><strong>'+tr('Графики','Charts')+'</strong><button type="button" data-settings>'+tr('Настройки','Settings')+'</button><select aria-label="'+tr('Период','Period')+'">'+periods.map((v,i)=>'<option value="'+v+'" '+(v===period?'selected':'')+'>'+periodsText[i]+'</option>').join('')+'</select></div><div class="iz-tabs">'+buttons(views,names,view)+'</div><div class="iz-body" aria-live="polite">…</div>';
+			if(cfg.compact) {
+				const picker=document.createElement('select');
+				picker.className='iz-view-picker';
+				picker.setAttribute('aria-label',tr('Графика','Chart'));
+				views.forEach((v,i)=>{
+					if(prefs.views.includes(i))picker.add(new Option(names[i],v,false,v===view));
+				});
+				root.querySelector('.iz-head strong').replaceWith(picker);
+				root.querySelector('.iz-head select:not(.iz-view-picker)').remove();
+				root.querySelector('.iz-tabs').remove();
+			}
 			const box = root.querySelector('.iz-body'), key = group+period;
 			if (!cache.has(key) || cache.get(key).until<Date.now()) {
 				cache.set(key,{promise:cfg.request(group,period),until:Date.now()+(group==='main'?60000:300000)});
@@ -142,16 +154,24 @@
 				if(prefs.style!=='auto')lines.forEach(l=>l.bar=prefs.style==='bar');
 				if (lines.length>1) html+='<div class="iz-legend">'+lines.map((l,i)=>!allowed(i)?'':'<button type="button" data-iz="'+i+'" style="--ink:'+colors[i]+'" aria-pressed="'+!off.includes(i)+'">'+esc(l.name)+'<b>'+esc(l.total)+'</b></button>').join('')+'</div>';
 				box.innerHTML=html+'<div class="iz-plot" tabindex="0" role="group" aria-label="'+names[views.indexOf(view)]+'"></div><div class="iz-dates"></div><div class="iz-tip"></div>';
+				const summary=box.querySelector('.iz-summary');
+				if(cfg.compact && summary)box.appendChild(summary);
 				const plot=box.querySelector('.iz-plot'), n=dates.length;
 				const visible=lines.filter((l,i)=>active(i)), bars=visible.filter(l=>l.bar);
-				const max=right=>Math.max(1,...visible.filter(l=>!!l.right===right).map(l=>Math.max(...l.values)));
+				// Give orders a separate scale when overlaid on larger traffic counts.
+				const orders=view==='traffic' && active(2) && (active(0)||active(1)) ? lines[2] : null;
+				const orderMax=orders ? Math.max(1,...orders.values)*2 : 0;
+				const orderAxis=orders ? '<span class="iz-order-axis">'+esc(orders.name)+' · 0–'+num(orderMax)+'</span>' : '';
+				const shared=visible.filter(l=>l!==orders);
+				const max=right=>Math.max(1,...shared.filter(l=>!!l.right===right).map(l=>Math.max(...l.values)));
 				const left=max(false), right=max(true), x=i=>(i+.5)*100/n;
 				let dots='', svg='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
 				for(let j=0;j<=4;j++) svg+='<path d="M0 '+j*25+'H100" stroke="currentColor" opacity=".14" vector-effect="non-scaling-stroke"/>';
 				lines.map((l,i)=>i).sort((a,b)=>Number(!!lines[b].bar)-Number(!!lines[a].bar)).forEach(i=>{
 					const l=lines[i];
 					if(!active(i))return;
-					const y=v=>100-Number(v)*100/(l.right?right:left);
+					const scale=l===orders?orderMax:(l.right?right:left);
+					const y=v=>100-Number(v)*100/scale;
 					const path=l.values.map((v,k)=>(k?'L':'M')+x(k).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
 					if(l.bar) l.values.forEach((v,k)=>{
 						const width=80/n/bars.length;
@@ -163,10 +183,10 @@
 					}
 				});
 				const axis=r=>{
-					const axisLines=visible.filter(v=>!!v.right===r), l=axisLines[0];
+					const axisLines=shared.filter(v=>!!v.right===r), l=axisLines[0];
 					return l ? (axisLines.length>1 ? tr('Брой','Count') : esc(l.name))+' · '+esc(l.money?money(r?right:left):num(r?right:left)) : '';
 				};
-				plot.innerHTML='<div class="iz-axis"><span>'+axis(false)+'</span><span>'+axis(true)+'</span></div>'+svg+'</svg>'+dots+'<i></i>';
+				plot.innerHTML='<div class="iz-axis"><span>'+axis(false)+'</span>'+orderAxis+'<span>'+axis(true)+'</span></div>'+svg+'</svg>'+dots+'<i></i>';
 				const marks=n<3?dates:[dates[0],dates[Math.floor((n-1)/2)],dates[n-1]];
 				box.querySelector('.iz-dates').innerHTML=marks.map(v=>'<span>'+esc(v)+'</span>').join('');
 				let index=n-1;
@@ -215,6 +235,12 @@
 			root.querySelector('[data-iz="'+k+'"]')?.focus({preventScroll:true});
 		};
 		root.onchange=e=>{
+			if(e.target.classList.contains('iz-view-picker')) {
+				state.view=e.target.value;
+				render();
+				root.querySelector('.iz-view-picker').focus({preventScroll:true});
+				return;
+			}
 			period=e.target.value;
 			if(cfg.change)cfg.change(period);
 			else {

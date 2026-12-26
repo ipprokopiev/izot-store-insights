@@ -134,10 +134,12 @@
 		opts = opts || {};
 		var tab = NAV.filter(function (n) { return n[0] === section; })[0];
 		var big = opts.back ? '' : (title || (tab ? tab[1] : ''));
-		var h = '<header class="top' + (opts.back ? ' has-back' : '') + '">';
+		var isHome = section === 'home';
+		var shop = isHome ? '<div class="store-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-4m6 4V6m6 11V9"/></svg><span>' + esc(C.shop) + '</span></div>' : '';
+		var h = '<header class="top' + (isHome ? ' home-top' : '') + (opts.back ? ' has-back' : '') + '">';
 		// Screens opened from “More” keep their large title and get “‹ More” like a pushed iOS screen.
 		var sub = !opts.back && section !== 'more' && MORE_SECTIONS.indexOf(section) > -1;
-		h += '<div class="top-l">' + (opts.back ? '<button class="navback" data-act="back">' + ICON.back + '<span>' + esc(T.back) + '</span></button>' : sub ? '<a class="navback" href="#/more">' + ICON.back + '<span>' + esc(T.navMore || T.back) + '</span></a>' : '') + '</div>';
+		h += '<div class="top-l">' + shop + (opts.back ? '<button class="navback" data-act="back">' + ICON.back + '<span>' + esc(T.back) + '</span></button>' : sub ? '<a class="navback" href="#/more">' + ICON.back + '<span>' + esc(T.navMore || T.back) + '</span></a>' : '') + '</div>';
 		h += '<div class="top-t" aria-hidden="' + (opts.back ? 'false' : 'true') + '">' + esc(opts.back ? title : big) + '</div>';
 		var ccOn = ccInfo && ccInfo.codes && ccInfo.codes.length;
 		var bell = section === 'home' && !opts.back ? '<button class="icon bell' + (store('pushOn') ? ' on' : '') + '" data-act="notify" aria-pressed="' + (store('pushOn') ? 'true' : 'false') + '" aria-label="' + esc(T.notif) + '" title="' + esc(T.notif) + '">' + ICON.bell + '</button>' : '';
@@ -146,7 +148,9 @@
 		var bar = '';
 		if (ccOn && section === 'stock' && !opts.back) bar = '<p class="muted small">' + esc(T.stockAll) + '</p>';
 		h += '<main class="screen' + (opts.back ? ' is-detail' : '') + '">';
-		if (big) h += '<div class="lt">' + (section === 'home' ? '<p class="lt-kicker">' + esc(C.shop) + '</p>' : '') + '<h1 class="large-title">' + esc(big) + '</h1></div>';
+		if (big) h += '<div class="lt"><div><h1 class="large-title">' + esc(big) + '</h1>' +
+			(opts.generated ? '<span class="dash-stamp">' + esc(T.updated) + ' ' + esc(opts.generated) + '</span>' : '') + '</div>' +
+			(opts.controls || '') + '</div>';
 		h += bar + (opts.note ? '<p class="note' + (/^✓/.test(opts.note) ? ' is-ok' : '') + '" role="status">' + opts.note + '</p>' : '') + body + '</main>';
 		h += '<nav class="tabs">' + NAV.map(function (n) {
 			var on = n[0] === section || (n[0] === 'more' && MORE_SECTIONS.indexOf(section) > -1);
@@ -305,21 +309,19 @@
 				var source = same ? s : (d.widgets || {})[w[1]];
 				var value = source ? (w[0] === 'orders' ? num(source.orders) : source[w[0]]) : '—';
 				var label = w[1] === 'global' ? s.title : widgetPeriods[w[1]];
-				return '<div><dt>' + esc(widgetTypes[w[0]]) + '</dt><dd>' + esc(value) + '</dd><small>' + esc(label) +
+				return '<div class="kpi-' + w[0] + '"><dt>' + esc(widgetTypes[w[0]]) + '</dt><dd>' + esc(value) + '</dd><small>' + esc(label) +
 					(same ? delta(changes[w[0]]) : '') + '</small></div>';
 			}
-			return '<div><dt>' + esc(metrics[k]) + '</dt><dd>' + esc(values[k]) + delta(changes[k]) + '</dd></div>';
+			return '<div class="kpi-' + k + '"><dt>' + esc(metrics[k]) + '</dt><dd>' + esc(values[k]) + delta(changes[k]) + '</dd></div>';
 		}).join('') + '</dl>';
-		return '<div class="dash-tools"><button data-act="period">' + esc(s.title || periodLabel()) +
-			' ▾</button><button data-act="customize">' + tr('Персонализирай','Customize') + '</button></div>' +
-			visible(prefs, 'panels').map(function (k) { return blocks[k]; }).join('');
+		return visible(prefs, 'panels').map(function (k) { return blocks[k]; }).join('');
 	}
 	function customize() {
-		var draft = JSON.parse(JSON.stringify(prefs)), box = document.createElement('dialog');
+		var activeGroup = 'metrics', draft = JSON.parse(JSON.stringify(prefs)), box = document.createElement('dialog');
 		box.className = 'dash-edit';
 		box.setAttribute('aria-labelledby', 'dash-title');
 		function group(key, labels, title) {
-			return '<fieldset><legend>' + title + '</legend><div role="alert"></div>' + draft[key].map(function (id, i) {
+			return '<fieldset data-group="' + key + '"' + (activeGroup === key ? '' : ' hidden') + '><legend>' + title + '</legend><div role="alert"></div>' + draft[key].map(function (id, i) {
 				var name = esc(labels[id]), token = key + '.' + id;
 				var w = key === 'metrics' && draft.widgets[id];
 				if (w) name = esc(widgetTypes[w[0]] + ' · ' + widgetPeriods[w[1]]);
@@ -337,7 +339,11 @@
 				tr('Моето табло','My dashboard') + '</strong><button data-save>' + tr('Готово','Done') + '</button></header>' +
 				'<label class="dash-theme">' + tr('Тема','Theme') + '<select><option value="auto">' + tr('Системна','System') +
 				'</option><option value="light">' + tr('Светла','Light') + '</option><option value="dark">' + tr('Тъмна','Dark') +
-				'</option></select></label>' + group('metrics', metrics, tr('Уиджети','Widgets')) + group('panels', panels, tr('Секции','Sections')) +
+				'</option></select></label>' +
+				'<div class="dash-switch">' + ['metrics','panels'].map(function (k) {
+					return '<button data-group-toggle="' + k + '" aria-pressed="' + (activeGroup === k) + '">' +
+						(k === 'metrics' ? tr('Уиджети','Widgets') : tr('Секции','Sections')) + '</button>';
+				}).join('') + '</div>' + group('metrics', metrics, tr('Уиджети','Widgets')) + group('panels', panels, tr('Секции','Sections')) +
 				'<button data-reset>' + tr('Възстанови настройките','Restore defaults') + '</button>';
 			box.querySelector('select').value = draft.theme;
 			box.scrollTop = y;
@@ -360,8 +366,14 @@
 		box.onclick = function (e) {
 			var b = e.target.closest('button');
 			if (!b) return;
+			if (b.dataset.groupToggle) {
+				activeGroup = b.dataset.groupToggle;
+				render();
+				box.querySelector('[data-group-toggle="' + activeGroup + '"]').focus({preventScroll:true});
+				return;
+			}
 			if (b.hasAttribute('data-cancel')) return box.close();
-			if (b.hasAttribute('data-reset')) { draft = defaults(); render(); box.scrollTop = 0; return; }
+			if (b.hasAttribute('data-reset')) { activeGroup = 'metrics'; draft = defaults(); render(); box.scrollTop = 0; return; }
 			if (b.hasAttribute('data-save')) {
 				prefs = draft;
 				store(prefKey, JSON.stringify(prefs));
@@ -389,7 +401,7 @@
 		var requested = widgetPeriodsNeeded();
 		load('home_' + period + '_' + requested, '', { period: period, compact: 1, widgets: requested }, function (d, note) {
 			var signature = JSON.stringify(Object.assign({}, d, {generated: null, note: note}));
-			var stamp = root.querySelector('.foot span');
+			var stamp = root.querySelector('.dash-stamp');
 			if (background && stamp && signature === homeSignature) {
 				stamp.textContent = T.updated + ' ' + d.generated;
 				return;
@@ -408,10 +420,14 @@
 			blocks.visitors = '<section class="card"><h2>' + esc(T.visitors) + ' <a class="more" href="#/live">' + esc(T.navLive) + ' ›</a></h2><div class="row3"><div><b>' + num(v.visitors) + '</b> ' + delta(v.visitors_d) + '<span>' + esc(T.visitors) + '</span></div><div><b>' + num(v.visits) + '</b><span>' + esc(T.visits) + '</span></div><div><b>' + num(v.ai) + '</b><span>' + esc(T.fromAi) + '</span></div></div>';
 			if (v.sources.length) blocks.visitors += '<h3>' + esc(T.sources) + '</h3><ul class="src">' + v.sources.map(function (x) { return '<li><span>' + esc(x.name) + '</span><i style="width:' + Math.round(x.n / maxS * 100) + '%"></i><b>' + num(x.n) + '</b></li>'; }).join('') + '</ul>';
 			blocks.visitors += '</section>';
-			h += dashboard(d, blocks) + '<footer class="foot"><span>' + esc(T.updated) + ' ' + esc(d.generated) + '</span><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
-			frame('home', '', h, { note: note, right: '<a href="#/live" class="online' + (v.online ? '' : ' zero') + '"><i></i>' + num(v.online) + '</a>' });
+			h += dashboard(d, blocks) + '<footer class="foot"><a href="' + esc(C.admin) + '">' + esc(T.full) + ' →</a></footer>';
+			var controls = '<div class="dash-tools"><button data-act="period" aria-haspopup="dialog">' + esc(s.title || periodLabel()) +
+				'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>' +
+				'<button data-act="customize" aria-haspopup="dialog" aria-label="' + tr('Персонализирай','Customize') + '" title="' + tr('Персонализирай','Customize') +
+				'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></div>';
+			frame('home', '', h, { note: note, generated:d.generated, controls:controls, right: '<a href="#/live" aria-label="' + esc(T.online || T.navLive) + ' ' + num(v.online) + '" class="online' + (v.online ? '' : ' zero') + '"><i></i>' + num(v.online) + '</a>' });
 			if (root.querySelector('#iz-graphs')) window.IZOTGraphs(root.querySelector('#iz-graphs'), {
-				locale: C.locale, period: period, data: d, state: graphState, charts: C.charts,
+				locale: C.locale, period: period, data: d, state: graphState, charts: C.charts, compact: true,
 				save: function (settings) {
 					return api('/chart-settings', null, settings).then(function (saved) { C.charts = saved; return saved; });
 				},
@@ -904,7 +920,13 @@
 			hint.className = 'pull-hint';
 			document.body.appendChild(hint);
 		}
-		pull.ready = dy >= 80;
+		var ready = dy >= 80;
+		if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			hint.style.transform = 'translate(-50%, ' + (Math.min(dy,80)-80 + Math.sqrt(Math.max(0,dy-80))*2) + 'px)';
+		}
+		hint.classList.toggle('ready',ready);
+		if (pull.ready === ready) return;
+		pull.ready = ready;
 		hint.textContent = pull.ready ? tr('Пусни за обновяване','Release to refresh') : tr('Издърпай за обновяване','Pull to refresh');
 	}, {passive:true});
 	root.addEventListener('touchend', releasePull);

@@ -19,7 +19,10 @@
 .iz-graphs .iz-legend button[aria-pressed=false]{border-left-color:var(--line);color:var(--muted);background:var(--iz-surface-2,#f4f6f7)}
 .iz-graphs .iz-plot{position:relative;margin:44px 2px 6px;cursor:crosshair;border:0!important;height:clamp(164px,40cqw,290px);touch-action:pan-y}
 .iz-graphs .iz-plot svg{width:100%;height:100%;display:block;overflow:visible;border:none!important}
-.iz-graphs .iz-axis{position:absolute;bottom:calc(100% + 6px);width:100%}
+.iz-graphs .iz-axis{position:absolute;bottom:calc(100% + 6px);width:100%;flex-wrap:wrap;row-gap:2px}
+.iz-graphs .iz-order-axis{font-weight:600;white-space:nowrap}
+.iz-graphs .iz-order-axis::before{content:"";display:inline-block;width:9px;height:9px;background:#d27a27;border-radius:2px;margin-right:5px}
+@container(max-width:440px){.iz-graphs .iz-plot:has(.iz-order-axis){margin-top:68px}.iz-graphs .iz-order-axis{order:-1;width:100%}}
 .iz-graphs .iz-axis,.iz-graphs .iz-dates{font-size:12px;color:var(--muted)}
 .iz-graphs .iz-plot i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted)}
 .iz-graphs .iz-tip{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);font-size:13px}

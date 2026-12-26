@@ -819,3 +819,86 @@ html:has(#app) { overscroll-behavior-y:contain }
 .widget-pick { flex:1; min-width:0; padding:6px 0 }
 .widget-pick select { display:block; width:100%; padding:0 4px; background:var(--iz-surface); font-size:16px }
 .widget-pick select+select { color:var(--iz-brand-text); font-size:14px }
+
+/* Mobile hierarchy and controls */
+:root { --app-secondary:#565962; --app-accent:#bb2921; --app-segment:#e9e9ee; --app-tint:#fff0ee }
+:root.iz-dark { --app-secondary:#b4b5bd; --app-accent:#ff766c; --app-segment:#333338; --app-tint:#442522; --iz-bg:#09090b }
+#app { --iz-brand-text:var(--app-accent); --iz-soft:var(--app-secondary) }
+#app .top { min-height:calc(50px + env(safe-area-inset-top)); background:var(--iz-bar); padding-inline:12px }
+#app .home-top { grid-template-columns:minmax(0,1fr) auto; gap:0 }
+.home-top .top-t { display:none }
+.store-mark { display:flex; align-items:center; gap:7px; padding-left:5px; min-width:0; font-size:15px; font-weight:700; letter-spacing:-.02em }
+.store-mark span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.store-mark svg { flex:none; width:27px; height:27px; border-radius:8px; background:var(--iz-brand); stroke:#fff; stroke-width:2.6; stroke-linecap:round }
+#app .top .icon { color:var(--iz-ink) }
+#app .top .bell.on { color:var(--app-accent); background:none }
+#app .top .bell.on svg { fill:currentColor }
+#app .top .online { background:var(--iz-surface); min-width:44px; justify-content:center }
+.lt { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px; padding:9px 2px 17px }
+.lt>div:first-child { min-width:0; overflow-wrap:anywhere }
+.large-title { letter-spacing:-.035em; font-weight:720; line-height:1.13 }
+.dash-stamp { display:block; font-size:13px; color:var(--app-secondary); margin-top:3px; line-height:18px }
+.dash-tools { margin:0; gap:7px; max-width:100%; margin-left:auto }
+.dash-tools button { display:inline-flex; align-items:center; justify-content:center; gap:5px; background:var(--iz-surface); border-radius:50%; color:var(--app-accent); box-shadow:0 1px 3px #10182809 }
+.dash-tools button:first-child { border-radius:22px; max-width:100%; font-size:15px; font-weight:600 }
+.dash-tools svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.dash-tools button:first-child svg { width:16px; height:16px }
+.dash-grid { gap:10px; margin-bottom:16px }
+.dash-grid>div { padding:13px 14px; box-shadow:0 2px 6px #10182806; border-radius:18px; container-type:inline-size }
+.dash-grid dt { display:flex; align-items:center; gap:6px; font-size:14px; line-height:19px; font-weight:550; color:var(--app-secondary) }
+.dash-grid dt::before { content:""; height:9px; width:9px; border-radius:50%; flex:none; background:#7c63cd }
+.dash-grid .kpi-revenue dt::before { background:#119584 }
+.dash-grid .kpi-orders dt::before { background:#dd7819 }
+.dash-grid dd { font-size:clamp(18px,16.5cqi,29px); line-height:1.22; letter-spacing:-.035em; font-weight:680; margin-top:5px; font-variant-numeric:tabular-nums }
+.dash-grid small { margin-top:5px; line-height:19px; color:var(--app-secondary); justify-content:space-between }
+.dash-grid small .d { font-size:12px; padding:1px 5px; border-radius:7px }
+#app .card { border-radius:19px }
+#app .iz-graphs { font-family:var(--iz-font); --muted:var(--app-secondary) }
+#app .iz-graphs .iz-head { margin:-6px 0 6px; flex-wrap:nowrap }
+#app .iz-graphs .iz-head .iz-view-picker { display:block; appearance:none; border:none; font-size:20px; font-weight:700; padding:0 19px 0 0; min-height:44px; letter-spacing:-.025em; background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23898a92' stroke-width='2'/%3E%3C/svg%3E") right center/15px no-repeat; width:auto; min-width:0; max-width:65%; cursor:pointer }
+#app .iz-graphs [data-settings] { border:none; min-height:44px; color:var(--app-accent); padding:0 2px; font-weight:550 }
+#app .iz-body .iz-tabs,.dash-switch { display:flex; background:var(--app-segment); border-radius:13px; gap:2px; padding:3px; margin:0 0 13px }
+#app .iz-body .iz-tabs button,.dash-switch button { background:none; color:var(--iz-ink); min-height:40px; font:600 14px var(--iz-font); letter-spacing:-.01em; flex:1; border:none; border-radius:10px; padding:4px }
+#app .iz-body .iz-tabs [aria-pressed=true],.dash-switch [aria-pressed=true] { background:var(--iz-surface); box-shadow:0 1px 4px #0002 }
+#app .iz-total { font-size:25px; letter-spacing:-.035em }
+#app .iz-total small { margin-left:6px; font-size:14px; letter-spacing:0 }
+#app .iz-plot:not(:has(.iz-order-axis)) { margin-top:35px }
+#app .iz-summary { border-top:1px solid var(--iz-line); margin-top:12px; padding:12px 0 3px; font-size:13px; flex-wrap:wrap }
+#app .iz-summary small { margin-left:5px }
+#app .iz-legend button { min-height:48px }
+#app .tabs { padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom)); box-shadow:0 -1px 0 var(--iz-line) }
+#app .tabs a { color:var(--app-secondary); font-size:11px; line-height:14px; gap:3px }
+#app .tabs a.on { color:var(--app-accent); font-weight:650 }
+#app .tabs a.on svg { background:var(--app-tint); padding:2px 11px; width:48px; border-radius:16px }
+.dash-edit header { padding-block:12px }
+.dash-edit [data-save] { color:white; background:#bd2c24; padding-inline:14px; border-radius:22px }
+.dash-edit .dash-theme { margin:2px 0 15px; padding:6px 12px; border-radius:16px; background:var(--iz-surface); font-weight:550 }
+.dash-edit .dash-theme select { color:var(--app-accent) }
+.dash-edit fieldset { margin-top:12px }
+.dash-edit legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.dash-edit [data-group] div[role=alert]+div { border-top:none }
+.dash-edit fieldset div:has(input:not(:checked)) label { color:var(--app-secondary) }
+.dash-edit [data-step] { border-radius:50%; background:transparent; color:var(--app-accent); font-size:23px }
+.dash-edit [data-reset] { width:100% }
+#app .group-h { font-size:14px; font-weight:600; color:var(--app-secondary); padding:0 5px; margin-bottom:7px }
+#app .ilist .row { min-height:56px }
+#app :is(button,a,select),.dash-edit button { touch-action:manipulation }
+#app :is(button,.tabs a,.ilist .row):active,.dash-edit button:active { opacity:.62; transition:none }
+:is(#app,.dash-edit,.iz-chart-settings) :focus-visible { outline:3px solid var(--iz-focus); outline-offset:2px }
+@media(max-width:355px){
+ #app { padding-inline:11px }
+ #app .top { margin-inline:-11px; padding-inline:6px }
+ .dash-grid>div { padding:12px 10px }
+ .dash-grid small { font-size:12px }
+ .large-title { font-size:29px }
+ .dash-edit { padding-inline:10px }
+ #app .iz-graphs .iz-head .iz-view-picker { font-size:17px }
+}
+:root.iz-dark #app .iz-graphs { --chart-0:#45c9c4; --chart-1:#92a8ff; --chart-2:#ffa14c; --chart-3:#d49bff; --chart-4:#58d899; --chart-5:#bbc1cc }
+#app .iz-order-axis::before { background:var(--chart-2,#d27a27) }
+.iz-dark #app .iz-graphs .positive { color:#54d98a }
+.iz-dark #app .iz-graphs .negative { color:#ff8177 }
+.pull-hint.ready { background:#126864; color:#fff }
+@media(prefers-reduced-motion:reduce){
+ #app *, .dash-edit, .sheet-wrap *, .iz-chart-settings { animation:none!important; transition:none!important; scroll-behavior:auto!important }
+}

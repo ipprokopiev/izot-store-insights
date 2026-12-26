@@ -9,6 +9,18 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.6.7' => array(
+				'title' => __( 'Mobile dashboard redesign', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'See refresh time, switch charts from the title, and edit widgets and sections separately. Improved dark mode and larger touch controls.', 'store-insights' ) ),
+				),
+			),
+			'3.6.6' => array(
+				'title' => __( 'Traffic charts', 'store-insights' ),
+				'items' => array(
+					array( 'improved', __( 'Orders have a separate labeled scale when shown with visitors or page views.', 'store-insights' ) ),
+				),
+			),
 			'3.6.5' => array(
 				'title' => __( 'Product traffic and sales', 'store-insights' ),
 				'items' => array(

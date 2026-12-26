@@ -7,7 +7,7 @@ const p=await browser.newPage({viewport:{width:375,height:812},isMobile:true,has
 p.setDefaultTimeout(2500);
 const errors=[];
 p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
-const data={generated:'15:36',sales:{title:'Днес',revenue:'1 234,56 €',orders:24,avg:'51,44 €',conversion:3.2,visitors:750,items:38,orders_d:-3,revenue_d:12,latest:[],metrics:{total:{value:'1 234,56 €',d:12}},chart:{currency:'EUR',labels:['10','11'],tips:['10','11'],series:{total:[500,734]}}},traffic:{totals:{views:999}},visitors:{sources:[],online:4},stock:[],carts:{list:[]}};
+const data={generated:'15:36',sales:{title:'Днес',revenue:'1 234,56 €',orders:24,avg:'51,44 €',conversion:3.2,visitors:750,items:38,orders_d:-3,revenue_d:12,latest:[],metrics:{total:{value:'1 234,56 €',d:12}},chart:{currency:'EUR',labels:['10','11'],tips:['10','11'],series:{total:[500,734]}}},traffic:{views:[499,500],orders:[11,13],visitors:[300,450],revenue:[500,734],totals:{views:999,orders:24,visitors:750,revenue:'1 234,56 €'}},visitors:{sources:[],online:4},stock:[],carts:{list:[]}};
 let reads=0, charts=null;
 await p.route('**/*',r=>{
 let path=new URL(r.request().url()).pathname;
@@ -36,10 +36,17 @@ await p.waitForSelector('.dash-grid');
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 assert.deepEqual(await p.locator('.dash-grid dd').allTextContents(),['1 234,56 €','24','45 678,90 €','876']);
 assert.deepEqual(await p.locator('.dash-grid small').allTextContents().then(a=>a.slice(2)),['Тази година','Тази година']);
+assert.equal(await p.locator('.dash-stamp').textContent(),'Обновено 15:36');
+await p.selectOption('.iz-view-picker','traffic');
+await p.waitForSelector('.iz-order-axis');
+await p.selectOption('.iz-view-picker','sales');
+await p.waitForSelector('.iz-total');
 await click('[data-act=customize]');
 await p.selectOption('[data-widget="orders2"][data-part="1"]','month');
 await p.selectOption('dialog .dash-theme select','dark');
+await click('[data-group-toggle=panels]');
 await click('[value="panels.graphs"]');
+await click('[data-group-toggle=metrics]');
 await click('[data-key=metrics][data-index="1"][data-step="-1"]');
 await click('[value="metrics.items"]');
 await click('[data-save]');
