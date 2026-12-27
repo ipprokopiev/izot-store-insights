@@ -9,6 +9,13 @@ class SI_Changelog {
 
 	public static function entries() {
 		return array(
+			'3.7.0' => array(
+				'title' => __( 'Product performance', 'store-insights' ),
+				'items' => array(
+					array( 'new', __( 'Save product groups, filter by category and brand, compare periods and export to Excel.', 'store-insights' ) ),
+					array( 'new', __( 'Explore revenue, conversion, cart and purchase rates, individual charts and high-traffic products with few orders.', 'store-insights' ) ),
+				),
+			),
 			'3.6.9' => array(
 				'title' => __( 'Update from What’s new', 'store-insights' ),
 				'items' => array(

@@ -1448,7 +1448,8 @@ a.si-wait:hover { background: #d7e6f8; }
 .si-app .iz-traffic .it-range { max-width:520px }
 .si-app .iz-traffic table { margin-top:16px }
 .si-app .iz-traffic thead,.si-app .iz-traffic tfoot { background:var(--iz-surface-2) }
-.si-app .iz-traffic table :is(th,td) { padding:13px }
+.si-app .iz-traffic table :is(th,td) { padding:12px 6px; white-space:normal }
+.si-app .iz-traffic .it-check input[type=checkbox] { min-height:0 }
 .si-app .iz-traffic tbody tr:hover { background:var(--iz-surface-hover) }
 .si-app :is(.si-nav a,.si-overflow summary,.si-pill-link,.si-segment a,.si-subtabs button,.iz-graphs button,.si-cc-btn):active { opacity:.67; transition:none }
 .si-app :is(a,button,summary,input,select):focus-visible { outline:3px solid #2271b1; outline-offset:2px }

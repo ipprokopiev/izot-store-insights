@@ -959,7 +959,7 @@
 			home: home, live: live, stock: stock, more: more,
 			productTraffic: function () {
 				frame('productTraffic', tr('Трафик по продукти','Product traffic'), '<section class="card" id="si-product-traffic"></section>');
-				window.SIProductTraffic(root.querySelector('#si-product-traffic'), C, function (params) { return api('/product-traffic', params); });
+				window.SIProductTraffic(root.querySelector('#si-product-traffic'), C, function (params, group, body) { return api(group ? '/product-groups' : '/product-traffic', params, body); });
 			},
 			report: function () { report(r.id); }, security: function () { report('security'); },
 			orders: function () { listScreen('orders', '/orders', [['', T.all], ['processing', T.st_processing], ['on-hold', T.st_onhold], ['completed', T.st_completed]], r.q.s || '', orderLi, T.noOrders, 'any'); },
